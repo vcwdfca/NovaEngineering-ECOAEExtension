@@ -50,24 +50,20 @@ repositories {
 }
 
 dependencies {
-    compileOnly "org.projectlombok:lombok:1.18.24"
-    annotationProcessor "org.projectlombok:lombok:1.18.24"
-    annotationProcessor 'com.github.bsideup.jabel:jabel-javac-plugin:1.0.0'
-    // Workaround for https://github.com/bsideup/jabel/issues/174
-    annotationProcessor 'net.java.dev.jna:jna-platform:5.13.0'
-    compileOnly('com.github.bsideup.jabel:jabel-javac-plugin:1.0.0') {
-        transitive = false
-    }
+    compileOnly "org.projectlombok:lombok:1.18.42"
+    annotationProcessor "org.projectlombok:lombok:1.18.42"
 
     implementation "com.cleanroommc:cleanmix:0.7.4"
     modImplementation 'mezz:jei:4.35.0'
 
     implementation("CraftTweaker2:CraftTweaker2-MC1120-Main:1.12-4.+")
+
     modImplementation("curse.maven:modularmachinery-community-edition-817377:7372951")
     modImplementation(files("libs/MMCE-ComponentModelHider-1.1-dev.jar"))
     modImplementation(files("libs/resourceloader-1.5.3-main.jar"))
     modImplementation(files("libs/lumenized-1.0.3-dev.jar"))
     modImplementation(files("libs/geckolib-forge-1.12.2-3.0.31.jar"))
+
     modImplementation("curse.maven:not-enough-energistics-515565:5234732")
     modImplementation("curse.maven:had-enough-items-557549:6930666")
     modImplementation("curse.maven:the-one-probe-245211:2667280")

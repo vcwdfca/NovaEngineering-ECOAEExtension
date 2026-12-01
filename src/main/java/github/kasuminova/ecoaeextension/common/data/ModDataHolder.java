@@ -66,7 +66,7 @@ public class ModDataHolder {
             Path root = null;
             if (modSource.isFile()) {
                 try {
-                    fs = FileSystems.newFileSystem(modSource.toPath(), null);
+                    fs = FileSystems.newFileSystem(modSource.toPath());
                     root = fs.getPath("/assets/" + ECOAEExtension.MOD_ID + "/" + assetDirFrom);
                 } catch (IOException e) {
                     ECOAEExtension.log.error("Error loading FileSystem from jar: ", e);
