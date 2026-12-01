@@ -1,6 +1,29 @@
 // You may write any Gradle buildscript component in this file.
 // This file is automatically applied after build.gradle + dependencies.gradle.
 
+// ResourceLoader falls back to ../mcp when ForgeGradle's GradleStartCommon is absent.
+def legacyMcpDirectory = layout.projectDirectory.dir('mcp')
+def prepareLegacyMcpMappings = tasks.register('prepareLegacyMcpMappings', Copy) {
+    dependsOn tasks.named('createMinecraftArtifacts')
+    from(zipTree(layout.buildDirectory.file('moddev/artifacts/intermediateToNamed.zip'))) {
+        include 'fields.csv', 'methods.csv'
+    }
+    into legacyMcpDirectory
+}
+
+// CodeChickenLib reads the same CSVs via the old GradleStart system properties.
+mcpForge.runs.configureEach {
+    systemProperty('net.minecraftforge.gradle.GradleStart.csvDir', legacyMcpDirectory.asFile.absolutePath)
+    systemProperty('net.minecraftforge.gradle.GradleStart.srg.notch-srg',
+            layout.buildDirectory.file('moddev/artifacts/notchToIntermediate.srg').get().asFile.absolutePath)
+}
+
+['runClient', 'runServer'].each { runTask ->
+    tasks.named(runTask) {
+        dependsOn prepareLegacyMcpMappings
+    }
+}
+
 tasks.withType(Javadoc).configureEach {
     // Both dev sync tasks write directories on the Javadoc classpath.
     dependsOn tasks.named('syncDevResourcesToClasses'), tasks.named('syncDevClassesToResources')

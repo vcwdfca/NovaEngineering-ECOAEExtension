@@ -56,7 +56,10 @@ dependencies {
     implementation "com.cleanroommc:cleanmix:0.7.4"
     modImplementation 'mezz:jei:4.35.0'
 
-    implementation("CraftTweaker2:CraftTweaker2-MC1120-Main:1.12-4.+")
+    modCompileOnly("curse.maven:mouse-tweaks-unofficial-461660:5876158")
+
+    modImplementation("CraftTweaker2:CraftTweaker2-MC1120-Main:1.12-4.+")
+    modRuntimeOnly 'curse.maven:fugue-1005815:8403977'
 
     modImplementation("curse.maven:modularmachinery-community-edition-817377:7372951")
     modImplementation(files("libs/MMCE-ComponentModelHider-1.1-dev.jar"))
@@ -65,7 +68,6 @@ dependencies {
     modImplementation(files("libs/geckolib-forge-1.12.2-3.0.31.jar"))
 
     modImplementation("curse.maven:not-enough-energistics-515565:5234732")
-    modImplementation("curse.maven:had-enough-items-557549:6930666")
     modImplementation("curse.maven:the-one-probe-245211:2667280")
     modImplementation("curse.maven:FTB-Library-237167:2985811")
     modImplementation("curse.maven:FTBU-237102:3157548")
@@ -75,7 +77,6 @@ dependencies {
     modImplementation("curse.maven:nae2-884359:5380800")
     modImplementation("curse.maven:CodeChickenLib-242818:2779848")
     modImplementation("curse.maven:mekanism-ce-unofficial-840735:5946841")
-    modImplementation("curse.maven:configanytime-870276:5212709")
     modImplementation("curse.maven:random-complement-1198138:6993204")
   //  implementation(rfg.deobf(files("libs/CrazyAE-1.12.2-v0.6.0.2.jar")))
 }

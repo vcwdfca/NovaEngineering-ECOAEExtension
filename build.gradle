@@ -238,7 +238,7 @@ processResources {
         mod_name             : propertyString('mod_name'),
         mod_version          : propertyString('mod_version'),
         mod_description      : propertyString('mod_description'),
-        mod_authors          : propertyStringList('mod_authors', ',').collect { it.strip() }.join('", "'),
+        mod_authors          : JsonOutput.toJson(propertyStringList('mod_authors', ',').collect { it.strip() }),
         mod_credits          : propertyString('mod_credits'),
         mod_license          : propertyString('mod_license'),
         mod_url              : propertyString('mod_url'),

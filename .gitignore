@@ -16,6 +16,8 @@ out
 # gradle
 build
 .gradle
+/mcp/fields.csv
+/mcp/methods.csv
 
 # kate
 *.kate-swp
