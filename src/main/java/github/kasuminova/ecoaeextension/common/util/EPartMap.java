@@ -5,7 +5,6 @@ import github.kasuminova.ecoaeextension.common.tile.ecotech.EPartController;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -15,12 +14,13 @@ import java.util.function.Consumer;
 public class EPartMap<P extends EPart<?>> {
 
     protected final Map<Class<?>, List<P>> parts = new Reference2ObjectOpenHashMap<>();
+    private final ObjectArrayList<P> members = new ObjectArrayList<>();
 
     public P addPart(final P part) {
-        parts.computeIfAbsent(part.getClass(), k -> new ObjectArrayList<>()).add(part);
-        ClassUtils.getAllSuperClasses(part.getClass(), EPart.class).stream()
-                .map(clazz -> parts.computeIfAbsent(clazz, k -> new ObjectArrayList<>()))
-                .forEach(partList -> partList.add(part));
+        members.add(part);
+        for (Class<?> type = part.getClass(); EPart.class.isAssignableFrom(type); type = type.getSuperclass()) {
+            parts.computeIfAbsent(type, k -> new ObjectArrayList<>()).add(part);
+        }
         return part;
     }
 
@@ -29,7 +29,7 @@ public class EPartMap<P extends EPart<?>> {
     }
 
     public void forEachPart(final Consumer<P> consumer) {
-        parts.values().stream().flatMap(Collection::stream).forEach(consumer);
+        members.forEach(consumer);
     }
 
     public void assemble(final EPartController<P> controller) {
@@ -45,11 +45,13 @@ public class EPartMap<P extends EPart<?>> {
             part.setController(null);
         });
         parts.clear();
+        members.clear();
     }
 
     public void clear() {
         forEachPart(part -> part.setController(null));
         parts.clear();
+        members.clear();
     }
 
 }

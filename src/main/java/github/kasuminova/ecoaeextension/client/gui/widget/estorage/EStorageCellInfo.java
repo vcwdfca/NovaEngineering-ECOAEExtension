@@ -6,7 +6,6 @@ import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.Drive
 import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStorageType;
 import github.kasuminova.ecoaeextension.common.container.data.EStorageCellData;
 import github.kasuminova.ecoaeextension.common.crafttweaker.util.NovaEngUtils;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.EStorageCellDrive;
 import github.kasuminova.mmce.client.gui.util.MousePos;
 import github.kasuminova.mmce.client.gui.util.RenderPos;
 import github.kasuminova.mmce.client.gui.util.RenderSize;
@@ -92,7 +91,7 @@ public class EStorageCellInfo extends SizedColumn {
             case B -> cellBackground = CELL_BACKGROUND_L6;
             case C -> cellBackground = CELL_BACKGROUND_L9;
         }
-        switch (data.type()) {
+        switch (DriveStorageType.artworkFor(data.type())) {
             case EMPTY -> cellTypeBackground = CELL_TYPE_BACKGROUND_EMPTY;
             case ITEM -> cellTypeBackground = CELL_TYPE_BACKGROUND_ITEM;
             case FLUID -> cellTypeBackground = CELL_TYPE_BACKGROUND_FLUID;
@@ -101,19 +100,13 @@ public class EStorageCellInfo extends SizedColumn {
     }
 
     protected void initInfo() {
-        DriveStorageType type = data.type();
         DriveStorageLevel level = data.level();
         int usedTypes = data.usedTypes();
         long usedBytes = data.usedBytes();
-        int maxTypes = EStorageCellDrive.getMaxTypes(data);
-        long maxBytes = EStorageCellDrive.getMaxBytes(data);
+        int maxTypes = data.maxTypes();
+        long maxBytes = data.maxBytes();
 
-        String typeName = I18n.format("gui.estorage_controller.cell_info." + switch (type) {
-            case EMPTY -> "empty";
-            case ITEM -> "item";
-            case FLUID -> "fluid";
-            case GAS -> Mods.MEKENG.isPresent() ? "gas" : "empty";
-        });
+        String typeName = data.type().getDescription().getFormattedText();
         String levelName = switch (level) {
             case EMPTY -> "empty";
             case A -> "L4";

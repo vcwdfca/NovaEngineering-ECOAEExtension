@@ -1,8 +1,6 @@
 package github.kasuminova.ecoaeextension.common.network;
 
 import github.kasuminova.ecoaeextension.client.gui.GuiEStorageController;
-import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStorageLevel;
-import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStorageType;
 import github.kasuminova.ecoaeextension.common.container.data.EStorageCellData;
 import github.kasuminova.ecoaeextension.common.container.data.EStorageEnergyData;
 import github.kasuminova.ecoaeextension.common.item.estorage.EStorageCell;
@@ -18,14 +16,14 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import java.util.ArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class PktEStorageGUIData implements IMessage, IMessageHandler<PktEStorageGUIData, IMessage> {
 
-    protected final List<EStorageCellData> dataList = new ArrayList<>();
+    protected final List<EStorageCellData> dataList = new ObjectArrayList<>();
     protected EStorageEnergyData energyData = null;
 
     public PktEStorageGUIData() {
@@ -34,7 +32,7 @@ public class PktEStorageGUIData implements IMessage, IMessageHandler<PktEStorage
     public PktEStorageGUIData(final EStorageController controller) {
         List<EStorageCellDrive> drives = controller.getCellDrives();
         drives.stream()
-                .filter(drive -> drive.getDriveInv().getStackInSlot(0).getItem() instanceof EStorageCell<?> cell && drive.isCellSupported(cell.getLevel()))
+                .filter(drive -> drive.getDriveInv().peekStackInSlot(0).getItem() instanceof EStorageCell cell && drive.isCellSupported(cell.getLevel()))
                 .map(EStorageCellData::from)
                 .filter(Objects::nonNull)
                 .forEach(dataList::add);
@@ -45,11 +43,7 @@ public class PktEStorageGUIData implements IMessage, IMessageHandler<PktEStorage
     public void fromBytes(final ByteBuf buf) {
         int size = buf.readInt();
         for (int i = 0; i < size; i++) {
-            int type = buf.readByte();
-            int level = buf.readByte();
-            int usedTypes = buf.readShort();
-            long usedBytes = buf.readLong();
-            dataList.add(new EStorageCellData(DriveStorageType.values()[type], DriveStorageLevel.values()[level], usedTypes, usedBytes));
+            dataList.add(EStorageCellData.read(buf));
         }
         energyData = new EStorageEnergyData(buf.readDouble(), buf.readDouble(), buf.readDouble());
     }
@@ -57,16 +51,7 @@ public class PktEStorageGUIData implements IMessage, IMessageHandler<PktEStorage
     @Override
     public void toBytes(final ByteBuf buf) {
         buf.writeInt(dataList.size());
-        dataList.forEach(data -> {
-            int type = data.type().ordinal();
-            int level = data.level().ordinal();
-            int usedTypes = data.usedTypes();
-            long usedBytes = data.usedBytes();
-            buf.writeByte(type);
-            buf.writeByte(level);
-            buf.writeShort(usedTypes);
-            buf.writeLong(usedBytes);
-        });
+        dataList.forEach(data -> data.write(buf));
         buf.writeDouble(energyData.energyStored());
         buf.writeDouble(energyData.maxEnergyStore());
         buf.writeDouble(energyData.energyConsumePerTick());

@@ -5,7 +5,7 @@ import github.kasuminova.mmce.client.gui.widget.base.DynamicWidget;
 import github.kasuminova.mmce.client.gui.widget.base.WidgetGui;
 import net.minecraft.client.gui.GuiScreen;
 
-import java.util.ArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -18,7 +18,7 @@ public class ProgressBar extends DynamicWidget {
 
     protected TextureProperties backgroundTexture = null;
 
-    protected List<TextureProperties> progressTextures = new ArrayList<>();
+    protected List<TextureProperties> progressTextures = new ObjectArrayList<>();
 
     protected AnimationValue progress = AnimationValue.ofFinished(0, 500, .25, .1, .25, 1);
     protected double maxProgress = 1;

@@ -1,7 +1,6 @@
 package github.kasuminova.ecoaeextension.common.item;
 
-import appeng.me.helpers.AENetworkProxy;
-import appeng.me.helpers.IGridProxyable;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.ManagedMeChannel;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
@@ -33,9 +32,8 @@ public class ItemBlockME extends ItemBlock {
     {
         if (super.placeBlockAt(stack, player, world, pos, side, hitX, hitY, hitZ, newState)) {
             TileEntity tile = world.getTileEntity(pos);
-            if (tile instanceof IGridProxyable) {
-                AENetworkProxy proxy = ((IGridProxyable) tile).getProxy();
-                proxy.setOwner(player);
+            if (!world.isRemote && tile instanceof ManagedMeChannel channel) {
+                channel.getMainNode().setOwningPlayer(player);
             }
             return true;
         }

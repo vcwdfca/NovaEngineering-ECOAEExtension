@@ -2,13 +2,11 @@ package github.kasuminova.ecoaeextension.common.integration.theoneprobe;
 
 import github.kasuminova.ecoaeextension.ECOAEExtension;
 import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStorageLevel;
-import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStorageType;
 import github.kasuminova.ecoaeextension.common.container.data.EStorageCellData;
 import github.kasuminova.ecoaeextension.common.crafttweaker.util.NovaEngUtils;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.EStorageCellDrive;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.EStorageController;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.EStorageEnergyCell;
-import hellfirepvp.modularmachinery.common.base.Mods;
 import mcjty.theoneprobe.api.*;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
@@ -69,13 +67,9 @@ public class EStorageInfoProvider implements IProbeInfoProvider {
                 newBox(probeInfo).text("{*top.estorage.drive.cell.unsupported*}");
             }
         }
-        DriveStorageType type = data.type();
-        String typeName = "gui.estorage_controller.cell_info." + switch (type) {
-            case EMPTY -> "empty";
-            case ITEM -> "item";
-            case FLUID -> "fluid";
-            case GAS -> Mods.MEKENG.isPresent() ? "gas" :  "empty";
-        };
+        var description = data.type().getDescription();
+        String typeName = description instanceof net.minecraft.util.text.TextComponentTranslation translated
+                && translated.getFormatArgs().length == 0 ? "{*" + translated.getKey() + "*}" : description.getFormattedText();
         String levelName = switch (level) {
             case EMPTY -> "empty";
             case A -> "L4";
@@ -83,16 +77,16 @@ public class EStorageInfoProvider implements IProbeInfoProvider {
             case C -> "L9";
         };
         leftInfo.text("{*top.estorage.drive.cell*}");
-        rightInfo.text(String.format("{*%s*} (%s)", typeName, levelName));
+        rightInfo.text(String.format("%s (%s)", typeName, levelName));
 
         long usedBytes = data.usedBytes();
-        long maxBytes = EStorageCellDrive.getMaxBytes(data);
+        long maxBytes = data.maxBytes();
 
         leftInfo.text("{*top.estorage.drive.cell.bytes*}");
         rightInfo.text(TextFormatting.YELLOW + String.valueOf(usedBytes) + TextFormatting.BLUE + " / " + TextFormatting.GOLD + maxBytes);
 
         int usedTypes = data.usedTypes();
-        int maxTypes = EStorageCellDrive.getMaxTypes(data);
+        int maxTypes = data.maxTypes();
 
         leftInfo.text("{*top.estorage.drive.cell.types*}");
         rightInfo.text(TextFormatting.YELLOW + String.valueOf(usedTypes) + TextFormatting.BLUE + " / " + TextFormatting.GOLD + maxTypes);

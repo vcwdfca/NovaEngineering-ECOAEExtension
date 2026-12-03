@@ -32,7 +32,7 @@ import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 
-import java.util.ArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -40,7 +40,7 @@ import static hellfirepvp.modularmachinery.common.registry.RegistryBlocks.pendin
 
 @SuppressWarnings({"MethodMayBeStatic", "UnusedReturnValue"})
 public class RegistryBlocks {
-    public static final List<Block> BLOCK_MODEL_TO_REGISTER = new ArrayList<>();
+    public static final List<Block> BLOCK_MODEL_TO_REGISTER = new ObjectArrayList<>();
 
     @SubscribeEvent
     public void registerBlocks(RegistryEvent.Register<Block> event) {

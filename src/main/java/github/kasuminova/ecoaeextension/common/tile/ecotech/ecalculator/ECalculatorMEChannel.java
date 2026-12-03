@@ -1,172 +1,152 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator;
 
-import appeng.api.networking.GridFlags;
-import appeng.api.networking.IGridNode;
-import appeng.api.networking.events.MENetworkChannelsChanged;
-import appeng.api.networking.events.MENetworkCraftingCpuChange;
-import appeng.api.networking.events.MENetworkEventSubscribe;
-import appeng.api.networking.events.MENetworkPowerStatusChange;
-import appeng.api.networking.security.IActionHost;
-import appeng.api.networking.security.IActionSource;
-import appeng.api.util.AECableType;
-import appeng.api.util.AEPartLocation;
-import appeng.api.util.DimensionalCoord;
-import appeng.me.GridAccessException;
-import appeng.me.cluster.implementations.CraftingCPUCluster;
-import appeng.me.helpers.AENetworkProxy;
-import appeng.me.helpers.IGridProxyable;
-import appeng.me.helpers.MachineSource;
+import ae2.api.networking.GridFlags;
+import ae2.api.networking.GridHelper;
+import ae2.api.networking.IGridNode;
+import ae2.api.networking.IGridNodeListener;
+import ae2.api.networking.IInWorldGridNodeHost;
+import ae2.api.networking.IManagedGridNode;
+import ae2.api.networking.crafting.ICraftingCpuProvider;
+import ae2.api.networking.events.GridCraftingCpuChange;
+import ae2.api.networking.security.IActionHost;
+import ae2.api.util.AECableType;
 import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.BlockECalculatorMEChannel;
-import hellfirepvp.modularmachinery.ModularMachinery;
-import net.minecraft.item.Item;
+import github.kasuminova.ecoaeextension.common.ecalculator.CalculatorCraftingCpu;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.ManagedMeChannel;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumFacing;
+import net.minecraftforge.common.util.Constants;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 
-public class ECalculatorMEChannel extends ECalculatorPart implements IActionHost, IGridProxyable {
-
-    protected final AENetworkProxy proxy = new AENetworkProxy(this, "channel", getVisualItemStack(), true);
-    protected final IActionSource source = new MachineSource(this);
-
-    private boolean wasActive = false;
-
-    public ECalculatorMEChannel() {
-        this.proxy.setIdlePowerUsage(1.0D);
-        this.proxy.setFlags(GridFlags.REQUIRE_CHANNEL, GridFlags.DENSE_CAPACITY);
-    }
-
-    public IActionSource getSource() {
-        return source;
-    }
-
-    public ItemStack getVisualItemStack() {
-        ECalculatorController controller = getController();
-        return new ItemStack(Item.getItemFromBlock(controller == null ? BlockECalculatorMEChannel.INSTANCE : controller.getParentController()), 1, 0);
-    }
-
-    @MENetworkEventSubscribe
-    public void stateChange(final MENetworkPowerStatusChange c) {
-        final boolean currentActive = this.proxy.isActive();
-        if (this.wasActive != currentActive) {
-            this.wasActive = currentActive;
-            postCPUClusterChangeEvent();
+public class ECalculatorMEChannel extends ECalculatorPart implements IActionHost, IInWorldGridNodeHost, ICraftingCpuProvider, ManagedMeChannel {
+    private static final String NODE_TAG = "channel";
+    private static final IGridNodeListener<ECalculatorMEChannel> NODE_LISTENER = new IGridNodeListener<>() {
+        @Override
+        public void onSaveChanges(ECalculatorMEChannel channel, IGridNode node) {
+            channel.markDirty();
         }
+
+        @Override
+        public void onStateChanged(ECalculatorMEChannel channel, IGridNode node, State state) {
+            channel.postCPUClusterChangeEvent();
+        }
+    };
+
+    private IManagedGridNode mainNode = newManagedNode();
+    private NBTTagCompound retainedNodeData;
+
+    @Override
+    public IManagedGridNode getMainNode() {
+        return mainNode;
     }
 
-    @MENetworkEventSubscribe
-    public void stateChange(final MENetworkChannelsChanged c) {
-        final boolean currentActive = this.proxy.isActive();
-        if (this.wasActive != currentActive) {
-            this.wasActive = currentActive;
-            postCPUClusterChangeEvent();
-        }
+    private IManagedGridNode newManagedNode() {
+        return GridHelper.createManagedNode(this, NODE_LISTENER)
+                .setTagName(NODE_TAG)
+                .setInWorldNode(true)
+                .setExposedOnSides(EnumSet.allOf(EnumFacing.class))
+                .setFlags(GridFlags.REQUIRE_CHANNEL, GridFlags.DENSE_CAPACITY)
+                .setIdlePowerUsage(1.0);
     }
 
     protected void postCPUClusterChangeEvent() {
-        if (this.proxy.isActive()) {
-            try {
-                this.proxy.getGrid().postEvent(new MENetworkCraftingCpuChange(this.proxy.getNode()));
-            } catch (final GridAccessException ignored) {
-            }
+        IGridNode node = mainNode.getNode();
+        if (node != null) {
+            node.grid().postEvent(new GridCraftingCpuChange(node));
         }
     }
 
-    // Clusters
-
-    public List<CraftingCPUCluster> getCPUs() {
-        final boolean currentActive = this.proxy.isActive();
-        if (!currentActive || !isAssembled()) {
-            return Collections.emptyList();
-        }
+    @Override
+    public List<CalculatorCraftingCpu> getProvidedCraftingCpus() {
         ECalculatorController controller = getController();
-        if (controller == null) {
-            return Collections.emptyList();
-        }
-        return controller.getClusterList();
+        return controller == null || !mainNode.isActive() || !isAssembled() ? List.of() : controller.getClusterList();
     }
 
-    // Misc
-
-    @Nonnull
     @Override
     public IGridNode getActionableNode() {
-        return proxy.getNode();
-    }
-
-    @Nonnull
-    @Override
-    public AENetworkProxy getProxy() {
-        return proxy;
-    }
-
-    @Nonnull
-    @Override
-    public DimensionalCoord getLocation() {
-        return new DimensionalCoord(this);
+        return mainNode.getNode();
     }
 
     @Override
-    public void gridChanged() {
+    public IGridNode getGridNode(EnumFacing side) {
+        return mainNode.getNode();
     }
 
-    @Nullable
     @Override
-    public IGridNode getGridNode(@Nonnull final AEPartLocation dir) {
-        return proxy.getNode();
-    }
-
-    @Nonnull
-    @Override
-    public AECableType getCableConnectionType(@Nonnull final AEPartLocation dir) {
+    public AECableType getCableConnectionType(EnumFacing side) {
         return AECableType.DENSE_SMART;
     }
 
     @Override
-    public void securityBreak() {
-        getWorld().destroyBlock(getPos(), true);
-    }
-
-    @Override
-    public void readCustomNBT(final NBTTagCompound compound) {
+    public void readCustomNBT(NBTTagCompound compound) {
         super.readCustomNBT(compound);
-        proxy.readFromNBT(compound);
+        retainedNodeData = new NBTTagCompound();
+        if (compound.hasKey(NODE_TAG, Constants.NBT.TAG_COMPOUND)) {
+            retainedNodeData.setTag(NODE_TAG, compound.getCompoundTag(NODE_TAG).copy());
+        }
     }
 
     @Override
-    public void writeCustomNBT(final NBTTagCompound compound) {
+    public void writeCustomNBT(NBTTagCompound compound) {
         super.writeCustomNBT(compound);
-        proxy.writeToNBT(compound);
-    }
-
-    @Override
-    public void onChunkUnload() {
-        super.onChunkUnload();
-        proxy.onChunkUnload();
-    }
-
-    @Override
-    public void invalidate() {
-        super.invalidate();
-        proxy.invalidate();
+        if (mainNode.isReady()) {
+            mainNode.saveToNBT(compound);
+        } else if (retainedNodeData != null && retainedNodeData.hasKey(NODE_TAG, Constants.NBT.TAG_COMPOUND)) {
+            compound.setTag(NODE_TAG, retainedNodeData.getCompoundTag(NODE_TAG).copy());
+        }
     }
 
     @Override
     public void onAssembled() {
         super.onAssembled();
-        proxy.setVisualRepresentation(getVisualItemStack());
-        ModularMachinery.EXECUTE_MANAGER.addSyncTask(proxy::onReady);
+        if (getWorld() != null && !getWorld().isRemote) {
+            GridHelper.onFirstTick(this, ECalculatorMEChannel::createNodeIfAssembled);
+        }
+    }
+
+    private void createNodeIfAssembled() {
+        ECalculatorController controller = getController();
+        if (controller == null || !loaded || isInvalid() || !isAssembled() || mainNode.isReady()) {
+            return;
+        }
+        var visual = controller.getParentController();
+        mainNode.setVisualRepresentation(new ItemStack(visual == null ? BlockECalculatorMEChannel.INSTANCE : visual));
+        if (retainedNodeData != null) {
+            mainNode.loadFromNBT(retainedNodeData);
+        }
+        mainNode.create(getWorld(), getPos());
+        controller.createVirtualCPU();
+        postCPUClusterChangeEvent();
     }
 
     @Override
     public void onDisassembled() {
+        destroyNode();
         super.onDisassembled();
-        proxy.setVisualRepresentation(getVisualItemStack());
-        proxy.invalidate();
     }
 
+    @Override
+    public void onChunkUnload() {
+        destroyNode();
+        super.onChunkUnload();
+    }
 
+    @Override
+    public void invalidate() {
+        destroyNode();
+        super.invalidate();
+    }
+
+    private void destroyNode() {
+        IManagedGridNode old = mainNode;
+        if (old.isReady()) {
+            retainedNodeData = new NBTTagCompound();
+            old.saveToNBT(retainedNodeData);
+            mainNode = newManagedNode();
+            old.destroy();
+        }
+    }
 }

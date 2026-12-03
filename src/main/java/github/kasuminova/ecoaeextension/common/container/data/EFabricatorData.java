@@ -5,7 +5,7 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.common.network.ByteBufUtils;
 
-import java.util.ArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -46,7 +46,7 @@ public record EFabricatorData(int length, boolean overclocked, boolean activeCoo
         int energyStored = buf.readInt();
         long totalCrafted = buf.readLong();
         Levels level = Levels.values()[buf.readByte()];
-        List<WorkerStatus> workers = new ArrayList<>(len);
+        List<WorkerStatus> workers = new ObjectArrayList<>(len);
         IntStream.range(0, len)
                 .mapToObj(i -> ByteBufUtils.readItemStack(buf))
                 .forEach(crafting -> workers.add(new WorkerStatus(crafting, buf.readInt())));

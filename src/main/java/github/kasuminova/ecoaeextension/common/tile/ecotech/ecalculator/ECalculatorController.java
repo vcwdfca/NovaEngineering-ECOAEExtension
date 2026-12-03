@@ -1,26 +1,24 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator;
 
-import appeng.api.util.WorldCoord;
-import appeng.me.cluster.implementations.CraftingCPUCluster;
 import github.kasuminova.mmce.common.helper.IDynamicPatternInfo;
 import github.kasuminova.mmce.common.util.DynamicPattern;
 import github.kasuminova.ecoaeextension.ECOAEExtension;
 import github.kasuminova.ecoaeextension.client.util.BlockModelHider;
 import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.BlockECalculatorController;
 import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.Levels;
-import github.kasuminova.ecoaeextension.common.ecalculator.ECPUCluster;
+import github.kasuminova.ecoaeextension.common.ecalculator.CalculatorCraftingCpu;
 import github.kasuminova.ecoaeextension.common.network.PktECalculatorGUIData;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.EPartController;
 import hellfirepvp.modularmachinery.ModularMachinery;
 import hellfirepvp.modularmachinery.client.ClientProxy;
 import hellfirepvp.modularmachinery.common.machine.MachineRegistry;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.block.Block;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -65,7 +63,7 @@ public class ECalculatorController extends EPartController<ECalculatorPart> {
     protected BlockECalculatorController parentController = null;
 
     protected ECalculatorMEChannel channel = null;
-    protected CraftingCPUCluster virtualCPU = null;
+    protected CalculatorCraftingCpu virtualCPU = null;
 
     protected int parallelism = 0;
     protected long totalBytes = 0;
@@ -85,6 +83,9 @@ public class ECalculatorController extends EPartController<ECalculatorPart> {
 
     @Override
     protected boolean onSyncTick() {
+        for (ECalculatorThreadCore threadCore : getThreadCores()) {
+            threadCore.recycleCompletedCpus();
+        }
         if (this.ticksExisted % 5 == 0) {
             updateGUIDataPacket();
         }
@@ -127,10 +128,11 @@ public class ECalculatorController extends EPartController<ECalculatorPart> {
                 .mapToInt(ECalculatorParallelProc::getParallelism).sum();
 
         // Update accelerators
-        getThreadCores().forEach(threadCore -> threadCore.getCpus().stream()
-                .map(ECPUCluster::from)
-                .forEach(ecpuCluster -> ecpuCluster.novaeng_ec$setAccelerators(this.parallelism))
-        );
+        for (ECalculatorThreadCore threadCore : getThreadCores()) {
+            for (CalculatorCraftingCpu cpu : threadCore.getCpus()) {
+                cpu.setAccelerators(parallelism);
+            }
+        }
     }
 
     protected void recalculateTotalBytes() {
@@ -144,7 +146,7 @@ public class ECalculatorController extends EPartController<ECalculatorPart> {
 
     public long getAvailableBytes() {
         List<ECalculatorThreadCore> threadCores = getThreadCores();
-        return totalBytes - threadCores.stream().mapToLong(ECalculatorThreadCore::getUsedStorage).sum();
+        return Math.max(0, totalBytes - threadCores.stream().mapToLong(ECalculatorThreadCore::getUsedStorage).sum());
     }
 
     public long getUsedBytes() {
@@ -163,88 +165,99 @@ public class ECalculatorController extends EPartController<ECalculatorPart> {
         return parts.getParts(ECalculatorParallelProc.class);
     }
 
-    @SuppressWarnings("DataFlowIssue")
-    public void onVirtualCPUSubmitJob(final long usedBytes) {
-        List<ECalculatorThreadCore> threadCores = getThreadCores();
-        for (final ECalculatorThreadCore threadCore : threadCores) {
-            if (threadCore.addCPU(virtualCPU, false)) {
-                ECPUCluster ecpuCluster = ECPUCluster.from(this.virtualCPU);
-                ecpuCluster.novaeng_ec$setAvailableStorage(usedBytes);
-                ecpuCluster.novaeng_ec$setVirtualCPUOwner(null);
-                this.virtualCPU = null;
-                createVirtualCPU();
-                return;
+    public boolean canAllocateCpu(CalculatorCraftingCpu cpu, long bytes) {
+        return cpu == virtualCPU && bytes >= 0 && bytes <= getAvailableBytes() && findAllocation(bytes) != null;
+    }
+
+    private CpuAllocation findAllocation(long bytes) {
+        for (ECalculatorThreadCore threadCore : getThreadCores()) {
+            if (threadCore.canAddCPU(false)) {
+                return new CpuAllocation(threadCore, 0);
             }
         }
-        for (final ECalculatorThreadCore threadCore : threadCores) {
-            if (threadCore.addCPU(virtualCPU, true)) {
-                ECPUCluster ecpuCluster = ECPUCluster.from(this.virtualCPU);
-                final long usedExtraBytes = (long) (usedBytes * 0.1F);
-                ecpuCluster.novaeng_ec$setAvailableStorage(usedBytes + usedExtraBytes);
-                ecpuCluster.novaeng_ec$setUsedExtraStorage(usedExtraBytes);
-                ecpuCluster.novaeng_ec$setVirtualCPUOwner(null);
-                this.virtualCPU = null;
-                createVirtualCPU();
-                return;
+        long extraBytes = Math.max(1, bytes / 10);
+        if (extraBytes <= getAvailableBytes() - bytes) {
+            for (ECalculatorThreadCore threadCore : getThreadCores()) {
+                if (threadCore.canAddCPU(true)) {
+                    return new CpuAllocation(threadCore, extraBytes);
+                }
             }
         }
-        ECOAEExtension.log.warn("Failed to submit virtual cluster to thread core, it may be invalid!");
+        return null;
+    }
+
+    public void onVirtualCPUSubmitJob(CalculatorCraftingCpu cpu, long usedBytes) {
+        CpuAllocation allocation = findAllocation(usedBytes);
+        if (cpu != virtualCPU || allocation == null || !allocation.core.addCPU(cpu, allocation.extraBytes != 0)) {
+            // Retain the accepted job on the controller rather than dropping its ingredients.
+            ECOAEExtension.log.warn("Failed to attach an accepted ECalculator job to a thread at {}", getPos());
+            return;
+        }
+        cpu.setCapacity(usedBytes + allocation.extraBytes, allocation.extraBytes);
+        cpu.setVirtualOwner(null);
+        virtualCPU = null;
+        createVirtualCPU();
+        onClusterChanged();
     }
 
     public void createVirtualCPU() {
         final long availableBytes = getAvailableBytes();
-        if (availableBytes < totalBytes * 0.1F) {
-            if (this.virtualCPU != null) {
-                this.virtualCPU.destroy();
-                this.virtualCPU = null;
-            }
-            return;
-        }
-
-        if (this.virtualCPU != null) {
-            ECPUCluster eCluster = ECPUCluster.from(this.virtualCPU);
-            eCluster.novaeng_ec$setAvailableStorage(availableBytes);
-            eCluster.novaeng_ec$setAccelerators(parallelism);
-            return;
-        }
-
-        boolean canAddCluster = false;
-        for (final ECalculatorThreadCore part : getThreadCores()) {
-            if (part.canAddCPU()) {
-                canAddCluster = true;
+        boolean hasThread = false;
+        for (ECalculatorThreadCore threadCore : getThreadCores()) {
+            if (threadCore.canAddCPU(true)) {
+                hasThread = true;
                 break;
             }
         }
-
-        if (!canAddCluster) {
+        if (availableBytes <= 0 || availableBytes < totalBytes / 10 || !hasThread) {
+            if (this.virtualCPU != null) {
+                if (!virtualCPU.isBusy()) {
+                    virtualCPU.destroy();
+                    virtualCPU = null;
+                    onClusterChanged();
+                }
+            }
             return;
         }
 
-        WorldCoord pos = new WorldCoord(getPos());
-        this.virtualCPU = new CraftingCPUCluster(pos, pos);
-        ECPUCluster eCluster = ECPUCluster.from(this.virtualCPU);
-        eCluster.novaeng_ec$setVirtualCPUOwner(this);
-        eCluster.novaeng_ec$setAvailableStorage(availableBytes);
-        eCluster.novaeng_ec$setAccelerators(parallelism);
-
-        if (channel != null) {
-            channel.postCPUClusterChangeEvent();
+        if (this.virtualCPU != null) {
+            virtualCPU.setCapacity(availableBytes, 0);
+            virtualCPU.setAccelerators(parallelism);
+            return;
         }
+
+        virtualCPU = new CalculatorCraftingCpu(getPos());
+        virtualCPU.setVirtualOwner(this);
+        virtualCPU.setCapacity(availableBytes, 0);
+        virtualCPU.setAccelerators(parallelism);
+        onClusterChanged();
     }
 
-    public List<CraftingCPUCluster> getClusterList() {
-        final List<CraftingCPUCluster> clusters = new ArrayList<>();
-        final List<ECalculatorThreadCore> threadCores = getThreadCores();
-        for (ECalculatorThreadCore threadCore : threadCores) {
-            threadCore.refreshCPUSource();
+    public List<CalculatorCraftingCpu> getClusterList() {
+        ObjectArrayList<CalculatorCraftingCpu> clusters = new ObjectArrayList<>();
+        for (ECalculatorThreadCore threadCore : getThreadCores()) {
             clusters.addAll(threadCore.getCpus());
         }
         if (this.virtualCPU != null) {
-            // Refresh machine source.
-            ECPUCluster.from(this.virtualCPU).novaeng_ec$setVirtualCPUOwner(this);
             clusters.add(this.virtualCPU);
         }
         return clusters;
+    }
+
+    public int getCpuOrdinal(CalculatorCraftingCpu cpu) {
+        int ordinal = 0;
+        for (ECalculatorThreadCore threadCore : getThreadCores()) {
+            List<CalculatorCraftingCpu> cpus = threadCore.getCpus();
+            int index = cpus.indexOf(cpu);
+            if (index >= 0) {
+                return ordinal + index;
+            }
+            ordinal += cpus.size();
+        }
+        return cpu == virtualCPU ? ordinal : -1;
+    }
+
+    private record CpuAllocation(ECalculatorThreadCore core, long extraBytes) {
     }
 
     public void onClusterChanged() {
@@ -289,12 +302,13 @@ public class ECalculatorController extends EPartController<ECalculatorPart> {
 
     @Override
     public void validate() {
+        super.validate();
         if (!FMLCommonHandler.instance().getEffectiveSide().isClient()) {
             return;
         }
 
         ClientProxy.clientScheduler.addRunnable(() -> {
-            List<BlockPos> posList = new ArrayList<>(HIDE_POS_LIST);
+            List<BlockPos> posList = new ObjectArrayList<>(HIDE_POS_LIST);
             processDynamicPatternHidePos(posList);
             BlockModelHider.hideOrShowBlocks(posList, this);
             notifyStructureFormedState(isStructureFormed());
@@ -305,7 +319,7 @@ public class ECalculatorController extends EPartController<ECalculatorPart> {
     public void invalidate() {
         super.invalidate();
         if (FMLCommonHandler.instance().getEffectiveSide().isClient()) {
-            List<BlockPos> posList = new ArrayList<>(HIDE_POS_LIST);
+            List<BlockPos> posList = new ObjectArrayList<>(HIDE_POS_LIST);
             processDynamicPatternHidePos(posList);
             BlockModelHider.hideOrShowBlocks(posList, this);
         }
@@ -318,7 +332,7 @@ public class ECalculatorController extends EPartController<ECalculatorPart> {
             return;
         }
         ClientProxy.clientScheduler.addRunnable(() -> {
-            List<BlockPos> posList = new ArrayList<>(HIDE_POS_LIST);
+            List<BlockPos> posList = new ObjectArrayList<>(HIDE_POS_LIST);
             processDynamicPatternHidePos(posList);
             BlockModelHider.hideOrShowBlocks(posList, this);
             notifyStructureFormedState(isStructureFormed());
@@ -335,7 +349,7 @@ public class ECalculatorController extends EPartController<ECalculatorPart> {
         loaded = prevLoaded;
         if (FMLCommonHandler.instance().getEffectiveSide().isClient()) {
             ClientProxy.clientScheduler.addRunnable(() -> {
-                List<BlockPos> posList = new ArrayList<>(HIDE_POS_LIST);
+                List<BlockPos> posList = new ObjectArrayList<>(HIDE_POS_LIST);
                 processDynamicPatternHidePos(posList);
                 BlockModelHider.hideOrShowBlocks(posList, this);
                 notifyStructureFormedState(isStructureFormed());

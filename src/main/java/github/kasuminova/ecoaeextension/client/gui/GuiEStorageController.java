@@ -21,7 +21,7 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
 
-import java.util.ArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 
 @Setter
@@ -30,7 +30,7 @@ public class GuiEStorageController extends GuiContainerDynamic<ContainerEStorage
     public static final ResourceLocation TEXTURES_BACKGROUND = new ResourceLocation(
             ECOAEExtension.MOD_ID, "textures/gui/estorage_controller.png");
 
-    protected List<EStorageCellData> cellDataList = new ArrayList<>();
+    protected List<EStorageCellData> cellDataList = new ObjectArrayList<>();
     protected EStorageEnergyData energyData = null;
 
     public GuiEStorageController(final EStorageController controller, final EntityPlayer opening) {

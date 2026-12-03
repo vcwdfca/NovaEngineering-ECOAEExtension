@@ -1,14 +1,12 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator;
 
-import appeng.api.implementations.ICraftingPatternItem;
-import appeng.api.networking.crafting.ICraftingPatternDetails;
-import appeng.api.networking.events.MENetworkCraftingPatternChange;
-import appeng.me.GridAccessException;
-import appeng.tile.inventory.AppEngInternalInventory;
-import appeng.util.inv.IAEAppEngInventory;
-import appeng.util.inv.InvOperation;
-import com.glodblock.github.util.FluidCraftingPatternDetails;
-import github.kasuminova.mmce.common.util.PatternItemFilter;
+import ae2.api.crafting.IAssemblerPattern;
+import ae2.api.crafting.IPatternDetails;
+import ae2.api.crafting.PatternDetailsHelper;
+import ae2.api.inventories.InternalInventory;
+import ae2.util.inv.AppEngInternalInventory;
+import ae2.util.inv.InternalInventoryHost;
+import ae2.util.inv.filter.IAEItemFilter;
 import github.kasuminova.ecoaeextension.ECOAEExtension;
 import github.kasuminova.ecoaeextension.common.container.ContainerEFabricatorPatternSearch;
 import github.kasuminova.ecoaeextension.common.container.data.EFabricatorPatternData;
@@ -16,7 +14,6 @@ import github.kasuminova.ecoaeextension.common.network.PktEFabricatorPatternSear
 import hellfirepvp.modularmachinery.ModularMachinery;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
@@ -27,22 +24,24 @@ import net.minecraftforge.items.IItemHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
-public class EFabricatorPatternBus extends EFabricatorPart implements IAEAppEngInventory {
+public class EFabricatorPatternBus extends EFabricatorPart implements InternalInventoryHost {
 
     public static final int PATTERN_SLOTS = 12 * 6;
 
-    protected final AppEngInternalInventory patterns = new AppEngInternalInventory(this, PATTERN_SLOTS, 1, PatternItemFilter.INSTANCE);
-    protected final List<ICraftingPatternDetails> details = new ObjectArrayList<>(PATTERN_SLOTS);
+    protected final AppEngInternalInventory patterns = new AppEngInternalInventory(this, PATTERN_SLOTS, 1, new IAEItemFilter() {
+        @Override
+        public boolean allowInsert(InternalInventory inventory, int slot, ItemStack stack) {
+            return isAssemblerPattern(stack);
+        }
+    });
+    private final IItemHandler patternItemHandler = patterns.toItemHandler();
+    protected final ObjectArrayList<IAssemblerPattern> details = new ObjectArrayList<>(PATTERN_SLOTS);
+    private boolean loadingPatterns;
 
     public EFabricatorPatternBus() {
-        // Initialize details...
-        IntStream.range(0, PATTERN_SLOTS).<ICraftingPatternDetails>mapToObj(i -> null).forEach(details::add);
+        details.size(PATTERN_SLOTS);
     }
 
     protected void refreshPatterns() {
@@ -53,41 +52,60 @@ public class EFabricatorPatternBus extends EFabricatorPart implements IAEAppEngI
     }
 
     protected void refreshPattern(final int slot) {
-        details.set(slot, null);
-
-        ItemStack pattern = patterns.getStackInSlot(slot);
-        Item item = pattern.getItem();
-        if (pattern.isEmpty() || !(item instanceof ICraftingPatternItem patternItem)) {
-            return;
-        }
-
-        ICraftingPatternDetails detail = patternItem.getPatternForItem(pattern, getWorld());
-        if (detail != null && (detail.isCraftable() || detail instanceof FluidCraftingPatternDetails)) {
-            details.set(slot, detail);
-        }
+        details.set(slot, decodeAssemblerPattern(patterns.getStackInSlot(slot)));
     }
 
-    public AppEngInternalInventory getPatterns() {
+    private IAssemblerPattern decodeAssemblerPattern(ItemStack stack) {
+        if (stack.isEmpty() || getWorld() == null) {
+            return null;
+        }
+        IPatternDetails pattern = PatternDetailsHelper.decodePattern(stack, getWorld());
+        return pattern instanceof IAssemblerPattern assembler ? assembler : null;
+    }
+
+    public boolean isAssemblerPattern(ItemStack stack) {
+        return decodeAssemblerPattern(stack) != null;
+    }
+
+    public InternalInventory getPatterns() {
         return patterns;
     }
 
-    public List<ICraftingPatternDetails> getDetails() {
-        return details.stream()
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+    public void collectPatterns(ObjectArrayList<IAssemblerPattern> result) {
+        for (IAssemblerPattern pattern : details) {
+            if (pattern != null) {
+                result.add(pattern);
+            }
+        }
     }
 
     public int getValidPatterns() {
-        return (int) details.stream().filter(Objects::nonNull).count();
+        int count = 0;
+        for (IAssemblerPattern pattern : details) {
+            if (pattern != null) {
+                count++;
+            }
+        }
+        return count;
     }
 
     @Override
-    public void saveChanges() {
-        markNoUpdateSync();
+    public boolean isClientSide() {
+        return world == null || world.isRemote;
     }
 
     @Override
-    public void onChangeInventory(final IItemHandler inv, final int slot, final InvOperation mc, final ItemStack removedStack, final ItemStack newStack) {
+    public void saveChangedInventory(AppEngInternalInventory inventory) {
+        if (!loadingPatterns) {
+            markNoUpdateSync();
+        }
+    }
+
+    @Override
+    public void onChangeInventory(AppEngInternalInventory inventory, int slot) {
+        if (loadingPatterns || isClientSide()) {
+            return;
+        }
         refreshPattern(slot);
         notifyPatternChanged();
         sendPatternSearchGUIUpdateToClient(slot);
@@ -97,12 +115,9 @@ public class EFabricatorPatternBus extends EFabricatorPart implements IAEAppEngI
         if (this.partController == null) {
             return;
         }
-        try {
-            EFabricatorMEChannel channel = this.partController.getChannel();
-            if (channel != null && channel.getProxy().isActive()) {
-                channel.getProxy().getGrid().postEvent(new MENetworkCraftingPatternChange(channel, channel.getProxy().getNode()));
-            }
-        } catch (GridAccessException ignored) {
+        EFabricatorMEChannel channel = this.partController.getChannel();
+        if (channel != null) {
+            channel.refreshCraftingProvider();
         }
         this.partController.recalculateEnergyUsage();
     }
@@ -112,7 +127,7 @@ public class EFabricatorPatternBus extends EFabricatorPart implements IAEAppEngI
             return;
         }
 
-        List<EntityPlayerMP> players = new ArrayList<>();
+        List<EntityPlayerMP> players = new ObjectArrayList<>();
         world.playerEntities.stream()
                 .filter(EntityPlayerMP.class::isInstance)
                 .map(EntityPlayerMP.class::cast)
@@ -153,7 +168,7 @@ public class EFabricatorPatternBus extends EFabricatorPart implements IAEAppEngI
     public <T> T getCapability(@Nonnull final Capability<T> capability, @Nullable final EnumFacing facing) {
         Capability<IItemHandler> cap = CapabilityItemHandler.ITEM_HANDLER_CAPABILITY;
         if (capability == cap) {
-            return cap.cast(patterns);
+            return cap.cast(patternItemHandler);
         }
         return super.getCapability(capability, facing);
     }
@@ -161,7 +176,13 @@ public class EFabricatorPatternBus extends EFabricatorPart implements IAEAppEngI
     @Override
     public void readCustomNBT(final NBTTagCompound compound) {
         super.readCustomNBT(compound);
-        patterns.readFromNBT(compound.getCompoundTag("patterns"));
+        loadingPatterns = true;
+        try {
+            patterns.clear();
+            patterns.readFromNBT(compound, "patterns");
+        } finally {
+            loadingPatterns = false;
+        }
     }
 
     @Override

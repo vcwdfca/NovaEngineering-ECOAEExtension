@@ -6,7 +6,6 @@ import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.Drive
 import github.kasuminova.ecoaeextension.common.container.data.EStorageCellData;
 import github.kasuminova.ecoaeextension.common.container.data.EStorageEnergyData;
 import github.kasuminova.ecoaeextension.common.crafttweaker.util.NovaEngUtils;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.EStorageCellDrive;
 import github.kasuminova.mmce.client.gui.util.AnimationValue;
 import github.kasuminova.mmce.client.gui.widget.base.WidgetController;
 import github.kasuminova.mmce.client.gui.widget.base.WidgetGui;
@@ -83,9 +82,9 @@ public class EStorageGraph extends Row {
                 double totalUsedBytes = 0;
                 double totalMaxBytes = 0;
                 for (final EStorageCellData data : controllerGUI.getCellDataList()) {
-                    long maxBytes = EStorageCellDrive.getMaxBytes(data);
+                    long maxBytes = data.maxBytes();
                     totalMaxBytes += maxBytes;
-                    if (data.type() == DriveStorageType.FLUID) {
+                    if (DriveStorageType.artworkFor(data.type()) == DriveStorageType.FLUID) {
                         long usedBytes = data.usedBytes();
                         totalUsedBytes += usedBytes;
                     }
@@ -125,9 +124,9 @@ public class EStorageGraph extends Row {
                 double totalUsedBytes = 0;
                 double totalMaxBytes = 0;
                 for (final EStorageCellData data : controllerGUI.getCellDataList()) {
-                    long maxBytes = EStorageCellDrive.getMaxBytes(data);
+                    long maxBytes = data.maxBytes();
                     totalMaxBytes += maxBytes;
-                    if (data.type() == DriveStorageType.ITEM) {
+                    if (DriveStorageType.artworkFor(data.type()) == DriveStorageType.ITEM) {
                         long usedBytes = data.usedBytes();
                         totalUsedBytes += usedBytes;
                     }
@@ -167,9 +166,9 @@ public class EStorageGraph extends Row {
                 double totalUsedBytes = 0;
                 double totalMaxBytes = 0;
                 for (final EStorageCellData data : controllerGUI.getCellDataList()) {
-                    long maxBytes = EStorageCellDrive.getMaxBytes(data);
+                    long maxBytes = data.maxBytes();
                     totalMaxBytes += maxBytes;
-                    if (data.type() == DriveStorageType.GAS) {
+                    if (DriveStorageType.artworkFor(data.type()) == DriveStorageType.GAS) {
                         long usedBytes = data.usedBytes();
                         totalUsedBytes += usedBytes;
                     }
@@ -211,7 +210,7 @@ public class EStorageGraph extends Row {
                 double totalUsedBytes = 0;
                 double totalMaxBytes = 0;
                 for (final EStorageCellData data : controllerGUI.getCellDataList()) {
-                    long maxBytes = EStorageCellDrive.getMaxBytes(data);
+                    long maxBytes = data.maxBytes();
                     long usedBytes = data.usedBytes();
                     totalMaxBytes += maxBytes;
                     totalUsedBytes += usedBytes;
@@ -256,9 +255,9 @@ public class EStorageGraph extends Row {
                 int totalUsedFluidTypes = 0;
                 int totalMaxFluidTypes = 0;
                 for (final EStorageCellData data : controllerGUI.getCellDataList()) {
-                    if (data.type() == DriveStorageType.FLUID) {
+                    if (DriveStorageType.artworkFor(data.type()) == DriveStorageType.FLUID) {
                         totalUsedFluidTypes += data.usedTypes();
-                        totalMaxFluidTypes += 25;
+                        totalMaxFluidTypes += data.maxTypes();
                     }
                 }
                 this.totalUsedFluidTypes.set(totalUsedFluidTypes);
@@ -303,9 +302,9 @@ public class EStorageGraph extends Row {
                 int totalUsedItemTypes = 0;
                 int totalMaxItemTypes = 0;
                 for (final EStorageCellData data : controllerGUI.getCellDataList()) {
-                    if (data.type() == DriveStorageType.ITEM) {
+                    if (DriveStorageType.artworkFor(data.type()) == DriveStorageType.ITEM) {
                         totalUsedItemTypes += data.usedTypes();
-                        totalMaxItemTypes += 315;
+                        totalMaxItemTypes += data.maxTypes();
                     }
                 }
                 this.totalUsedItemTypes.set(totalUsedItemTypes);
@@ -350,9 +349,9 @@ public class EStorageGraph extends Row {
                 int totalUsedGasTypes = 0;
                 int totalMaxGasTypes = 0;
                 for (final EStorageCellData data : controllerGUI.getCellDataList()) {
-                    if (data.type() == DriveStorageType.GAS) {
+                    if (DriveStorageType.artworkFor(data.type()) == DriveStorageType.GAS) {
                         totalUsedGasTypes += data.usedTypes();
-                        totalMaxGasTypes += 25;
+                        totalMaxGasTypes += data.maxTypes();
                     }
                 }
                 this.totalUsedGasTypes.set(totalUsedGasTypes);

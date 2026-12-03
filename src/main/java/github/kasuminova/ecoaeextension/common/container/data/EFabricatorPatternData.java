@@ -1,6 +1,6 @@
 package github.kasuminova.ecoaeextension.common.container.data;
 
-import appeng.tile.inventory.AppEngInternalInventory;
+import ae2.api.inventories.InternalInventory;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorController;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorPatternBus;
 import github.kasuminova.ecoaeextension.common.util.BlockPos2ValueMap;
@@ -19,9 +19,9 @@ public record EFabricatorPatternData(Map<BlockPos, Set<PatternData>> patterns) {
     public static EFabricatorPatternData ofFull(final EFabricatorController efController) {
         final Map<BlockPos, Set<PatternData>> patterns = new BlockPos2ValueMap<>();
         for (final EFabricatorPatternBus patternBus : efController.getPatternBuses()) {
-            final AppEngInternalInventory patternInv = patternBus.getPatterns();
+            final InternalInventory patternInv = patternBus.getPatterns();
             final BlockPos pos = patternBus.getPos();
-            for (int i = 0; i < patternInv.getSlots(); i++) {
+            for (int i = 0; i < patternInv.size(); i++) {
                 final ItemStack patternStack = patternInv.getStackInSlot(i);
                 if (!patternStack.isEmpty()) {
                     patterns.computeIfAbsent(pos, key -> new ObjectLinkedOpenHashSet<>())

@@ -1,10 +1,7 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.estorage;
 
-import appeng.api.AEApi;
-import appeng.api.storage.ICellInventoryHandler;
-import appeng.api.storage.IStorageChannel;
-import appeng.api.storage.data.IAEStack;
-import appeng.tile.inventory.AppEngCellInventory;
+import ae2.api.storage.cells.StorageCell;
+import ae2.util.inv.AppEngCellInventory;
 import github.kasuminova.ecoaeextension.ECOAEExtension;
 import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStatus;
 import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStorageCapacity;
@@ -12,7 +9,6 @@ import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.Drive
 import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStorageType;
 import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
 import github.kasuminova.ecoaeextension.common.core.CreativeTabNovaEng;
-import github.kasuminova.ecoaeextension.common.estorage.EStorageCellHandler;
 import github.kasuminova.ecoaeextension.common.item.estorage.EStorageCell;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.EStorageCellDrive;
 import net.minecraft.block.SoundType;
@@ -31,7 +27,6 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.Collection;
 
 @SuppressWarnings("deprecation")
 public class BlockEStorageCellDrive extends BlockEStoragePart {
@@ -73,11 +68,11 @@ public class BlockEStorageCellDrive extends BlockEStoragePart {
         TileEntity te = worldIn.getTileEntity(pos);
         if (te instanceof EStorageCellDrive drive) {
             AppEngCellInventory inv = drive.getDriveInv();
-            for (int i = 0; i < inv.getSlots(); i++) {
+            for (int i = 0; i < inv.size(); i++) {
                 ItemStack stack = inv.getStackInSlot(i);
                 if (!stack.isEmpty()) {
                     spawnAsEntity(worldIn, pos, stack);
-                    inv.setStackInSlot(i, ItemStack.EMPTY);
+                    inv.setItemDirect(i, ItemStack.EMPTY);
                 }
             }
         }
@@ -99,38 +94,26 @@ public class BlockEStorageCellDrive extends BlockEStoragePart {
             return state;
         }
         AppEngCellInventory driveInv = drive.getDriveInv();
-        ItemStack stack = driveInv.getStackInSlot(0);
+        ItemStack stack = driveInv.peekStackInSlot(0);
         if (stack.isEmpty()) {
             return state;
         }
 
-        EStorageCellHandler handler = EStorageCellHandler.getHandler(stack);
-        if (handler == null) {
+        if (!(stack.getItem() instanceof EStorageCell cell)) {
             return state;
         }
 
-        EStorageCell<?> cell = (EStorageCell<?>) stack.getItem();
         DriveStorageLevel level = cell.getLevel();
-        DriveStorageType type = EStorageCellDrive.getCellType(cell);
-        if (type == null) {
-            return state;
-        }
+        DriveStorageType type = DriveStorageType.artworkFor(cell.getKeyType());
 
-        final Collection<IStorageChannel<? extends IAEStack<?>>> storageChannels = AEApi.instance().storage().storageChannels();
-        ICellInventoryHandler cellInventory = null;
-        for (final IStorageChannel<? extends IAEStack<?>> channel : storageChannels) {
-            cellInventory = handler.getCellInventory(stack, drive, channel);
-            if (cellInventory != null) {
-                break;
-            }
-        }
+        StorageCell cellInventory = drive.getStorageCell();
 
         if (cellInventory == null) {
             return state;
         }
 
         return state.withProperty(DriveStorageLevel.STORAGE_LEVEL, level)
-                .withProperty(DriveStorageType.STORAGE_TYPE, type)
+                .withProperty(DriveStorageType.STORAGE_TYPE, type == DriveStorageType.EMPTY ? DriveStorageType.ITEM : type)
                 .withProperty(DriveStatus.STATUS, drive.isWriting() ? DriveStatus.RUN : DriveStatus.IDLE)
                 .withProperty(DriveStorageCapacity.STORAGE_CAPACITY, EStorageCellDrive.getCapacity(cellInventory));
     }

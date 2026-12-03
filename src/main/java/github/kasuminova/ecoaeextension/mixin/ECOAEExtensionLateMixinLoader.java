@@ -5,6 +5,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import zone.rong.mixinbooter.ILateMixinLoader;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import java.util.*;
 import java.util.function.BooleanSupplier;
 
@@ -13,17 +15,16 @@ import java.util.function.BooleanSupplier;
 public class ECOAEExtensionLateMixinLoader implements ILateMixinLoader {
     public static final Logger LOG = LogManager.getLogger("ecoaeextension_PRE");
     public static final String LOG_PREFIX = "[ecoaeextension_PRE]" + ' ';
-    private static final Map<String, BooleanSupplier> MIXIN_CONFIGS = new LinkedHashMap<>();
+    private static final Map<String, BooleanSupplier> MIXIN_CONFIGS = new Object2ObjectLinkedOpenHashMap<>();
 
     static {
         addMixinCFG("mixins.novaeng_ecoaeextension.json");
-        addModdedMixinCFG("mixins.novaeng_ecoaeextension_ae2.json", "appliedenergistics2");
-        addModdedMixinCFG("mixins.novaeng_ecoaeextension_nae2.json", "nae2");
+        addModdedMixinCFG("mixins.novaeng_ecoaeextension_ae2.json", "ae2");
     }
 
     @Override
     public List<String> getMixinConfigs() {
-        return new ArrayList<>(MIXIN_CONFIGS.keySet());
+        return new ObjectArrayList<>(MIXIN_CONFIGS.keySet());
     }
 
     @Override

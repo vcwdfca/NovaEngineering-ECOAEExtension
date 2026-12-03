@@ -8,13 +8,13 @@ import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import java.util.ArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 
 public class EFabricatorParallelProc extends EFabricatorPart {
 
-    protected final List<Modifier> modifiers = new ArrayList<>();
-    protected final List<Modifier> overclockModifiers = new ArrayList<>();
+    protected final List<Modifier> modifiers = new ObjectArrayList<>();
+    protected final List<Modifier> overclockModifiers = new ObjectArrayList<>();
 
     public EFabricatorParallelProc() {
     }

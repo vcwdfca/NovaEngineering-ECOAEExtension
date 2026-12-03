@@ -1,7 +1,8 @@
 package github.kasuminova.ecoaeextension.client.gui.widget.efabricator;
 
-import appeng.api.networking.crafting.ICraftingPatternDetails;
-import appeng.api.storage.data.IAEItemStack;
+import ae2.api.crafting.IPatternDetails;
+import ae2.api.stacks.AEKey;
+import ae2.api.stacks.GenericStack;
 import github.kasuminova.mmce.client.gui.util.*;
 import github.kasuminova.mmce.client.gui.widget.base.DynamicWidget;
 import github.kasuminova.mmce.client.gui.widget.base.WidgetGui;
@@ -19,6 +20,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import mezz.jei.search.GeneralizedSuffixTree;
 import net.minecraft.client.Minecraft;
@@ -120,22 +122,7 @@ public class PatternPanel extends SizedColumn {
 
                 for (Int2ObjectMap<PatternSlot> slotPattern : patterns.values()) {
                     for (final PatternSlot slot : slotPattern.values()) {
-                        ICraftingPatternDetails details = slot.getDetails();
-                        if (details == null) {
-                            continue;
-                        }
-
-                        IAEItemStack[] inputs = details.getCondensedInputs();
-                        IAEItemStack primaryOutput = details.getPrimaryOutput();
-
-                        for (final IAEItemStack input : inputs) {
-                            String displayName = getClearColorName(input);
-                            inputSearchStorage.put(displayName.toLowerCase(), slot);
-                        }
-                        if (primaryOutput != null) {
-                            String displayName = getClearColorName(primaryOutput);
-                            outputSearchStorage.put(displayName.toLowerCase(), slot);
-                        }
+                        indexPattern(slot);
                     }
                 }
             } else {
@@ -147,24 +134,8 @@ public class PatternPanel extends SizedColumn {
                     Int2ObjectMap<PatternSlot> slotMap = patterns.get(pos);
                     patternSet.forEach(pattern -> {
                         PatternSlot changed = slotMap.get(pattern.slot());
-                        if (changed == null) {
-                            return;
-                        }
-                        ICraftingPatternDetails details = changed.getDetails();
-                        if (details == null) {
-                            return;
-                        }
-
-                        IAEItemStack[] inputs = details.getCondensedInputs();
-                        IAEItemStack primaryOutput = details.getPrimaryOutput();
-
-                        for (final IAEItemStack input : inputs) {
-                            String displayName = getClearColorName(input);
-                            inputSearchStorage.put(displayName.toLowerCase(), changed);
-                        }
-                        if (primaryOutput != null) {
-                            String displayName = getClearColorName(primaryOutput);
-                            outputSearchStorage.put(displayName.toLowerCase(), changed);
+                        if (changed != null) {
+                            indexPattern(changed);
                         }
                     });
                 });
@@ -241,14 +212,39 @@ public class PatternPanel extends SizedColumn {
         );
     }
 
-    private static String getClearColorName(final IAEItemStack input) {
-        return COLOR_CODE_PATTERN.matcher(input.getDefinition().getDisplayName()).replaceAll("");
+    private void indexPattern(final PatternSlot slot) {
+        IPatternDetails details = slot.getDetails();
+        if (details == null) {
+            return;
+        }
+
+        Set<AEKey> inputs = new ObjectLinkedOpenHashSet<>();
+        for (IPatternDetails.IInput input : details.getInputs()) {
+            if (input == null) {
+                continue;
+            }
+            for (GenericStack candidate : input.possibleInputs()) {
+                if (candidate != null) {
+                    inputs.add(candidate.what());
+                }
+            }
+        }
+        for (AEKey input : inputs) {
+            inputSearchStorage.put(getClearColorName(input).toLowerCase(Locale.ROOT), slot);
+        }
+        if (!details.getOutputs().isEmpty()) {
+            outputSearchStorage.put(getClearColorName(details.getPrimaryOutput().what()).toLowerCase(Locale.ROOT), slot);
+        }
+    }
+
+    private static String getClearColorName(final AEKey key) {
+        return COLOR_CODE_PATTERN.matcher(key.getDisplayName().getFormattedText()).replaceAll("");
     }
 
     private static final class PatternSearchStorage<T> {
 
         private final GeneralizedSuffixTree<T> exactSearchStorage = new GeneralizedSuffixTree<>();
-        private final List<SearchEntry<T>> entries = new ArrayList<>();
+        private final List<SearchEntry<T>> entries = new ObjectArrayList<>();
 
         private void put(final String key, final T value) {
             exactSearchStorage.put(key, value);

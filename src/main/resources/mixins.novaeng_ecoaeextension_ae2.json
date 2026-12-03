@@ -4,22 +4,11 @@
   "target": "@env(DEFAULT)",
   "minVersion": "0.8",
   "compatibilityLevel": "JAVA_8",
-  "client": [
-    "MixinGuiCraftingStatus",
-    "MixinGuiPatternTerm"
-  ],
   "server": [
     "MixinPacketInventoryAction"
   ],
   "mixins": [
-    "AccessorAbstractCellInventory",
-    "AccessorCellRegistry",
-    "AccessorContainerPatternEncoder",
-    "MixinCraftingCPUCluster",
-    "MixinCraftingCPUClusterTwo",
-    "MixinCraftingCPUClusterTwo$AccessorTaskProgress",
-    "MixinCraftingCPUStatus",
-    "MixinCraftingGridCache",
+    "MixinCalculatorCpuMetrics",
     "MixinTileChestFilter",
     "MixinTileDriveFilter"
   ]

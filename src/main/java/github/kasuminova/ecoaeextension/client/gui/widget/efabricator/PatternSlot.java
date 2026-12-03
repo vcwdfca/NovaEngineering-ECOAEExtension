@@ -1,9 +1,9 @@
 package github.kasuminova.ecoaeextension.client.gui.widget.efabricator;
 
-import appeng.api.implementations.ICraftingPatternItem;
-import appeng.api.networking.crafting.ICraftingPatternDetails;
-import appeng.api.storage.data.IAEItemStack;
-import appeng.util.item.AEItemStack;
+import ae2.api.crafting.IPatternDetails;
+import ae2.api.crafting.PatternDetailsHelper;
+import ae2.api.stacks.AEItemKey;
+import ae2.api.stacks.GenericStack;
 import github.kasuminova.mmce.client.gui.util.MousePos;
 import github.kasuminova.mmce.client.gui.util.RenderPos;
 import github.kasuminova.mmce.client.gui.util.RenderSize;
@@ -16,20 +16,20 @@ import github.kasuminova.ecoaeextension.common.network.PktEFabricatorPatternSear
 import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
-import java.lang.ref.WeakReference;
 import java.util.Objects;
-import java.util.WeakHashMap;
 
 public class PatternSlot extends SlotItemVirtual {
-
-    private static final WeakHashMap<IAEItemStack, WeakReference<ICraftingPatternDetails>> DETAILS_CACHE = new WeakHashMap<>();
 
     private final BlockPos slotOwnerPos;
     private final int slotIndex;
 
-    private ICraftingPatternDetails details = null;
+    private World decodedWorld;
+    private AEItemKey decodedKey;
+    private IPatternDetails details;
+    private ItemStack preview = ItemStack.EMPTY;
 
     public PatternSlot(final BlockPos slotOwnerPos, final int slotIndex) {
         this.slotOwnerPos = slotOwnerPos;
@@ -40,12 +40,14 @@ public class PatternSlot extends SlotItemVirtual {
     @Override
     public void render(final WidgetGui widgetGui, final RenderSize renderSize, final RenderPos renderPos, final MousePos mousePos) {
         final ItemStack prevStack = stackInSlot;
-        if (details != null) {
-            IAEItemStack primaryOutput = details.getPrimaryOutput();
-            stackInSlot = primaryOutput.getCachedItemStack(primaryOutput.getStackSize());
+        if (!preview.isEmpty()) {
+            stackInSlot = preview;
         }
-        super.render(widgetGui, renderSize, renderPos, mousePos);
-        stackInSlot = prevStack;
+        try {
+            super.render(widgetGui, renderSize, renderPos, mousePos);
+        } finally {
+            stackInSlot = prevStack;
+        }
     }
 
     @Override
@@ -72,34 +74,26 @@ public class PatternSlot extends SlotItemVirtual {
 
     @Override
     public SlotItemVirtual setStackInSlot(final ItemStack stackInSlot) {
-        if (stackInSlot.getItem() instanceof ICraftingPatternItem patternItem) {
-            AEItemStack key = AEItemStack.fromItemStack(stackInSlot);
-            if (key == null) {
-                this.details = null;
-                return super.setStackInSlot(stackInSlot);
+        World world = Minecraft.getMinecraft().world;
+        AEItemKey key = AEItemKey.of(stackInSlot);
+        if (world != decodedWorld || !Objects.equals(decodedKey, key)) {
+            decodedWorld = world;
+            decodedKey = key;
+            details = key == null || world == null ? null : PatternDetailsHelper.decodePattern(key, world);
+            preview = ItemStack.EMPTY;
+            if (details != null && !details.getOutputs().isEmpty()) {
+                GenericStack output = details.getPrimaryOutput();
+                preview = output.what() instanceof AEItemKey item
+                        ? item.toStack((int) Math.min(output.amount(), Integer.MAX_VALUE))
+                        : GenericStack.wrapInItemStack(output);
             }
-
-            if (DETAILS_CACHE.containsKey(key)) {
-                WeakReference<ICraftingPatternDetails> ref = DETAILS_CACHE.get(key);
-                if (ref != null) {
-                    this.details = ref.get();
-                } else {
-                    this.details = patternItem.getPatternForItem(stackInSlot, Minecraft.getMinecraft().world);
-                    DETAILS_CACHE.put(key.copy(), new WeakReference<>(this.details));
-                }
-            } else {
-                this.details = patternItem.getPatternForItem(stackInSlot, Minecraft.getMinecraft().world);
-                DETAILS_CACHE.put(key.copy(), new WeakReference<>(this.details));
-            }
-        } else {
-            this.details = null;
         }
 
         return super.setStackInSlot(stackInSlot);
     }
 
     @Nullable
-    public ICraftingPatternDetails getDetails() {
+    public IPatternDetails getDetails() {
         return details;
     }
 

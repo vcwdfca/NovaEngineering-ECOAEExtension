@@ -1,5 +1,19 @@
+import java.nio.file.Files
+
 // You may write any Gradle buildscript component in this file.
 // This file is automatically applied after build.gradle + dependencies.gradle.
+
+// Unit tests that exercise saved data need the same named Minecraft and mod classes as production code.
+if (propertyBool('enable_junit_testing')) {
+    sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+    sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
+    // Packaging can also stage files into the main classes/resources directories.
+    ['compileTestJava', 'test'].each { testTask ->
+        tasks.named(testTask) {
+            mustRunAfter tasks.named('syncDevResourcesToClasses'), tasks.named('syncDevClassesToResources')
+        }
+    }
+}
 
 // ResourceLoader falls back to ../mcp when ForgeGradle's GradleStartCommon is absent.
 def legacyMcpDirectory = layout.projectDirectory.dir('mcp')
@@ -21,6 +35,43 @@ mcpForge.runs.configureEach {
 ['runClient', 'runServer'].each { runTask ->
     tasks.named(runTask) {
         dependsOn prepareLegacyMcpMappings
+    }
+}
+
+// Opt-in client smoke test. It uses a fresh development profile, not the regular run directory.
+if (providers.gradleProperty('enableMigrationSmoke').isPresent()) {
+    def smokeProfile = layout.buildDirectory.dir('migration-smoke')
+    def smokeResult = smokeProfile.map { it.file('client/migration-smoke.ok') }
+    def smokeSources = sourceSets.create('migrationSmoke')
+    smokeSources.compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    tasks.named(smokeSources.compileJavaTaskName) {
+        mustRunAfter tasks.named('syncDevResourcesToClasses'), tasks.named('syncDevClassesToResources')
+    }
+    def smokeJar = tasks.register('migrationSmokeJar', Jar) {
+        archiveFileName.set('ecoaeextension-migration-smoke.jar')
+        destinationDirectory.set(smokeProfile.map { it.dir('client/mods') })
+        from(smokeSources.output)
+    }
+    mcpForge.runs.create('migrationSmokeClient') {
+        client()
+        disableIdeRun()
+        gameDirectory.set(smokeProfile.map { it.dir('client') })
+    }
+    def smokeMappings = tasks.register('prepareMigrationSmokeMappings', Copy) {
+        dependsOn prepareLegacyMcpMappings
+        from(legacyMcpDirectory) { include 'fields.csv', 'methods.csv' }
+        into(smokeProfile.map { it.dir('mcp') })
+    }
+    tasks.named('runMigrationSmokeClient') {
+        dependsOn smokeMappings, smokeJar, 'syncDevResourcesToClasses', 'syncDevClassesToResources'
+        doFirst {
+            Files.deleteIfExists(smokeResult.get().asFile.toPath())
+        }
+        doLast {
+            if (!smokeResult.get().asFile.isFile()) {
+                throw new GradleException('The migration smoke mod did not complete its assertions.')
+            }
+        }
     }
 }
 

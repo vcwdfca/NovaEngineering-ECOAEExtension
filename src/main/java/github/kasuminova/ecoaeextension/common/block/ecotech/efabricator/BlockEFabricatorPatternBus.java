@@ -1,6 +1,6 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.efabricator;
 
-import appeng.tile.inventory.AppEngInternalInventory;
+import ae2.api.inventories.InternalInventory;
 import github.kasuminova.ecoaeextension.ECOAEExtension;
 import github.kasuminova.ecoaeextension.common.CommonProxy;
 import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
@@ -75,12 +75,12 @@ public class BlockEFabricatorPatternBus extends BlockEFabricatorPart {
     public void breakBlock(World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state) {
         TileEntity te = worldIn.getTileEntity(pos);
         if (te instanceof EFabricatorPatternBus terminal) {
-            AppEngInternalInventory inv = terminal.getPatterns();
-            for (int i = 0; i < inv.getSlots(); i++) {
+            InternalInventory inv = terminal.getPatterns();
+            for (int i = 0; i < inv.size(); i++) {
                 ItemStack stack = inv.getStackInSlot(i);
                 if (!stack.isEmpty()) {
                     spawnAsEntity(worldIn, pos, stack);
-                    inv.setStackInSlot(i, ItemStack.EMPTY);
+                    inv.setItemDirect(i, ItemStack.EMPTY);
                 }
             }
         }

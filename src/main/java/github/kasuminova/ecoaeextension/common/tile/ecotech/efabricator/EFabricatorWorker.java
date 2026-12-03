@@ -1,13 +1,10 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator;
 
-import appeng.api.storage.data.IAEItemStack;
-import appeng.api.storage.data.IItemList;
-import appeng.util.item.AEItemStack;
 import github.kasuminova.ecoaeextension.ECOAEExtension;
 import github.kasuminova.ecoaeextension.common.block.ecotech.efabricator.prop.WorkerStatus;
 import github.kasuminova.ecoaeextension.common.network.PktEFabricatorWorkerStatusUpdate;
-import hellfirepvp.modularmachinery.common.util.ItemUtils;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import ae2.api.stacks.AEItemKey;
+import ae2.api.stacks.GenericStack;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -36,7 +33,7 @@ public class EFabricatorWorker extends EFabricatorPart {
     public EFabricatorWorker() {
     }
 
-    public int getRemainingSpace(){
+    public synchronized int getRemainingSpace() {
         return this.getQueueDepth() - this.queue.size();
     }
 
@@ -55,21 +52,14 @@ public class EFabricatorWorker extends EFabricatorPart {
         }
 
         int completed = 0;
-        IItemList<IAEItemStack> outputBuffer = controller.getOutputBuffer();
         CraftWork craftWork;
-        synchronized (outputBuffer) {
-            while ((parallelism > completed) && (craftWork = queue.poll()) != null) {
-                for (ItemStack remain : craftWork.getRemaining()) {
-                    if (!remain.isEmpty()) {
-                        outputBuffer.add(AEItemStack.fromItemStack(remain));
-                    }
-                }
-                outputBuffer.add(AEItemStack.fromItemStack(craftWork.getOutput()));
-                completed += parallelism;
-            }
+        while (parallelism > completed && (craftWork = queue.poll(parallelism - completed)) != null) {
+            controller.bufferOutputs(craftWork);
+            completed += craftWork.getSize();
         }
 
         if (completed > 0) {
+            markNoUpdateSync();
             energyCache -= energyUsage * completed;
             if (controller.isActiveCooling()) {
                 controller.consumeCoolant(COOLANT_USAGE * completed);
@@ -98,8 +88,9 @@ public class EFabricatorWorker extends EFabricatorPart {
         return queueDepth;
     }
 
-    public void offerWork(final CraftWork craftWork) {
+    public synchronized void offerWork(final CraftWork craftWork) {
         queue.add(craftWork);
+        markNoUpdateSync();
     }
 
     public boolean hasWork() {
@@ -196,14 +187,8 @@ public class EFabricatorWorker extends EFabricatorPart {
 
     public static class CraftingQueue {
 
-        private static final String QUEUE_TAG = "Q";
-        private static final String STACK_SET_TAG = "SS";
-        private static final String STACK_SET_TAG_ID_PREFIX = "S#";
-        private static final String STACK_SET_SIZE_TAG = "SSS";
-        private static final String REPEAT_TAG = "R";
-
         private final Deque<CraftWork> queue = new ArrayDeque<>();
-        private int size = 0;
+        private int size;
 
         public int size() {
             return size;
@@ -213,213 +198,88 @@ public class EFabricatorWorker extends EFabricatorPart {
             return queue.isEmpty();
         }
 
-        public void add(final EFabricatorWorker.CraftWork craftWork) {
-            queue.add(craftWork);
-            size += craftWork.size;
+        public void add(CraftWork work) {
+            size = Math.addExact(size, work.getSize());
+            queue.addLast(work);
         }
 
-        public EFabricatorWorker.CraftWork poll() {
-            var i = queue.poll();
-            if (i != null) {
-                size -= i.size;
-            } else {
-                size = 0;
+        public CraftWork poll(int maximum) {
+            if (maximum <= 0 || queue.isEmpty()) {
+                return null;
             }
-            return i;
+            CraftWork first = queue.removeFirst();
+            if (first.getSize() > maximum) {
+                queue.addFirst(first.withSize(first.getSize() - maximum));
+                first = first.withSize(maximum);
+            }
+            size -= first.getSize();
+            return first;
         }
 
-        public EFabricatorWorker.CraftWork peek() {
-            return queue.peek();
+        public CraftWork peek() {
+            return queue.peekFirst();
         }
 
         public Deque<CraftWork> getQueue() {
             return queue;
         }
 
-        public NBTTagCompound writeToNBT(final NBTTagCompound nbt) {
-            if (queue.isEmpty()) {
-                return nbt;
+        public void writeToNBT(NBTTagCompound nbt) {
+            NBTTagList entries = new NBTTagList();
+            for (CraftWork work : queue) {
+                NBTTagCompound entry = new NBTTagCompound();
+                entry.setInteger("crafts", work.getSize());
+                entry.setTag("products", GenericStack.writeList(work.products()));
+                entries.appendTag(entry);
             }
-
-            List<ItemStack> stackSet = new ObjectArrayList<>();
-
-            // Queue
-            NBTTagList queueTag = new NBTTagList();
-            CraftWork prev = null;
-            int repeat = 0;
-            for (CraftWork craftWork : queue) {
-                if (prev != null && prev.equals(craftWork)) {
-                    repeat++;
-                    continue;
-                }
-                if (repeat > 0) {
-                    queueTag.getCompoundTagAt(queueTag.tagCount() - 1).setShort(REPEAT_TAG, (short) repeat);
-                    repeat = 0;
-                }
-                queueTag.appendTag(craftWork.writeToNBT(stackSet));
-                prev = craftWork;
-            }
-            if (repeat > 0) {
-                queueTag.getCompoundTagAt(queueTag.tagCount() - 1).setShort(REPEAT_TAG, (short) repeat);
-            }
-            nbt.setTag(QUEUE_TAG, queueTag);
-
-            // StackSet
-            NBTTagCompound stackSetTag = new NBTTagCompound();
-            for (int i = 0; i < stackSet.size(); i++) {
-                final ItemStack stack = stackSet.get(i);
-                if (!stack.isEmpty()) {
-                    stackSetTag.setTag(STACK_SET_TAG_ID_PREFIX + i, stack.serializeNBT());
-                }
-            }
-            nbt.setTag(STACK_SET_TAG, stackSetTag);
-            nbt.setInteger(STACK_SET_SIZE_TAG, stackSet.size());
-
-            return nbt;
+            nbt.setTag("workQueue", entries);
         }
 
-        public void readFromNBT(final NBTTagCompound nbt) {
+        public void readFromNBT(NBTTagCompound nbt) {
             queue.clear();
-            List<ItemStack> stackSet = new ObjectArrayList<>();
-
-            // StackSet
-            NBTTagCompound stackSetTag = nbt.getCompoundTag(STACK_SET_TAG);
-            for (int i = 0; i < nbt.getInteger(STACK_SET_SIZE_TAG); i++) {
-                stackSet.add(new ItemStack(stackSetTag.getCompoundTag(STACK_SET_TAG_ID_PREFIX + i)));
-            }
-
-            // Queue
-            NBTTagList queueTag = nbt.getTagList(QUEUE_TAG, Constants.NBT.TAG_COMPOUND);
-            for (int i = 0; i < queueTag.tagCount(); i++) {
-                NBTTagCompound tagAt = queueTag.getCompoundTagAt(i);
-                CraftWork work = new CraftWork(tagAt, stackSet);
-                queue.add(work);
-                short repeat = tagAt.getShort(REPEAT_TAG);
-                for (short r = 0; r < repeat; r++) {
-                    queue.add(work.copy());
+            size = 0;
+            var entries = nbt.getTagList("workQueue", Constants.NBT.TAG_COMPOUND);
+            for (int i = 0; i < entries.tagCount(); i++) {
+                var entry = entries.getCompoundTagAt(i);
+                int crafts = entry.getInteger("crafts");
+                var products = GenericStack.readList(entry.getTagList("products", Constants.NBT.TAG_COMPOUND));
+                if (crafts > 0 && crafts <= Integer.MAX_VALUE - size && CraftWork.validProducts(products, crafts)) {
+                    add(new CraftWork(products, crafts));
                 }
             }
         }
-
     }
 
-    public static class CraftWork {
+    /** Products of one recipe, primary output first. Splitting changes only the craft count. */
+    public record CraftWork(List<GenericStack> products, int size) {
+        public CraftWork {
+            if (size <= 0 || !validProducts(products, size)) {
+                throw new IllegalArgumentException("Invalid fabricator batch");
+            }
+            products = List.copyOf(products);
+        }
 
-        private static final String REMAIN_TAG_PREFIX = "R#";
-        private static final String REMAIN_SIZE_TAG = REMAIN_TAG_PREFIX + "S";
-        private static final String OUTPUT_TAG = "O";
-        private static final String SIZE = "Z";
+        static boolean validProducts(List<GenericStack> products, int size) {
+            if (products.isEmpty()) return false;
+            for (var stack : products) {
+                if (stack == null || stack.amount() <= 0 || stack.amount() > Long.MAX_VALUE / size) return false;
+            }
+            return true;
+        }
 
-        private final ItemStack[] remaining;
-        private final ItemStack output;
-        private int size;
-
-        public CraftWork(final ItemStack[] remaining, final ItemStack output,final int size) {
-            this.remaining = remaining;
-            this.output = output;
-            this.size = Math.max(1,size);
+        CraftWork withSize(int size) {
+            return new CraftWork(products, size);
         }
 
         public int getSize() {
             return size;
         }
 
-        public CraftWork(final NBTTagCompound nbt, final List<ItemStack> stackSet) {
-            remaining = new ItemStack[nbt.getByte(REMAIN_SIZE_TAG)];
-            for (int remainIdx = 0; remainIdx < remaining.length; remainIdx++) {
-                int setIdx = nbt.hasKey(REMAIN_TAG_PREFIX + remainIdx) ? nbt.getInteger(REMAIN_TAG_PREFIX + remainIdx) : -1;
-                remaining[remainIdx] = setIdx == -1 ? ItemStack.EMPTY : stackSet.get(setIdx);
-            }
-            output = stackSet.get(nbt.getInteger(OUTPUT_TAG));
-            size = Math.max(1,nbt.getInteger(SIZE));
-        }
-
-        public CraftWork split(int amount){
-            final var i = Math.min(amount,this.size);
-            final var inputs = new ItemStack[this.remaining.length];
-            for (int ii = 0; ii < remaining.length; ii++) {
-                inputs[ii] = remaining[ii].splitStack(i);
-            }
-            final var output = this.output.copy();
-            if (size > 0) {
-                final var eachOutput = this.output.getCount() / size;
-                final var outCount = i * eachOutput;
-                output.setCount(outCount);
-                this.output.shrink(outCount);
-                size -= i;
-                return new CraftWork(inputs, output, i);
-            } else {
-                output.setCount(0);
-                return new CraftWork(inputs, output, 0);
-            }
-        }
-
-        public NBTTagCompound writeToNBT(final List<ItemStack> stackSet) {
-            NBTTagCompound nbt = new NBTTagCompound();
-
-            // Input.
-            nbt.setByte(REMAIN_SIZE_TAG, (byte) remaining.length);
-            remain:
-            for (int remainIdx = 0; remainIdx < remaining.length; remainIdx++) {
-                final ItemStack remain = remaining[remainIdx];
-                if (remain.isEmpty()) {
-                    continue;
-                }
-
-                for (int setIdx = 0; setIdx < stackSet.size(); setIdx++) {
-                    if (matchStacksStrict(remain, stackSet.get(setIdx))) {
-                        nbt.setShort(REMAIN_TAG_PREFIX + remainIdx, (short) setIdx);
-                        continue remain;
-                    }
-                }
-
-                stackSet.add(remain);
-                nbt.setShort(REMAIN_TAG_PREFIX + remainIdx, (short) (stackSet.size() - 1));
-            }
-
-            // Output
-            for (int setIdx = 0; setIdx < stackSet.size(); setIdx++) {
-                if (matchStacksStrict(output, stackSet.get(setIdx))) {
-                    nbt.setShort(OUTPUT_TAG, (short) setIdx);
-                    return nbt;
-                }
-            }
-
-            stackSet.add(output);
-            nbt.setShort(OUTPUT_TAG, (short) (stackSet.size() - 1));
-            nbt.setInteger(SIZE,size);
-            return nbt;
-        }
-
-        public CraftWork copy() {
-            ItemStack[] remaining = Arrays.stream(this.remaining).map(ItemStack::copy).toArray(ItemStack[]::new);
-            return new CraftWork(remaining, output.copy(),this.size);
-        }
-
-        @Override
-        public boolean equals(final Object obj) {
-            if (obj instanceof final CraftWork craftWork) {
-                for (int i = 0; i < remaining.length; i++) {
-                    if (!matchStacksStrict(remaining[i], craftWork.remaining[i])) {
-                        return false;
-                    }
-                }
-                return matchStacksStrict(output, craftWork.output);
-            }
-            return false;
-        }
-
-        private static boolean matchStacksStrict(final ItemStack stack1, final ItemStack stack2) {
-            return ItemUtils.matchStacks(stack1, stack2) && stack1.getCount() == stack2.getCount();
-        }
-
-        public ItemStack[] getRemaining() {
-            return remaining;
-        }
-
         public ItemStack getOutput() {
-            return output;
+            var main = products.getFirst();
+            long amount = main.amount() * size;
+            return main.what() instanceof AEItemKey item ? item.toStack((int) Math.min(Integer.MAX_VALUE, amount))
+                    : GenericStack.wrapInItemStack(main.what(), amount);
         }
-
     }
 }

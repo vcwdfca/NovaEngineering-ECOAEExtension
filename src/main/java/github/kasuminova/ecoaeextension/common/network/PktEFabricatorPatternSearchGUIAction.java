@@ -1,6 +1,6 @@
 package github.kasuminova.ecoaeextension.common.network;
 
-import appeng.tile.inventory.AppEngInternalInventory;
+import ae2.api.inventories.InternalInventory;
 import github.kasuminova.ecoaeextension.ECOAEExtension;
 import github.kasuminova.ecoaeextension.common.container.ContainerEFabricatorPatternSearch;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorController;
@@ -88,8 +88,11 @@ public class PktEFabricatorPatternSearchGUIAction implements IMessage, IMessageH
                     continue;
                 }
 
-                final AppEngInternalInventory patterns = patternBus.getPatterns();
+                final InternalInventory patterns = patternBus.getPatterns();
                 final int slot = message.slot;
+                if (slot < 0 || slot >= patterns.size()) {
+                    return;
+                }
                 final ItemStack stackInSlot = patterns.getStackInSlot(slot);
 
                 if (!stackInSlot.isEmpty() && player.inventory.getItemStack().isEmpty()) {

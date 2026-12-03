@@ -1,6 +1,6 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.estorage;
 
-import appeng.api.config.Actionable;
+import ae2.api.config.Actionable;
 import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.BlockEStorageEnergyCell;
 import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.EnergyCellStatus;
 import net.minecraft.block.state.IBlockState;
@@ -40,43 +40,22 @@ public class EStorageEnergyCell extends EStoragePart implements Comparable<EStor
     }
 
     public double injectPower(final double amt, final Actionable mode) {
-        if (mode == Actionable.SIMULATE) {
-            final double fakeBattery = energyStored + amt;
-            if (fakeBattery > maxEnergyStore) {
-                return fakeBattery - maxEnergyStore;
-            }
-            return 0;
+        double toInsert = Math.min(amt, Math.max(0, maxEnergyStore - energyStored));
+        if (mode == Actionable.MODULATE && toInsert > 0) {
+            energyStored += toInsert;
+            recalculateCap = true;
+            markChunkDirty();
         }
-
-        if (amt < 0.000001) {
-            return 0;
-        }
-        if (energyStored >= maxEnergyStore) {
-            return amt;
-        }
-
-        final double maxCanInsert = maxEnergyStore - energyStored;
-        final double toInsert = Math.min(amt, maxCanInsert);
-
-        energyStored += toInsert;
-        recalculateCap = true;
         return amt - toInsert;
     }
 
     public double extractPower(final double amt, final Actionable mode) {
-        if (mode == Actionable.SIMULATE) {
-            return Math.min(this.energyStored, amt);
+        double toExtract = Math.min(energyStored, amt);
+        if (mode == Actionable.MODULATE && toExtract > 0) {
+            energyStored -= toExtract;
+            recalculateCap = true;
+            markChunkDirty();
         }
-
-        if (energyStored <= 0) {
-            return 0;
-        }
-
-        final double maxCanExtract = energyStored;
-        final double toExtract = Math.min(amt, maxCanExtract);
-
-        energyStored -= toExtract;
-        recalculateCap = true;
         return toExtract;
     }
 

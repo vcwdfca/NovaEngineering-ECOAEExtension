@@ -1,50 +1,33 @@
 package github.kasuminova.ecoaeextension.common.container.data;
 
-import appeng.api.storage.ICellInventory;
-import appeng.api.storage.ICellInventoryHandler;
-import appeng.api.storage.data.IAEItemStack;
-import appeng.tile.inventory.AppEngCellInventory;
+import ae2.api.stacks.AEKeyType;
+import ae2.api.storage.cells.StorageCellStatistics;
 import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStorageLevel;
-import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStorageType;
-import github.kasuminova.ecoaeextension.common.estorage.ECellDriveWatcher;
-import github.kasuminova.ecoaeextension.common.estorage.EStorageCellHandler;
 import github.kasuminova.ecoaeextension.common.item.estorage.EStorageCell;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.EStorageCellDrive;
-import net.minecraft.item.ItemStack;
+import io.netty.buffer.ByteBuf;
 
-public record EStorageCellData(DriveStorageType type, DriveStorageLevel level, int usedTypes, long usedBytes) {
+import java.util.Objects;
 
-    public static EStorageCellData from(final EStorageCellDrive drive) {
-        AppEngCellInventory driveInv = drive.getDriveInv();
-        ItemStack stack = driveInv.getStackInSlot(0);
-        if (stack.isEmpty()) {
+public record EStorageCellData(AEKeyType type, DriveStorageLevel level, int usedTypes, long usedBytes,
+                               int maxTypes, long maxBytes) {
+    public static EStorageCellData from(EStorageCellDrive drive) {
+        if (!(drive.getDriveInv().peekStackInSlot(0).getItem() instanceof EStorageCell cell)
+                || !(drive.getStorageCell() instanceof StorageCellStatistics stats)) {
             return null;
         }
-        EStorageCellHandler handler = EStorageCellHandler.getHandler(stack);
-        if (handler == null) {
-            return null;
-        }
-        EStorageCell<?> cell = (EStorageCell<?>) stack.getItem();
-        DriveStorageType type = EStorageCellDrive.getCellType(cell);
-        if (type == null) {
-            return null;
-        }
-        DriveStorageLevel level = cell.getLevel();
-        ECellDriveWatcher<IAEItemStack> watcher = drive.getWatcher();
-        if (watcher == null) {
-            return null;
-        }
-        ICellInventoryHandler<?> cellInventory = (ICellInventoryHandler<?>) watcher.getInternal();
-        if (cellInventory == null) {
-            return null;
-        }
-        ICellInventory<?> cellInv = cellInventory.getCellInv();
-        if (cellInv == null) {
-            return null;
-        }
-        long storedTypes = cellInv.getStoredItemTypes();
-        long usedBytes = cellInv.getUsedBytes();
-        return new EStorageCellData(type, level, (int) storedTypes, usedBytes);
+        return new EStorageCellData(cell.getKeyType(), cell.getLevel(), Math.toIntExact(stats.getStoredTypes()),
+                stats.getUsedBytes(), Math.toIntExact(stats.getTotalTypes()), stats.getTotalBytes());
     }
 
+    public void write(ByteBuf buf) {
+        buf.writeByte(type.getRawId()).writeByte(level.ordinal()).writeInt(usedTypes).writeLong(usedBytes)
+                .writeInt(maxTypes).writeLong(maxBytes);
+    }
+
+    public static EStorageCellData read(ByteBuf buf) {
+        var type = Objects.requireNonNull(AEKeyType.fromRawId(buf.readUnsignedByte()), "Unknown storage resource type");
+        return new EStorageCellData(type, DriveStorageLevel.values()[buf.readUnsignedByte()], buf.readInt(),
+                buf.readLong(), buf.readInt(), buf.readLong());
+    }
 }

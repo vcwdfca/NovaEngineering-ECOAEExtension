@@ -1,19 +1,15 @@
 package github.kasuminova.ecoaeextension.common.network;
 
-import appeng.api.implementations.guiobjects.IGuiItemObject;
-import appeng.api.networking.IGridNode;
-import appeng.api.networking.IMachineSet;
-import appeng.api.networking.security.IActionHost;
-import appeng.container.implementations.ContainerPatternEncoder;
-import appeng.container.slot.SlotRestrictedInput;
-import appeng.me.GridAccessException;
-import appeng.parts.reporting.AbstractPartEncoder;
+import ae2.api.networking.IGridNode;
+import ae2.container.SlotSemantics;
+import ae2.container.me.patternencode.ContainerPatternEncodingTerm;
+import ae2.parts.encoding.EncodingMode;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorMEChannel;
-import github.kasuminova.ecoaeextension.mixin.ae2.AccessorContainerPatternEncoder;
 import hellfirepvp.modularmachinery.ModularMachinery;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.inventory.Container;
+import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
@@ -34,40 +30,26 @@ public class PktPatternTermUploadPattern implements IMessage, IMessageHandler<Pk
         EntityPlayerMP player = ctx.getServerHandler().player;
         ModularMachinery.EXECUTE_MANAGER.addSyncTask(() -> {
             Container container = player.openContainer;
-            if (!(container instanceof ContainerPatternEncoder encoder)) {
+            if (!(container instanceof ContainerPatternEncodingTerm encoder)
+                    || !encoder.canInteractWith(player) || encoder.getMode() != EncodingMode.CRAFTING) {
                 return;
             }
 
-            SlotRestrictedInput patternSlotOUT = ((AccessorContainerPatternEncoder) encoder).getPatternSlotOUT();
-            ItemStack patternStack = patternSlotOUT.getStack();
-            if (patternStack.isEmpty()) {
+            IGridNode node = encoder.getGridNode();
+            var encodedSlots = encoder.getSlots(SlotSemantics.ENCODED_PATTERN);
+            if (node == null || encodedSlots.isEmpty()) {
                 return;
             }
-
-            try {
-                AbstractPartEncoder part = encoder.getPart();
-                IGuiItemObject itemObject = ((AccessorContainerPatternEncoder) encoder).getIGuiItemObject();
-                IMachineSet channelNodes;
-                if (part != null) {
-                    channelNodes = part.getProxy().getGrid().getMachines(EFabricatorMEChannel.class);
-                } else if (itemObject instanceof IActionHost wirelessTerm) {
-                    channelNodes = wirelessTerm.getActionableNode().getGrid().getMachines(EFabricatorMEChannel.class);
-                } else {
+            Slot output = encodedSlots.getFirst();
+            ItemStack pattern = output.getStack();
+            if (pattern.isEmpty() || !output.canTakeStack(player)) {
+                return;
+            }
+            for (EFabricatorMEChannel channel : node.grid().getActiveMachines(EFabricatorMEChannel.class)) {
+                if (channel.insertPattern(pattern)) {
+                    output.decrStackSize(1);
                     return;
                 }
-                for (final IGridNode channelNode : channelNodes) {
-                    EFabricatorMEChannel channel = (EFabricatorMEChannel) channelNode.getMachine();
-                    if (channel.insertPattern(patternStack)) {
-                        patternStack.shrink(1);
-                        if (patternStack.isEmpty()) {
-                            patternSlotOUT.putStack(ItemStack.EMPTY);
-                        } else {
-                            patternSlotOUT.putStack(patternStack);
-                        }
-                        break;
-                    }
-                }
-            } catch (GridAccessException ignored) {
             }
         });
         return null;

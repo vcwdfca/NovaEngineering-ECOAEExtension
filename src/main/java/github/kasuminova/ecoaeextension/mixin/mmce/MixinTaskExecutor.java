@@ -1,7 +1,7 @@
 package github.kasuminova.ecoaeextension.mixin.mmce;
 
 
-import com.google.common.collect.Sets;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import github.kasuminova.ecoaeextension.common.util.ITaskExecutor;
 import github.kasuminova.mmce.common.concurrent.TaskExecutor;
 import net.minecraft.tileentity.TileEntity;
@@ -20,7 +20,7 @@ public abstract class MixinTaskExecutor implements ITaskExecutor {
     @Shadow(remap = false) public abstract int executeActions();
 
     @Unique
-    private final Set<TileEntity> novaeng$requireMarkDirtyTEQueue = Sets.newIdentityHashSet();
+    private final Set<TileEntity> novaeng$requireMarkDirtyTEQueue = new ReferenceOpenHashSet<>();
 
 //    @Inject(
 //            method = "onServerTick",

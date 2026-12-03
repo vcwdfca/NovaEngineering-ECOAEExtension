@@ -1,11 +1,10 @@
 package github.kasuminova.ecoaeextension.common.integration.theoneprobe;
 
-import appeng.api.storage.data.IAEItemStack;
-import appeng.me.cluster.implementations.CraftingCPUCluster;
+import ae2.api.stacks.GenericStack;
 import github.kasuminova.mmce.common.util.TimeRecorder;
 import github.kasuminova.ecoaeextension.ECOAEExtension;
 import github.kasuminova.ecoaeextension.common.crafttweaker.util.NovaEngUtils;
-import github.kasuminova.ecoaeextension.common.ecalculator.ECPUCluster;
+import github.kasuminova.ecoaeextension.common.ecalculator.CalculatorCraftingCpu;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorController;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorThreadCore;
 import github.kasuminova.ecoaeextension.common.util.ColorUtils;
@@ -64,7 +63,7 @@ public class ECalculatorInfoProvider implements IProbeInfoProvider {
             return;
         }
 
-        final List<CraftingCPUCluster> cpus = threadCore.getCpus();
+        final List<CalculatorCraftingCpu> cpus = threadCore.getCpus();
         final int maxThreads = threadCore.getMaxThreads();
         final int maxHyperThreads = threadCore.getMaxHyperThreads();
         float percent = (float) cpus.size() / (maxThreads + maxHyperThreads);
@@ -90,8 +89,8 @@ public class ECalculatorInfoProvider implements IProbeInfoProvider {
 
         box = newBox(probeInfo).vertical();
         box.text("{*top.ecalculator.thread_core.crafting*}");
-        for (final CraftingCPUCluster cpu : cpus) {
-            final IAEItemStack output = cpu.getFinalOutput();
+        for (final CalculatorCraftingCpu cpu : cpus) {
+            final GenericStack output = cpu.craftingLogic.getFinalJobOutput();
             if (output == null) {
                 continue;
             }
@@ -99,15 +98,14 @@ public class ECalculatorInfoProvider implements IProbeInfoProvider {
             final IProbeInfo taskBox = newBox(box).vertical();
             IProbeInfo row = taskBox.horizontal(taskBox.defaultLayoutStyle().alignment(ElementAlignment.ALIGN_CENTER));
 
-            final long count = output.getStackSize();
-            final ItemStack stack = output.getCachedItemStack(1);
+            final long count = output.amount();
+            final ItemStack stack = output.what().wrapForDisplayOrFilter();
             row.item(stack);
-            row.itemLabel(stack);
+            row.text(output.what().getDisplayName().getFormattedText());
             row.text("  x " + count);
 
-            final ECPUCluster ecpu = ECPUCluster.from(cpu);
-            int cpuUsagePerTick = ecpu.novaeng_ec$getTimeRecorder().usedTimeAvg();
-            int parallelismPerTick = ecpu.novaeng_ec$getParallelismRecorder().usedTimeAvg();
+            int cpuUsagePerTick = cpu.timeRecorder().usedTimeAvg();
+            int parallelismPerTick = cpu.dispatchRecorder().usedTimeAvg();
             row = taskBox.horizontal();
 
             TextFormatting cpuUsageColor;
@@ -179,8 +177,7 @@ public class ECalculatorInfoProvider implements IProbeInfoProvider {
 
         final int totalParallelismPerSecond = controller.getThreadCores().stream()
                 .flatMap(core -> core.getCpus().stream())
-                .map(ECPUCluster::from)
-                .map(ECPUCluster::novaeng_ec$getParallelismRecorder)
+                .map(CalculatorCraftingCpu::dispatchRecorder)
                 .mapToInt(TimeRecorder::usedTimeAvg)
                 .sum();
 
@@ -189,8 +186,7 @@ public class ECalculatorInfoProvider implements IProbeInfoProvider {
 
         final int totalCPUUsagePerSecond = controller.getThreadCores().stream()
                 .flatMap(core -> core.getCpus().stream())
-                .map(ECPUCluster::from)
-                .map(ECPUCluster::novaeng_ec$getTimeRecorder)
+                .map(CalculatorCraftingCpu::timeRecorder)
                 .mapToInt(TimeRecorder::usedTimeAvg)
                 .sum();
 

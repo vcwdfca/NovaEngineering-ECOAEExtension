@@ -1,6 +1,6 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator;
 
-import appeng.tile.inventory.AppEngInternalInventory;
+import ae2.api.inventories.InternalInventory;
 import github.kasuminova.ecoaeextension.ECOAEExtension;
 import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.DriveLink;
 import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.DriveStatus;
@@ -55,7 +55,7 @@ public class BlockECalculatorCellDrive extends BlockECalculatorPart {
             return state;
         }
 
-        AppEngInternalInventory driveInv = drive.getDriveInv();
+        InternalInventory driveInv = drive.getDriveInv();
         ItemStack stack = driveInv.getStackInSlot(0);
         if (stack.isEmpty() || !(stack.getItem() instanceof ECalculatorCell cell)) {
             return state;
@@ -80,12 +80,12 @@ public class BlockECalculatorCellDrive extends BlockECalculatorPart {
     public void breakBlock(World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state) {
         TileEntity te = worldIn.getTileEntity(pos);
         if (te instanceof ECalculatorCellDrive drive) {
-            AppEngInternalInventory inv = drive.getDriveInv();
-            for (int i = 0; i < inv.getSlots(); i++) {
+            InternalInventory inv = drive.getDriveInv();
+            for (int i = 0; i < inv.size(); i++) {
                 ItemStack stack = inv.getStackInSlot(i);
                 if (!stack.isEmpty()) {
                     spawnAsEntity(worldIn, pos, stack);
-                    inv.setStackInSlot(i, ItemStack.EMPTY);
+                    inv.setItemDirect(i, ItemStack.EMPTY);
                 }
             }
         }

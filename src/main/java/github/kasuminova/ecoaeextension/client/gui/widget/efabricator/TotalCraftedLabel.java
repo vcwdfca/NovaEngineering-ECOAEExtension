@@ -8,14 +8,15 @@ import github.kasuminova.ecoaeextension.common.crafttweaker.util.NovaEngUtils;
 import github.kasuminova.ecoaeextension.common.handler.EFabricatorEventHandler;
 import net.minecraft.client.resources.I18n;
 
-import java.util.ArrayDeque;
+import it.unimi.dsi.fastutil.doubles.DoubleArrayFIFOQueue;
 import java.util.Collections;
-import java.util.Deque;
 
 public class TotalCraftedLabel extends Row {
 
     private final MultiLineLabel label;
-    private final Deque<Double> history = new ArrayDeque<>();
+    private final DoubleArrayFIFOQueue history = new DoubleArrayFIFOQueue(10);
+    private double rateSum;
+    private boolean initialized;
     private long value = 0;
 
     public TotalCraftedLabel() {
@@ -37,26 +38,20 @@ public class TotalCraftedLabel extends Row {
 
     public void onValueUpdate(final long newValue) {
         if (history.size() >= 10) {
-            history.pollLast();
+            rateSum -= history.dequeueDouble();
         }
 
-        int added = (int) (newValue - value);
-        if (value != 0 && added > 0) {
-            double craftPerTick = ((added * (20F / EFabricatorEventHandler.UPDATE_INTERVAL)) / 20F);
-            history.push(craftPerTick);
-            double avgCraftPerTick = history.stream().mapToDouble(Double::doubleValue).average().orElse(0D);
-            updateLabel(newValue, avgCraftPerTick);
+        double rate = initialized && newValue > value ? (double) (newValue - value) / EFabricatorEventHandler.UPDATE_INTERVAL : 0;
+        history.enqueue(rate);
+        rateSum += rate;
+        if (rateSum > 0) {
+            updateLabel(newValue, rateSum / history.size());
         } else {
-            history.push(0D);
-            double avgCraftPerTick = history.stream().mapToDouble(Double::doubleValue).average().orElse(0D);
-            if (avgCraftPerTick > 0) {
-                updateLabel(newValue, avgCraftPerTick);
-            } else {
-                this.label.setContents(Collections.singletonList(
-                        I18n.format("gui.efabricator.total_crafted", NovaEngUtils.formatDecimal(newValue))
-                ));
-            }
+            this.label.setContents(Collections.singletonList(
+                    I18n.format("gui.efabricator.total_crafted", NovaEngUtils.formatDecimal(newValue))
+            ));
         }
+        initialized = true;
         value = newValue;
     }
 

@@ -1,18 +1,11 @@
 package github.kasuminova.ecoaeextension.common.handler;
 
-import appeng.api.config.SecurityPermissions;
-import appeng.api.networking.IGrid;
-import appeng.api.networking.IGridNode;
-import appeng.api.networking.energy.IEnergyGrid;
-import appeng.api.networking.security.ISecurityGrid;
-import appeng.me.helpers.IGridProxyable;
-import appeng.tile.inventory.AppEngInternalInventory;
+import ae2.api.inventories.InternalInventory;
 import github.kasuminova.ecoaeextension.ECOAEExtension;
 import github.kasuminova.ecoaeextension.common.container.ContainerECalculatorController;
 import github.kasuminova.ecoaeextension.common.item.ecalculator.ECalculatorCell;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorCellDrive;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorController;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorMEChannel;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.inventory.EntityEquipmentSlot;
@@ -55,21 +48,6 @@ public class ECalculatorEventHandler {
         ECOAEExtension.NET_CHANNEL.sendTo(controller.getGuiDataPacket(), player);
     }
 
-    private static boolean canInteract(final EntityPlayer player, final IGridProxyable proxyable) {
-        final IGridNode gn = proxyable.getProxy().getNode();
-        if (gn != null) {
-            final IGrid g = gn.getGrid();
-            final IEnergyGrid eg = g.getCache(IEnergyGrid.class);
-            if (!eg.isNetworkPowered()) {
-                return true;
-            }
-
-            final ISecurityGrid sg = g.getCache(ISecurityGrid.class);
-            return sg.hasPermission(player, SecurityPermissions.BUILD);
-        }
-        return true;
-    }
-
     @SubscribeEvent(priority = EventPriority.LOW)
     public void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         World world = event.getWorld();
@@ -92,19 +70,16 @@ public class ECalculatorEventHandler {
             return;
         }
 
-        ECalculatorController controller = drive.getController();
-        if (controller != null) {
-            ECalculatorMEChannel channel = controller.getChannel();
-            if (channel != null && !canInteract(player, channel)) {
-                player.sendMessage(new TextComponentTranslation("novaeng.ecalculator_cell_drive.player.no_permission"));
-                event.setCanceled(true);
-                return;
-            }
+        ItemStack stackInHand = player.getHeldItem(hand);
+        // AE2S has no security-grid service. Respect the server's block interaction rules instead.
+        if (!world.isBlockModifiable(player, event.getPos())
+                || !player.canPlayerEdit(event.getPos(), event.getFace(), stackInHand)) {
+            player.sendMessage(new TextComponentTranslation("novaeng.ecalculator_cell_drive.player.no_permission"));
+            event.setCanceled(true);
+            return;
         }
 
-        ItemStack stackInHand = player.getHeldItem(hand);
-
-        AppEngInternalInventory inv = drive.getDriveInv();
+        InternalInventory inv = drive.getDriveInv();
         ItemStack stackInSlot = inv.getStackInSlot(0);
         if (stackInSlot.isEmpty()) {
             if (stackInHand.isEmpty() || !(stackInHand.getItem() instanceof ECalculatorCell)) {

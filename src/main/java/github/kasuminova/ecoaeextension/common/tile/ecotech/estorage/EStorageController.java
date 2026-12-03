@@ -1,13 +1,11 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.estorage;
 
-import appeng.api.config.Actionable;
-import appeng.api.storage.ICellInventory;
-import appeng.api.storage.ICellInventoryHandler;
-import appeng.api.storage.data.IAEItemStack;
+import ae2.api.config.Actionable;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import ae2.api.storage.cells.StorageCell;
 import github.kasuminova.ecoaeextension.ECOAEExtension;
 import github.kasuminova.ecoaeextension.client.util.BlockModelHider;
 import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.BlockEStorageController;
-import github.kasuminova.ecoaeextension.common.estorage.ECellDriveWatcher;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.EPartController;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.bus.EStorageBus;
 import hellfirepvp.modularmachinery.ModularMachinery;
@@ -41,8 +39,7 @@ public class EStorageController extends EPartController<EStoragePart> {
             new BlockPos(1, -1, 1)
     );
 
-    protected final Queue<EStorageEnergyCell> energyCellsMin = new PriorityQueue<>(Comparator.reverseOrder());
-    protected final Queue<EStorageEnergyCell> energyCellsMax = new PriorityQueue<>();
+    private final ObjectArrayList<EStorageEnergyCell> energyCells = new ObjectArrayList<>();
 
     protected BlockEStorageController parentController = null;
     protected double idleDrain = 64;
@@ -62,7 +59,7 @@ public class EStorageController extends EPartController<EStoragePart> {
     protected boolean onSyncTick() {
         if (world.getTotalWorldTime() % 5 == 0) {
             getCellDrives().forEach(EStorageCellDrive::updateWriteState);
-            this.energyCellsMax.forEach(cell -> {
+            this.energyCells.forEach(cell -> {
                 if (cell.shouldRecalculateCap()) {
                     cell.recalculateCapacity();
                 }
@@ -74,8 +71,7 @@ public class EStorageController extends EPartController<EStoragePart> {
     @Override
     protected void onAddPart(final EStoragePart part) {
         if (part instanceof EStorageEnergyCell energyCell) {
-            energyCellsMax.add(energyCell);
-            energyCellsMin.add(energyCell);
+            energyCells.add(energyCell);
         } else if (part instanceof EStorageMEChannel c) {
             this.channel = c;
         }
@@ -83,87 +79,34 @@ public class EStorageController extends EPartController<EStoragePart> {
 
     protected void clearParts() {
         super.clearParts();
-        this.energyCellsMax.clear();
-        this.energyCellsMin.clear();
+        this.energyCells.clear();
         this.channel = null;
     }
 
     public double injectPower(final double amt, final Actionable mode) {
-        double toInject = amt;
-
-        if (mode == Actionable.SIMULATE) {
-            for (final EStorageEnergyCell cell : energyCellsMin) {
-                double prev = toInject;
-                toInject -= (toInject - cell.injectPower(toInject, mode));
-                if (toInject <= 0 || prev == toInject) {
-                    break;
-                }
-            }
-            return toInject;
+        if (mode == Actionable.MODULATE) energyCells.sort(Comparator.reverseOrder());
+        double remaining = amt;
+        for (var cell : energyCells) {
+            if (remaining <= 0) break;
+            remaining = cell.injectPower(remaining, mode);
         }
-
-        List<EStorageEnergyCell> toReInsert = new LinkedList<>();
-        EStorageEnergyCell cell;
-        while ((cell = energyCellsMin.poll()) != null) {
-            double prev = toInject;
-            toInject -= (toInject - cell.injectPower(toInject, mode));
-            toReInsert.add(cell);
-            if (toInject <= 0 || prev < toInject) {
-                break;
-            }
-        }
-
-        if (!toReInsert.isEmpty()) {
-            energyCellsMin.addAll(toReInsert);
-        }
-
-        return toInject;
+        return remaining;
     }
 
     public double extractPower(final double amt, final Actionable mode) {
+        if (mode == Actionable.MODULATE) energyCells.sort(Comparator.naturalOrder());
         double extracted = 0;
-
-        if (mode == Actionable.SIMULATE) {
-            for (final EStorageEnergyCell cell : energyCellsMax) {
-                double prev = extracted;
-                extracted += cell.extractPower(amt - extracted, mode);
-                if (extracted >= amt || prev >= extracted) {
-                    break;
-                }
-            }
-            return extracted;
-        }
-
-        EStorageEnergyCell cell;
-        List<EStorageEnergyCell> toReInsert = new LinkedList<>();
-        while ((cell = energyCellsMax.poll()) != null) {
-            double prev = extracted;
+        for (var cell : energyCells) {
+            if (extracted >= amt) break;
             extracted += cell.extractPower(amt - extracted, mode);
-            toReInsert.add(cell);
-            if (extracted >= amt || prev == extracted) {
-                break;
-            }
         }
-
-        if (!toReInsert.isEmpty()) {
-            energyCellsMax.addAll(toReInsert);
-        }
-
         return extracted;
     }
 
     public void recalculateEnergyUsage() {
         double newIdleDrain = 64;
         for (final EStorageCellDrive drive : getCellDrives()) {
-            ECellDriveWatcher<IAEItemStack> watcher = drive.getWatcher();
-            if (watcher == null) {
-                continue;
-            }
-            ICellInventoryHandler<?> cellInventory = (ICellInventoryHandler<?>) watcher.getInternal();
-            if (cellInventory == null) {
-                continue;
-            }
-            ICellInventory<?> cellInv = cellInventory.getCellInv();
+            StorageCell cellInv = drive.getMountedCell();
             if (cellInv == null) {
                 continue;
             }
@@ -171,7 +114,7 @@ public class EStorageController extends EPartController<EStoragePart> {
         }
         this.idleDrain = newIdleDrain;
         if (this.channel != null) {
-            this.channel.getProxy().setIdlePowerUsage(idleDrain);
+            this.channel.setIdlePowerUsage(idleDrain);
         }
     }
 
@@ -182,19 +125,15 @@ public class EStorageController extends EPartController<EStoragePart> {
 
     public double getEnergyStored() {
         double energyStored = 0;
-        for (final EStorageEnergyCell cell : energyCellsMax) {
-            double stored = cell.getEnergyStored();
-            if (stored <= 0.000001) {
-                break;
-            }
-            energyStored += stored;
+        for (final EStorageEnergyCell cell : energyCells) {
+            energyStored += cell.getEnergyStored();
         }
         return energyStored;
     }
 
     public double getMaxEnergyStore() {
         double maxEnergyStore = 0;
-        for (final EStorageEnergyCell energyCell : energyCellsMax) {
+        for (final EStorageEnergyCell energyCell : energyCells) {
             maxEnergyStore += energyCell.getMaxEnergyStore();
         }
         return maxEnergyStore;

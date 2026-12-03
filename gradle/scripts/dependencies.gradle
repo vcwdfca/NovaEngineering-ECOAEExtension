@@ -34,9 +34,9 @@ repositories {
     }
     maven {
         name = 'jitpack'
-        url = 'https://jitpack.com'
+        url = 'https://jitpack.io'
         content {
-            includeGroupByRegex 'com.github.\\.*'
+            includeGroupByRegex 'com\\.github\\..*'
         }
     }
     maven {
@@ -67,17 +67,15 @@ dependencies {
     modImplementation(files("libs/lumenized-1.0.3-dev.jar"))
     modImplementation(files("libs/geckolib-forge-1.12.2-3.0.31.jar"))
 
-    modImplementation("curse.maven:not-enough-energistics-515565:5234732")
+    modImplementation("com.github.FormlessDragon:Applied-Energistics-2-Supergiant:v1.1.2:dev")
+    // MMCE still needs AppCompat at runtime; ECOAE compiles against AE2S directly.
+    modRuntimeOnly("com.github.FormlessDragon:AppliedCompatibility:v1.0.2:dev")
+    modImplementation("com.github.FormlessDragon:Applied-Mekanistics:v1.2.1:dev")
     modImplementation("curse.maven:the-one-probe-245211:2667280")
     modImplementation("curse.maven:FTB-Library-237167:2985811")
     modImplementation("curse.maven:FTBU-237102:3157548")
-    modImplementation("curse.maven:ae2-extended-life-570458:6302098")
-    modImplementation("curse.maven:ae2fluidcraft-rework-unofficial-1404390:7403081")
-    modImplementation("curse.maven:MekanismEnergistics-1027681:5775101")
-    modImplementation("curse.maven:nae2-884359:5380800")
     modImplementation("curse.maven:CodeChickenLib-242818:2779848")
     modImplementation("curse.maven:mekanism-ce-unofficial-840735:5946841")
-    modImplementation("curse.maven:random-complement-1198138:6993204")
   //  implementation(rfg.deobf(files("libs/CrazyAE-1.12.2-v0.6.0.2.jar")))
 }
 

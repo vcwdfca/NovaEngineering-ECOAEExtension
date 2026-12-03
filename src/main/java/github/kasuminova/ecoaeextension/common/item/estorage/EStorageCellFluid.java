@@ -1,48 +1,25 @@
 package github.kasuminova.ecoaeextension.common.item.estorage;
 
-import appeng.api.AEApi;
-import appeng.api.storage.IStorageChannel;
-import appeng.api.storage.channels.IFluidStorageChannel;
-import appeng.api.storage.data.IAEFluidStack;
-import appeng.fluids.helper.FluidCellConfig;
+import ae2.api.stacks.AEKeyType;
 import github.kasuminova.ecoaeextension.ECOAEExtension;
 import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStorageLevel;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.items.IItemHandler;
 
-import javax.annotation.Nonnull;
 
-public class EStorageCellFluid extends EStorageCell<IAEFluidStack> {
+public class EStorageCellFluid extends EStorageCell {
 
-    public static final EStorageCellFluid LEVEL_A = new EStorageCellFluid(DriveStorageLevel.A, 16, 4);
-    public static final EStorageCellFluid LEVEL_B = new EStorageCellFluid(DriveStorageLevel.B, 64, 16);
-    public static final EStorageCellFluid LEVEL_C = new EStorageCellFluid(DriveStorageLevel.C, 256, 64);
+    public static final EStorageCellFluid LEVEL_A = new EStorageCellFluid(DriveStorageLevel.A, 16, 4096);
+    public static final EStorageCellFluid LEVEL_B = new EStorageCellFluid(DriveStorageLevel.B, 64, 16384);
+    public static final EStorageCellFluid LEVEL_C = new EStorageCellFluid(DriveStorageLevel.C, 256, 65536);
 
-    public EStorageCellFluid(final DriveStorageLevel level, final int millionBytes, final int byteMultiplier) {
-        super(level, millionBytes, byteMultiplier);
-        setRegistryName(new ResourceLocation(ECOAEExtension.MOD_ID, "estorage_cell_fluid_" + millionBytes + "m"));
-        setTranslationKey(ECOAEExtension.MOD_ID + '.' + "estorage_cell_fluid_" + millionBytes + "m");
+    public EStorageCellFluid(DriveStorageLevel level, int millionBytes, int bytesPerType) {
+        super(new ResourceLocation(ECOAEExtension.MOD_ID, "estorage_cell_fluid_" + millionBytes + "m"),
+                level, Math.multiplyExact(millionBytes, 1_024_000), bytesPerType, 25);
     }
 
     @Override
-    public int getTotalTypes(@Nonnull final ItemStack cellItem) {
-        return 25;
+    public AEKeyType getKeyType() {
+        return AEKeyType.fluids();
     }
 
-    @Override
-    public int getBytesPerType(@Nonnull final ItemStack cellItem) {
-        return byteMultiplier * 1024;
-    }
-
-    @Override
-    public IItemHandler getConfigInventory(final ItemStack is) {
-        return new FluidCellConfig(is);
-    }
-
-    @Nonnull
-    @Override
-    public IStorageChannel<IAEFluidStack> getChannel() {
-        return AEApi.instance().storage().getStorageChannel(IFluidStorageChannel.class);
-    }
 }

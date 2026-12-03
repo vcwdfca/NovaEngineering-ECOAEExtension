@@ -1,132 +1,92 @@
 package github.kasuminova.ecoaeextension.common.container.data;
 
-import appeng.api.networking.crafting.ICraftingCPU;
-import appeng.api.networking.crafting.ICraftingGrid;
-import appeng.api.storage.data.IAEItemStack;
-import appeng.me.GridAccessException;
-import appeng.util.item.AEItemStack;
+import ae2.api.stacks.GenericStack;
 import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.Levels;
-import github.kasuminova.ecoaeextension.common.ecalculator.ECPUCluster;
+import github.kasuminova.ecoaeextension.common.ecalculator.CalculatorCraftingCpu;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorController;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorMEChannel;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorThreadCore;
 import io.netty.buffer.ByteBuf;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.network.PacketBuffer;
 
-import javax.annotation.Nonnull;
-import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 
 public record ECalculatorData(long totalStorage, long usedExtraStorage, int accelerators,
                               List<ThreadCoreData> threadCores, List<ECPUData> ecpuList, int cpuUsagePerSecond) {
-
-    public static ECalculatorData from(final ECalculatorController controller) {
-        final long totalStorage = controller.getTotalBytes();
-        final int accelerators = controller.getSharedParallelism();
-        final List<ECalculatorThreadCore> threadCores = controller.getThreadCores();
-        final List<ThreadCoreData> dataList = new ArrayList<>();
-        for (final ECalculatorThreadCore threadCore : threadCores) {
-            final int hyperThreads = (int) threadCore.getCpus().stream()
-                    .map(ECPUCluster::from)
-                    .filter(ecpuCluster -> ecpuCluster.novaeng_ec$getUsedExtraStorage() > 0)
-                    .count();
-            dataList.add(new ThreadCoreData(threadCore.getControllerLevel(), threadCore.getCpus().size() - hyperThreads, hyperThreads, threadCore.getMaxThreads(), threadCore.getMaxHyperThreads()));
-        }
-        final List<ECPUData> ecpuData = getEcpuData(controller);
-        final int cpuUsagePerSecond = ecpuData.stream().mapToInt(ECPUData::cpuUsagePerSecond).sum();
-        return new ECalculatorData(totalStorage, ecpuData.stream().mapToLong(ECPUData::usedExtraMemory).sum(), accelerators, dataList, ecpuData, cpuUsagePerSecond);
-    }
-
-    @Nonnull
-    private static List<ECPUData> getEcpuData(final ECalculatorController controller) {
-        final List<ECPUData> ecpuData = new ArrayList<>();
-        final ECalculatorMEChannel channel = controller.getChannel();
-        if (channel == null) {
-            return ecpuData;
-        }
-
-        try {
-            final ICraftingGrid crafting = channel.getProxy().getCrafting();
-            final List<ECalculatorThreadCore> threadCores = controller.getThreadCores();
-            for (ICraftingCPU cpu : crafting.getCpus()) {
-                if (!(cpu instanceof ECPUCluster ecpu)) {
-                    continue;
+    public static ECalculatorData from(ECalculatorController controller) {
+        List<ECalculatorThreadCore> cores = controller.getThreadCores();
+        ObjectArrayList<ThreadCoreData> coreData = new ObjectArrayList<>(cores.size());
+        ObjectArrayList<ECPUData> jobs = new ObjectArrayList<>();
+        long extraBytes = 0;
+        int usage = 0;
+        for (ECalculatorThreadCore core : cores) {
+            int hyperThreads = 0;
+            for (CalculatorCraftingCpu cpu : core.getCpus()) {
+                long extra = cpu.getExtraStorage();
+                if (extra > 0) {
+                    hyperThreads++;
+                    extraBytes += extra;
                 }
-
-                ECalculatorThreadCore core = ecpu.novaeng_ec$getController();
-                if (core == null || !threadCores.contains(core)) {
-                    continue;
+                var status = cpu.getJobStatus();
+                if (status != null) {
+                    int time = cpu.timeRecorder().usedTimeAvg();
+                    usage += time;
+                    jobs.add(new ECPUData(status.crafting(), cpu.getAvailableStorage(), extra,
+                            cpu.dispatchRecorder().usedTimeAvg(), time));
                 }
-
-                ecpuData.add(new ECPUData(
-                        cpu.getFinalOutput(), cpu.getAvailableStorage(), ecpu.novaeng_ec$getUsedExtraStorage(),
-                        ecpu.novaeng_ec$getParallelismRecorder().usedTimeAvg(),
-                        ecpu.novaeng_ec$getTimeRecorder().usedTimeAvg()
-                ));
             }
-        } catch (GridAccessException ignored) {
+            coreData.add(new ThreadCoreData(core.getControllerLevel(), core.getCpus().size() - hyperThreads,
+                    hyperThreads, core.getMaxThreads(), core.getMaxHyperThreads()));
         }
-
-        return ecpuData;
+        return new ECalculatorData(controller.getTotalBytes(), extraBytes, controller.getSharedParallelism(), coreData, jobs, usage);
     }
 
-    public void write(final ByteBuf buf) {
+    public void write(ByteBuf data) {
+        PacketBuffer buf = new PacketBuffer(data);
         buf.writeLong(totalStorage);
         buf.writeLong(usedExtraStorage);
         buf.writeInt(accelerators);
-        buf.writeByte(threadCores.size());
-        threadCores.forEach(threadCore -> {
-            buf.writeByte(threadCore.type.ordinal());
-            buf.writeByte(threadCore.threads);
-            buf.writeByte(threadCore.hyperThreads);
-            buf.writeByte(threadCore.maxThreads);
-            buf.writeByte(threadCore.maxHyperThreads);
-        });
-        buf.writeByte(ecpuList.size());
-        ecpuList.forEach(ecpu -> {
-            try {
-                ecpu.crafting.writeToPacket(buf);
-            } catch (IOException ignored) {
-            }
-            buf.writeLong(ecpu.usedMemory);
-            buf.writeLong(ecpu.usedExtraMemory);
-            buf.writeInt(ecpu.parallelismPreSecond);
-            buf.writeInt(ecpu.cpuUsagePerSecond);
-        });
+        buf.writeVarInt(threadCores.size());
+        for (ThreadCoreData core : threadCores) {
+            buf.writeEnumValue(core.type);
+            buf.writeVarInt(core.threads);
+            buf.writeVarInt(core.hyperThreads);
+            buf.writeVarInt(core.maxThreads);
+            buf.writeVarInt(core.maxHyperThreads);
+        }
+        buf.writeVarInt(ecpuList.size());
+        for (ECPUData cpu : ecpuList) {
+            GenericStack.writeBuffer(cpu.crafting, buf);
+            buf.writeLong(cpu.usedMemory);
+            buf.writeLong(cpu.usedExtraMemory);
+            buf.writeInt(cpu.parallelismPreSecond);
+            buf.writeInt(cpu.cpuUsagePerSecond);
+        }
         buf.writeInt(cpuUsagePerSecond);
     }
 
-    public static ECalculatorData read(final ByteBuf buf) {
+    public static ECalculatorData read(ByteBuf data) {
+        PacketBuffer buf = new PacketBuffer(data);
         long totalStorage = buf.readLong();
         long usedExtraStorage = buf.readLong();
         int accelerators = buf.readInt();
-        byte threadCoreSize = buf.readByte();
-        List<ThreadCoreData> threadCores = new ArrayList<>();
-        if (threadCoreSize > 0) {
-            for (byte i = 0; i < threadCoreSize; i++) {
-                Levels type = Levels.values()[buf.readByte()];
-                int threads = buf.readByte();
-                int hyperThreads = buf.readByte();
-                int maxThreads = buf.readByte();
-                int maxHyperThreads = buf.readByte();
-                threadCores.add(new ThreadCoreData(type, threads, hyperThreads, maxThreads, maxHyperThreads));
-            }
+        int coreCount = buf.readVarInt();
+        ObjectArrayList<ThreadCoreData> cores = new ObjectArrayList<>();
+        for (int i = 0; i < coreCount; i++) {
+            cores.add(new ThreadCoreData(buf.readEnumValue(Levels.class), buf.readVarInt(), buf.readVarInt(),
+                    buf.readVarInt(), buf.readVarInt()));
         }
-        byte ecpuSize = buf.readByte();
-        List<ECPUData> ecpuList = new ArrayList<>();
-        if (ecpuSize > 0) {
-            for (byte i = 0; i < ecpuSize; i++) {
-                ecpuList.add(new ECPUData(AEItemStack.fromPacket(buf), buf.readLong(), buf.readLong(), buf.readInt(), buf.readInt()));
-            }
+        int cpuCount = buf.readVarInt();
+        ObjectArrayList<ECPUData> jobs = new ObjectArrayList<>();
+        for (int i = 0; i < cpuCount; i++) {
+            jobs.add(new ECPUData(GenericStack.readBuffer(buf), buf.readLong(), buf.readLong(), buf.readInt(), buf.readInt()));
         }
-        int cpuUsagePerSecond = buf.readInt();
-        return new ECalculatorData(totalStorage, usedExtraStorage, accelerators, threadCores, ecpuList, cpuUsagePerSecond);
+        return new ECalculatorData(totalStorage, usedExtraStorage, accelerators, cores, jobs, buf.readInt());
     }
 
-    public record ECPUData(IAEItemStack crafting, long usedMemory, long usedExtraMemory, int parallelismPreSecond, int cpuUsagePerSecond) {
+    public record ECPUData(GenericStack crafting, long usedMemory, long usedExtraMemory, int parallelismPreSecond, int cpuUsagePerSecond) {
     }
 
     public record ThreadCoreData(Levels type, int threads, int hyperThreads, int maxThreads, int maxHyperThreads) {
     }
-
 }

@@ -1,52 +1,69 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator;
 
-import appeng.api.networking.GridFlags;
-import appeng.api.networking.IGridNode;
-import appeng.api.networking.crafting.ICraftingPatternDetails;
-import appeng.api.networking.crafting.ICraftingProvider;
-import appeng.api.networking.crafting.ICraftingProviderHelper;
-import appeng.api.networking.events.MENetworkChannelsChanged;
-import appeng.api.networking.events.MENetworkCraftingPatternChange;
-import appeng.api.networking.events.MENetworkEventSubscribe;
-import appeng.api.networking.events.MENetworkPowerStatusChange;
-import appeng.api.networking.security.IActionHost;
-import appeng.api.networking.security.IActionSource;
-import appeng.api.storage.data.IAEItemStack;
-import appeng.api.util.AECableType;
-import appeng.api.util.AEPartLocation;
-import appeng.api.util.DimensionalCoord;
-import appeng.me.GridAccessException;
-import appeng.me.helpers.AENetworkProxy;
-import appeng.me.helpers.IGridProxyable;
-import appeng.me.helpers.MachineSource;
-import appeng.util.Platform;
-import com.glodblock.github.common.item.ItemFluidPacket;
-import com.glodblock.github.common.item.fake.FakeItemRegister;
-import com.glodblock.github.util.FluidCraftingPatternDetails;
-import github.kasuminova.mmce.common.util.PatternItemFilter;
+import ae2.api.crafting.IAssemblerPattern;
+import ae2.api.crafting.IPatternDetails;
+import ae2.api.networking.GridFlags;
+import ae2.api.networking.GridHelper;
+import ae2.api.networking.IGridNode;
+import ae2.api.networking.IGridNodeListener;
+import ae2.api.networking.IInWorldGridNodeHost;
+import ae2.api.networking.IManagedGridNode;
+import ae2.api.networking.crafting.ICraftingProvider;
+import ae2.api.networking.security.IActionHost;
+import ae2.api.networking.security.IActionSource;
+import ae2.api.stacks.KeyCounter;
+import ae2.api.stacks.GenericStack;
+import ae2.api.util.AECableType;
 import github.kasuminova.ecoaeextension.common.block.ecotech.efabricator.BlockEFabricatorMEChannel;
-import hellfirepvp.modularmachinery.ModularMachinery;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.ManagedMeChannel;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.inventory.Container;
 import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraftforge.fluids.FluidStack;
+import net.minecraft.util.EnumFacing;
+import net.minecraftforge.common.util.Constants;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.List;
 
-public class EFabricatorMEChannel extends EFabricatorPart implements ICraftingProvider, IActionHost, IGridProxyable {
+public class EFabricatorMEChannel extends EFabricatorPart implements ICraftingProvider, IActionHost, IInWorldGridNodeHost, ManagedMeChannel {
+    private static final String NODE_TAG = "channel";
+    private static final IGridNodeListener<EFabricatorMEChannel> NODE_LISTENER = new IGridNodeListener<>() {
+        @Override
+        public void onSaveChanges(EFabricatorMEChannel channel, IGridNode node) {
+            channel.markDirty();
+        }
 
-    protected final AENetworkProxy proxy = new AENetworkProxy(this, "channel", getVisualItemStack(), true);
-    protected final IActionSource source = new MachineSource(this);
+        @Override
+        public void onStateChanged(EFabricatorMEChannel channel, IGridNode node, State state) {
+            channel.refreshCraftingProvider();
+        }
+    };
+    private IManagedGridNode mainNode = newManagedNode();
+    private NBTTagCompound retainedNodeData;
+    private double idlePowerUsage = 64;
+    private final IActionSource source = IActionSource.ofMachine(this);
 
-    private boolean wasActive = false;
+    private IManagedGridNode newManagedNode() {
+        return GridHelper.createManagedNode(this, NODE_LISTENER)
+                .setTagName(NODE_TAG)
+                .setInWorldNode(true)
+                .setExposedOnSides(EnumSet.allOf(EnumFacing.class))
+                .setFlags(GridFlags.REQUIRE_CHANNEL, GridFlags.DENSE_CAPACITY)
+                .addService(ICraftingProvider.class, this);
+    }
 
-    public EFabricatorMEChannel() {
-        this.proxy.setIdlePowerUsage(1.0D);
-        this.proxy.setFlags(GridFlags.REQUIRE_CHANNEL, GridFlags.DENSE_CAPACITY);
+    @Override
+    public IManagedGridNode getMainNode() {
+        return mainNode;
+    }
+
+    public void setIdlePowerUsage(double idlePowerUsage) {
+        this.idlePowerUsage = idlePowerUsage;
+        mainNode.setIdlePowerUsage(idlePowerUsage);
     }
 
     public IActionSource getSource() {
@@ -55,231 +72,180 @@ public class EFabricatorMEChannel extends EFabricatorPart implements ICraftingPr
 
     public ItemStack getVisualItemStack() {
         EFabricatorController controller = getController();
-        return new ItemStack(Item.getItemFromBlock(controller == null ? BlockEFabricatorMEChannel.INSTANCE : controller.getParentController()), 1, 0);
+        return new ItemStack(Item.getItemFromBlock(controller == null ? BlockEFabricatorMEChannel.INSTANCE : controller.getParentController()));
     }
 
-    @MENetworkEventSubscribe
-    public void stateChange(final MENetworkPowerStatusChange c) {
-        postPatternChangeEvent();
+    public void refreshCraftingProvider() {
+        ICraftingProvider.requestUpdate(mainNode);
     }
-
-    @MENetworkEventSubscribe
-    public void stateChange(final MENetworkChannelsChanged c) {
-        postPatternChangeEvent();
-    }
-
-    protected void postPatternChangeEvent() {
-        final boolean currentActive = this.proxy.isActive();
-        if (this.wasActive != currentActive) {
-            this.wasActive = currentActive;
-            try {
-                this.proxy.getGrid().postEvent(new MENetworkCraftingPatternChange(this, proxy.getNode()));
-            } catch (final GridAccessException ignored) {
-            }
-        }
-    }
-
-    // Crafting Provider
 
     @Override
-    public void provideCrafting(final ICraftingProviderHelper craftingTracker) {
+    public List<IAssemblerPattern> getAvailablePatterns() {
         EFabricatorController controller = getController();
         if (controller == null) {
-            return;
+            return List.of();
         }
-
-        List<EFabricatorPatternBus> patternBuses = controller.getPatternBuses();
-        patternBuses.stream()
-                .flatMap(patternBus -> patternBus.getDetails().stream())
-                .filter(details -> details.isCraftable() || details instanceof FluidCraftingPatternDetails)
-                .forEach(details -> craftingTracker.addCraftingOption(this, details));
+        ObjectArrayList<IAssemblerPattern> patterns = new ObjectArrayList<>();
+        for (EFabricatorPatternBus bus : controller.getPatternBuses()) {
+            bus.collectPatterns(patterns);
+        }
+        return patterns;
     }
 
     @Override
-    public boolean pushPattern(final ICraftingPatternDetails pattern, final InventoryCrafting table) {
-        if (isBusy()) {
+    public boolean pushPattern(IPatternDetails pattern, KeyCounter[] inputs, int multiplier) {
+        EFabricatorController controller = getController();
+        if (controller == null || !mainNode.isActive() || multiplier < 1
+                || multiplier > controller.getAvailableQueueSpace() || !(pattern instanceof IAssemblerPattern assembler)
+                || !offersPattern(controller, pattern)) {
             return false;
         }
 
-        if (!pattern.isCraftable()) {
-            if (pattern instanceof FluidCraftingPatternDetails f) {
-                return pushFluidPattern(f,table);
+        InventoryCrafting grid = new InventoryCrafting(new Container() {
+            @Override
+            public boolean canInteractWith(EntityPlayer player) {
+                return false;
             }
-            return false;
-        }
-
-        ItemStack output = pattern.getOutput(table, this.getWorld());
-        if (output.isEmpty()) {
-            return false;
-        }
-
-        ItemStack[] remaining = new ItemStack[9];
-        int size = 0;
-        for (int i = 0; i < Math.min(table.getSizeInventory(), 9); ++i) {
-            var item = table.getStackInSlot(i);
-            if (item.isEmpty()){
-                remaining[i] = ItemStack.EMPTY;
-            } else {
-                if (size == 0) {
-                    size = item.getCount();
-                }
-                remaining[i] = getContainerItem(item);
+        }, 3, 3);
+        // AE2S merges identical recipe grids. Decode one grid without consuming the CPU's batch on rejection.
+        KeyCounter[] recipeInputs = new KeyCounter[inputs.length];
+        for (int i = 0; i < inputs.length; i++) {
+            recipeInputs[i] = new KeyCounter();
+            for (var entry : inputs[i]) {
+                long amount = entry.getLongValue();
+                if (amount % multiplier != 0) return false;
+                recipeInputs[i].add(entry.getKey(), amount / multiplier);
             }
         }
-
-        output.setCount(output.getCount() * size);
-
-        return partController.offerWork(new EFabricatorWorker.CraftWork(remaining, output, size));
-    }
-
-    protected boolean pushFluidPattern(final FluidCraftingPatternDetails pattern,final InventoryCrafting table) {
-        IAEItemStack[] outputs = pattern.getOutputs();
-        ItemStack output = outputs[0] != null ? outputs[0].getCachedItemStack(outputs[0].getStackSize()) : ItemStack.EMPTY;
-
-        if (output.isEmpty())return false;
-
-        ItemStack[] remaining = new ItemStack[9];
-        int size = 0;
-        for (int i = 0; i < Math.min(table.getSizeInventory(), 9); ++i) {
-            var item = table.getStackInSlot(i);
-            if (item.isEmpty()){
-                remaining[i] = ItemStack.EMPTY;
-            } else {
-                if (size == 0) {
-                    size = item.getCount();
-                    if (item.getItem() instanceof ItemFluidPacket) {
-                        var amount = ((FluidStack) FakeItemRegister.getStack(item)).amount;
-                        var pamount = ((FluidStack) FakeItemRegister.getStack(pattern.getInputs()[i])).amount;
-                        size = amount/pamount;
-                    }
-                }
-                remaining[i] = getContainerItem(item);
-            }
-        }
-
-        output.setCount(output.getCount() * size);
-
-        return partController.offerWork(new EFabricatorWorker.CraftWork(remaining, output, size));
-    }
-
-    private static ItemStack getContainerItem(ItemStack stackInSlot) {
-        if (stackInSlot == null) {
-            return ItemStack.EMPTY;
-        } else {
-            Item i = stackInSlot.getItem();
-            if (i != null && i.hasContainerItem(stackInSlot)) {
-                ItemStack ci = i.getContainerItem(stackInSlot);
-                if (!ci.isEmpty() && ci.isItemStackDamageable() && ci.getItemDamage() == ci.getMaxDamage()) {
-                    ci = ItemStack.EMPTY;
-                }
-
-                ci.setCount(stackInSlot.getCount());
-                return ci;
-            } else if (!stackInSlot.isEmpty()) {
-                stackInSlot.setCount(0);
-                return stackInSlot;
-            } else return ItemStack.EMPTY;
-        }
-    }
-
-    public boolean insertPattern(final ItemStack patternStack) {
-        if (!PatternItemFilter.INSTANCE.allowInsert(null, -1, patternStack)) {
+        assembler.fillCraftingGrid(recipeInputs, grid::setInventorySlotContents);
+        GenericStack output = GenericStack.fromItemStack(assembler.assemble(grid, getWorld()));
+        if (output == null) {
             return false;
         }
-        if (partController != null) {
-            return partController.insertPattern(patternStack);
+
+        var products = new ObjectArrayList<GenericStack>();
+        products.add(output);
+        for (ItemStack stack : assembler.getRemainingItems(grid)) {
+            GenericStack remainder = GenericStack.fromItemStack(stack);
+            if (remainder != null) products.add(remainder);
+        }
+        if (controller != getController() || !mainNode.isActive() || !offersPattern(controller, pattern)
+                || !EFabricatorWorker.CraftWork.validProducts(products, multiplier)
+                || !controller.offerWork(new EFabricatorWorker.CraftWork(products, multiplier))) return false;
+        for (var counter : inputs) counter.clear();
+        return true;
+    }
+
+    private static boolean offersPattern(EFabricatorController controller, IPatternDetails pattern) {
+        for (var bus : controller.getPatternBuses()) {
+            if (bus.details.contains(pattern)) return true;
         }
         return false;
     }
 
     @Override
-    public boolean isBusy() {
-        if (partController != null) {
-            return partController.isQueueFull();
-        }
-        return true;
+    public boolean canMergePatternPush(IPatternDetails pattern) {
+        return pattern instanceof IAssemblerPattern;
     }
 
-    // Misc
+    @Override
+    public int getMaxPatternPushMultiplier(IPatternDetails pattern, int limit) {
+        EFabricatorController controller = getController();
+        return controller != null && mainNode.isActive() && canMergePatternPush(pattern)
+                ? Math.min(limit, controller.getAvailableQueueSpace()) : 0;
+    }
 
-    @Nonnull
+    public boolean insertPattern(ItemStack patternStack) {
+        EFabricatorController controller = getController();
+        return controller != null && controller.insertPattern(patternStack);
+    }
+
+    @Override
+    public boolean isBusy() {
+        EFabricatorController controller = getController();
+        return !mainNode.isActive() || controller == null || controller.isQueueFull();
+    }
+
     @Override
     public IGridNode getActionableNode() {
-        return proxy.getNode();
-    }
-
-    @Nonnull
-    @Override
-    public AENetworkProxy getProxy() {
-        return proxy;
-    }
-
-    @Nonnull
-    @Override
-    public DimensionalCoord getLocation() {
-        return new DimensionalCoord(this);
+        return mainNode.getNode();
     }
 
     @Override
-    public void gridChanged() {
+    public IGridNode getGridNode(EnumFacing side) {
+        return mainNode.getNode();
     }
 
-    @Nullable
     @Override
-    public IGridNode getGridNode(@Nonnull final AEPartLocation dir) {
-        return proxy.getNode();
-    }
-
-    @Nonnull
-    @Override
-    public AECableType getCableConnectionType(@Nonnull final AEPartLocation dir) {
+    public AECableType getCableConnectionType(EnumFacing side) {
         return AECableType.DENSE_SMART;
     }
 
     @Override
-    public void securityBreak() {
-        getWorld().destroyBlock(getPos(), true);
-    }
-
-    @Override
-    public void readCustomNBT(final NBTTagCompound compound) {
+    public void readCustomNBT(NBTTagCompound compound) {
         super.readCustomNBT(compound);
-        proxy.readFromNBT(compound);
+        retainedNodeData = new NBTTagCompound();
+        if (compound.hasKey(NODE_TAG, Constants.NBT.TAG_COMPOUND)) {
+            retainedNodeData.setTag(NODE_TAG, compound.getCompoundTag(NODE_TAG).copy());
+        }
     }
 
     @Override
-    public void writeCustomNBT(final NBTTagCompound compound) {
+    public void writeCustomNBT(NBTTagCompound compound) {
         super.writeCustomNBT(compound);
-        proxy.writeToNBT(compound);
+        if (mainNode.isReady()) {
+            mainNode.saveToNBT(compound);
+        } else if (retainedNodeData != null && retainedNodeData.hasKey(NODE_TAG)) {
+            compound.setTag(NODE_TAG, retainedNodeData.getCompoundTag(NODE_TAG).copy());
+        }
     }
 
     @Override
     public void onChunkUnload() {
+        destroyNode();
         super.onChunkUnload();
-        proxy.onChunkUnload();
     }
 
     @Override
     public void invalidate() {
+        destroyNode();
         super.invalidate();
-        proxy.invalidate();
     }
 
     @Override
     public void onAssembled() {
         super.onAssembled();
-        proxy.setVisualRepresentation(getVisualItemStack());
-        ModularMachinery.EXECUTE_MANAGER.addSyncTask(() -> {
-            proxy.onReady();
-            partController.recalculateEnergyUsage();
-        });
+        if (getWorld() != null && !getWorld().isRemote) {
+            GridHelper.onFirstTick(this, channel -> {
+                EFabricatorController controller = channel.getController();
+                if (controller != null && channel.loaded && !channel.isInvalid() && !channel.mainNode.isReady()) {
+                    IManagedGridNode node = channel.mainNode;
+                    node.setVisualRepresentation(channel.getVisualItemStack());
+                    node.setIdlePowerUsage(channel.idlePowerUsage);
+                    if (channel.retainedNodeData != null) {
+                        node.loadFromNBT(channel.retainedNodeData);
+                    }
+                    node.create(channel.getWorld(), channel.getPos());
+                    controller.recalculateEnergyUsage();
+                    channel.refreshCraftingProvider();
+                }
+            });
+        }
     }
 
     @Override
     public void onDisassembled() {
+        destroyNode();
         super.onDisassembled();
-        proxy.setVisualRepresentation(getVisualItemStack());
-        proxy.invalidate();
     }
 
+    private void destroyNode() {
+        IManagedGridNode oldNode = mainNode;
+        if (oldNode.isReady()) {
+            retainedNodeData = new NBTTagCompound();
+            oldNode.saveToNBT(retainedNodeData);
+            mainNode = newManagedNode();
+            oldNode.destroy();
+        }
+    }
 }

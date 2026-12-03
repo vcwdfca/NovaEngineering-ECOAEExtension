@@ -8,13 +8,10 @@ import hellfirepvp.modularmachinery.ModularMachinery;
 import hellfirepvp.modularmachinery.common.block.BlockController;
 import hellfirepvp.modularmachinery.common.machine.DynamicMachine;
 import hellfirepvp.modularmachinery.common.machine.MachineRegistry;
-import hellfirepvp.modularmachinery.common.util.IOInventory;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
@@ -25,14 +22,12 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.LinkedHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import java.util.Map;
-import java.util.Random;
-import java.util.UUID;
 
 @SuppressWarnings("deprecation")
 public class BlockEStorageController extends BlockController {
-    public static final Map<ResourceLocation, BlockEStorageController> REGISTRY = new LinkedHashMap<>();
+    public static final Map<ResourceLocation, BlockEStorageController> REGISTRY = new Object2ObjectLinkedOpenHashMap<>();
     public static final BlockEStorageController L4;
     public static final BlockEStorageController L6;
     public static final BlockEStorageController L9;

@@ -11,7 +11,7 @@ import github.kasuminova.ecoaeextension.common.util.MachineCoolants;
 import net.minecraft.client.resources.I18n;
 import net.minecraftforge.fluids.FluidStack;
 
-import java.util.ArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 
 public class ControlPanel extends Row {
@@ -35,7 +35,7 @@ public class ControlPanel extends Row {
                             }
                         })
                         .setTooltipFunction(button -> {
-                            List<String> tooltips = new ArrayList<>();
+                            List<String> tooltips = new ObjectArrayList<>();
                             tooltips.add(overclocking.isClicked()
                                     ? I18n.format("gui.efabricator.overclocked.disable.tip")
                                     : I18n.format("gui.efabricator.overclocked.enable.tip")
@@ -59,7 +59,7 @@ public class ControlPanel extends Row {
                             }
                         })
                         .setTooltipFunction(button -> {
-                            List<String> tooltips = new ArrayList<>();
+                            List<String> tooltips = new ObjectArrayList<>();
                             if (activeCooling.isClicked()) {
                                 tooltips.add(I18n.format("gui.efabricator.active_cooling.disable.tip"));
                             } else {

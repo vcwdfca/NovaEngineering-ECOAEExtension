@@ -1,6 +1,5 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator;
 
-import appeng.me.cluster.implementations.CraftingCPUCluster;
 import github.kasuminova.mmce.common.util.Sides;
 import github.kasuminova.ecoaeextension.ECOAEExtension;
 import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.Levels;
@@ -23,13 +22,13 @@ import net.minecraft.util.Rotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraftforge.common.util.Constants;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.Nonnull;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.util.List;
 
 @SuppressWarnings("deprecation")
 public class BlockECalculatorThreadCore extends BlockECalculatorPart {
@@ -114,38 +113,24 @@ public class BlockECalculatorThreadCore extends BlockECalculatorPart {
             worldIn.removeTileEntity(pos);
             return;
         }
-        final List<CraftingCPUCluster> cpus = threadCore.getCpus();
-        if (cpus.isEmpty()) {
+        if (!threadCore.hasStoredCpuData()) {
             spawnAsEntity(worldIn, pos, dropped);
             worldIn.removeTileEntity(pos);
             return;
         }
 
-        final ByteArrayOutputStream bos = new ByteArrayOutputStream();
         final NBTTagCompound tag = new NBTTagCompound();
         threadCore.writeCPUNBT(tag);
-
-        try {
-            CompressedStreamTools.writeCompressed(tag, bos);
-        } catch (IOException e) {
-            ECOAEExtension.log.error("Failed to write CPU NBT to byte array!", e);
-            spawnAsEntity(worldIn, pos, dropped);
-            worldIn.removeTileEntity(pos);
-            return;
-        } finally {
-            cpus.clear();
-        }
-
         NBTTagCompound itemTag = new NBTTagCompound();
-        itemTag.setByteArray("compressedCpuNBT", bos.toByteArray());
+        try (ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            CompressedStreamTools.writeCompressed(tag, bos);
+            itemTag.setByteArray("ae2sCpuArchive", bos.toByteArray());
+        } catch (IOException e) {
+            ECOAEExtension.log.error("Failed to compress CPU NBT; keeping the uncompressed data", e);
+            itemTag.setTag("ae2sCpuData", tag);
+        }
         dropped.setTagCompound(itemTag);
         threadCore.onBlockDestroyed();
-
-        try {
-            bos.close();
-        } catch (IOException e) {
-            ECOAEExtension.log.error("Failed to close byte array streams!", e);
-        }
 
         spawnAsEntity(worldIn, pos, dropped);
         worldIn.removeTileEntity(pos);
@@ -162,8 +147,12 @@ public class BlockECalculatorThreadCore extends BlockECalculatorPart {
 
         TileEntity te = worldIn.getTileEntity(pos);
         NBTTagCompound tag = stack.getTagCompound();
-        if (te instanceof final ECalculatorThreadCore threadCore && tag != null && tag.hasKey("compressedCpuNBT")) {
-            byte[] cpuNBTBytes = tag.getByteArray("compressedCpuNBT");
+        if (te instanceof final ECalculatorThreadCore threadCore && tag != null && !worldIn.isRemote) {
+            if (tag.hasKey("ae2sCpuData", Constants.NBT.TAG_COMPOUND)) {
+                threadCore.readCPUNBT(tag.getCompoundTag("ae2sCpuData"));
+                return;
+            }
+            byte[] cpuNBTBytes = tag.getByteArray("ae2sCpuArchive");
             if (cpuNBTBytes.length == 0) {
                 return;
             }
