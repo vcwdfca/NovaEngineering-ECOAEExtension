@@ -80,6 +80,11 @@ tasks.withType(Javadoc).configureEach {
     dependsOn tasks.named('syncDevResourcesToClasses'), tasks.named('syncDevClassesToResources')
 }
 
+tasks.named('javadoc', Javadoc) {
+    // GeckoLib bundles pre-relocation sources alongside its relocated classes.
+    options.addStringOption('sourcepath', sourceSets.main.java.sourceDirectories.asPath)
+}
+
 def minecraftVersion = '1.12.2'
 def cleanroomVersion = '0.6.13-alpha'
 
