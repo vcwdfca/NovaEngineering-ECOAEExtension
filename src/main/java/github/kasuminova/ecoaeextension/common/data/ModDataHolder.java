@@ -1,11 +1,5 @@
 package github.kasuminova.ecoaeextension.common.data;
 
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import hellfirepvp.modularmachinery.ModularMachinery;
-import net.minecraftforge.fml.common.Loader;
-import net.minecraftforge.fml.common.ModContainer;
-import org.apache.commons.io.IOUtils;
-
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -14,6 +8,14 @@ import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Iterator;
+
+import net.minecraftforge.fml.common.Loader;
+import net.minecraftforge.fml.common.ModContainer;
+
+import org.apache.commons.io.IOUtils;
+
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import hellfirepvp.modularmachinery.ModularMachinery;
 
 public class ModDataHolder {
 
@@ -50,10 +52,16 @@ public class ModDataHolder {
     }
 
     private void copy(String assetDirFrom, File directoryTo) {
-        ModContainer thisMod = Loader.instance().getIndexedModList().get(ECOAEExtension.MOD_ID);
+        ModContainer thisMod = Loader.instance()
+            .getIndexedModList()
+            .get(ECOAEExtension.MOD_ID);
         if (thisMod == null) {
-            ModContainer active = Loader.instance().activeModContainer();
-            if (active != null && active.getModId().equalsIgnoreCase(ECOAEExtension.MOD_ID)) {
+            ModContainer active = Loader.instance()
+                .activeModContainer();
+            if (
+                active != null && active.getModId()
+                    .equalsIgnoreCase(ECOAEExtension.MOD_ID)
+            ) {
                 thisMod = active;
             }
         }
@@ -73,23 +81,33 @@ public class ModDataHolder {
                     return;
                 }
             } else if (modSource.isDirectory()) {
-                root = modSource.toPath().resolve("assets/" + ECOAEExtension.MOD_ID + "/" + assetDirFrom);
+                root = modSource.toPath()
+                    .resolve("assets/" + ECOAEExtension.MOD_ID + "/" + assetDirFrom);
             }
             if (root == null || !Files.exists(root)) {
                 return;
             }
             Iterator<Path> itr;
             try {
-                itr = Files.walk(root).iterator();
+                itr = Files.walk(root)
+                    .iterator();
             } catch (IOException e) {
-                ECOAEExtension.log.error("Error iterating through " + assetDirFrom + " Skipping copying default setup!", e);
+                ECOAEExtension.log
+                    .error("Error iterating through " + assetDirFrom + " Skipping copying default setup!", e);
                 return;
             }
             while (itr.hasNext()) {
                 Path filePath = itr.next();
-                if (!filePath.getFileName().toString().endsWith(".json")) continue;
+                if (
+                    !filePath.getFileName()
+                        .toString()
+                        .endsWith(".json")
+                ) continue;
 
-                File target = new File(directoryTo, filePath.getFileName().toString());
+                File target = new File(
+                    directoryTo,
+                    filePath.getFileName()
+                        .toString());
                 try (FileOutputStream fos = new FileOutputStream(target)) {
                     Files.copy(filePath, fos);
                 } catch (Exception exc) {

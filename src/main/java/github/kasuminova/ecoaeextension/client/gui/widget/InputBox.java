@@ -1,18 +1,6 @@
 package github.kasuminova.ecoaeextension.client.gui.widget;
 
-import github.kasuminova.mmce.client.gui.util.MousePos;
-import github.kasuminova.mmce.client.gui.util.RenderPos;
-import github.kasuminova.mmce.client.gui.util.RenderSize;
-import github.kasuminova.mmce.client.gui.widget.base.DynamicWidget;
-import github.kasuminova.mmce.client.gui.widget.base.WidgetGui;
-import github.kasuminova.ecoaeextension.common.util.BiFunction2Bool;
-import github.kasuminova.ecoaeextension.common.util.NumberUtils;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.gui.GuiTextField;
-import net.minecraft.client.renderer.GlStateManager;
-import org.lwjgl.input.Keyboard;
+import static github.kasuminova.mmce.client.gui.widget.MultiLineLabel.DEFAULT_FONT_HEIGHT;
 
 import java.util.List;
 import java.util.OptionalDouble;
@@ -21,7 +9,21 @@ import java.util.OptionalLong;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
-import static github.kasuminova.mmce.client.gui.widget.MultiLineLabel.DEFAULT_FONT_HEIGHT;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.GuiTextField;
+import net.minecraft.client.renderer.GlStateManager;
+
+import org.lwjgl.input.Keyboard;
+
+import github.kasuminova.ecoaeextension.common.util.BiFunction2Bool;
+import github.kasuminova.ecoaeextension.common.util.NumberUtils;
+import github.kasuminova.mmce.client.gui.util.MousePos;
+import github.kasuminova.mmce.client.gui.util.RenderPos;
+import github.kasuminova.mmce.client.gui.util.RenderSize;
+import github.kasuminova.mmce.client.gui.widget.base.DynamicWidget;
+import github.kasuminova.mmce.client.gui.widget.base.WidgetGui;
 
 public class InputBox extends DynamicWidget {
 
@@ -42,7 +44,8 @@ public class InputBox extends DynamicWidget {
     protected Function<InputBox, List<String>> tooltipFunction = null;
 
     @Override
-    public void render(final WidgetGui gui, final RenderSize renderSize, final RenderPos renderPos, final MousePos mousePos) {
+    public void render(final WidgetGui gui, final RenderSize renderSize, final RenderPos renderPos,
+        final MousePos mousePos) {
         int height = renderSize.height();
         int heightOffset = height > DEFAULT_FONT_HEIGHT ? (height - DEFAULT_FONT_HEIGHT) / 2 : 0;
 
@@ -51,7 +54,10 @@ public class InputBox extends DynamicWidget {
         field.x = renderPos.posX();
         field.y = renderPos.posY() + heightOffset;
         field.drawTextBox();
-        if (!field.isFocused() && field.getText().isEmpty()) {
+        if (
+            !field.isFocused() && field.getText()
+                .isEmpty()
+        ) {
             FontRenderer fr = Minecraft.getMinecraft().fontRenderer;
             fr.drawStringWithShadow(prompt, field.x, field.y, 0xFFFFFF);
         }
@@ -76,17 +82,17 @@ public class InputBox extends DynamicWidget {
             return false;
         }
 
-        if (GuiScreen.isKeyComboCtrlC(keyCode) ||
-                GuiScreen.isKeyComboCtrlV(keyCode) ||
-                GuiScreen.isKeyComboCtrlX(keyCode) ||
-                GuiScreen.isKeyComboCtrlA(keyCode) ||
-                keyCode == Keyboard.KEY_BACK ||
-                keyCode == Keyboard.KEY_DELETE ||
-                keyCode == Keyboard.KEY_LEFT ||
-                keyCode == Keyboard.KEY_RIGHT ||
-                keyCode == Keyboard.KEY_HOME ||
-                keyCode == Keyboard.KEY_END)
-        {
+        if (
+            GuiScreen.isKeyComboCtrlC(keyCode) || GuiScreen.isKeyComboCtrlV(keyCode)
+                || GuiScreen.isKeyComboCtrlX(keyCode)
+                || GuiScreen.isKeyComboCtrlA(keyCode)
+                || keyCode == Keyboard.KEY_BACK
+                || keyCode == Keyboard.KEY_DELETE
+                || keyCode == Keyboard.KEY_LEFT
+                || keyCode == Keyboard.KEY_RIGHT
+                || keyCode == Keyboard.KEY_HOME
+                || keyCode == Keyboard.KEY_END
+        ) {
             final String prev = field.getText();
             final boolean success = field.textboxKeyTyped(typedChar, keyCode);
             if (success && !prev.equals(field.getText())) {
@@ -142,9 +148,11 @@ public class InputBox extends DynamicWidget {
         // 判断进制并检查字符有效性
         boolean isValid = switch (getActiveBase(newInput)) {
             case 2 -> typedChar == '0' || typedChar == '1';
-            case 8 -> Character.toString(typedChar).matches("[0-7]");
+            case 8 -> Character.toString(typedChar)
+                .matches("[0-7]");
             case 10 -> Character.isDigit(typedChar) || typedChar == '.';
-            case 16 -> Character.toString(typedChar).matches("[0-9a-fA-F]");
+            case 16 -> Character.toString(typedChar)
+                .matches("[0-9a-fA-F]");
             // 如果无法识别进制，默认无效
             default -> false;
         };

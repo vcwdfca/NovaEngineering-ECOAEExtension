@@ -1,5 +1,17 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.estorage;
 
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.math.BlockPos;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.fml.common.network.NetworkRegistry;
+import net.minecraftforge.items.CapabilityItemHandler;
+import net.minecraftforge.items.IItemHandler;
+
 import ae2.api.inventories.InternalInventory;
 import ae2.api.stacks.AEKey;
 import ae2.api.storage.MEStorageChangeListener;
@@ -15,19 +27,9 @@ import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.Drive
 import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStorageLevel;
 import github.kasuminova.ecoaeextension.common.item.estorage.EStorageCell;
 import github.kasuminova.ecoaeextension.common.network.PktCellDriveStatusUpdate;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.math.BlockPos;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.fml.common.network.NetworkRegistry;
-import net.minecraftforge.items.CapabilityItemHandler;
-import net.minecraftforge.items.IItemHandler;
-
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 
 public class EStorageCellDrive extends EStoragePart implements InternalInventoryHost, MEStorageChangeListener {
+
     private final AppEngCellInventory driveInv = new AppEngCellInventory(this, 1);
     private final IItemHandler itemHandler = driveInv.toItemHandler();
     private StorageCell cellInventory;
@@ -38,6 +40,7 @@ public class EStorageCellDrive extends EStoragePart implements InternalInventory
 
     public EStorageCellDrive() {
         driveInv.setFilter(new IAEItemFilter() {
+
             @Override
             public boolean allowInsert(InternalInventory inventory, int slot, ItemStack stack) {
                 return stack.getItem() instanceof EStorageCell;
@@ -64,21 +67,13 @@ public class EStorageCellDrive extends EStoragePart implements InternalInventory
         if (world.getTotalWorldTime() % 200 == 0) {
             BlockPos pos = getPos();
             ECOAEExtension.NET_CHANNEL.sendToAllTracking(
-                    new PktCellDriveStatusUpdate(getPos(), writing),
-                    new NetworkRegistry.TargetPoint(
-                            world.provider.getDimension(),
-                            pos.getX(), pos.getY(), pos.getZ(),
-                            -1)
-            );
+                new PktCellDriveStatusUpdate(getPos(), writing),
+                new NetworkRegistry.TargetPoint(world.provider.getDimension(), pos.getX(), pos.getY(), pos.getZ(), -1));
         } else if (changed) {
             BlockPos pos = getPos();
             ECOAEExtension.NET_CHANNEL.sendToAllAround(
-                    new PktCellDriveStatusUpdate(getPos(), writing),
-                    new NetworkRegistry.TargetPoint(
-                            world.provider.getDimension(),
-                            pos.getX(), pos.getY(), pos.getZ(),
-                            16)
-            );
+                new PktCellDriveStatusUpdate(getPos(), writing),
+                new NetworkRegistry.TargetPoint(world.provider.getDimension(), pos.getX(), pos.getY(), pos.getZ(), 16));
         }
     }
 
@@ -88,7 +83,8 @@ public class EStorageCellDrive extends EStoragePart implements InternalInventory
         }
         if (level == DriveStorageLevel.A) {
             BlockEStorageController parent = partController.getParentController();
-            return parent == BlockEStorageController.L4 || parent == BlockEStorageController.L6 || parent == BlockEStorageController.L9;
+            return parent == BlockEStorageController.L4 || parent == BlockEStorageController.L6
+                || parent == BlockEStorageController.L9;
         }
         if (level == DriveStorageLevel.B) {
             BlockEStorageController parent = partController.getParentController();
@@ -127,7 +123,8 @@ public class EStorageCellDrive extends EStoragePart implements InternalInventory
     @Nullable
     public StorageCell getMountedCell() {
         ItemStack stack = driveInv.peekStackInSlot(0);
-        return stack.getItem() instanceof EStorageCell cell && isCellSupported(cell.getLevel()) ? getStorageCell() : null;
+        return stack.getItem() instanceof EStorageCell cell && isCellSupported(cell.getLevel()) ? getStorageCell()
+            : null;
     }
 
     public static DriveStorageCapacity getCapacity(@Nullable StorageCell cell) {

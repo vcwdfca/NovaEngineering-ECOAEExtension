@@ -1,5 +1,19 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator;
 
+import java.util.List;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumFacing;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.fml.common.FMLCommonHandler;
+import net.minecraftforge.items.CapabilityItemHandler;
+import net.minecraftforge.items.IItemHandler;
+
 import ae2.api.crafting.IAssemblerPattern;
 import ae2.api.crafting.IPatternDetails;
 import ae2.api.crafting.PatternDetailsHelper;
@@ -13,29 +27,22 @@ import github.kasuminova.ecoaeextension.common.container.data.EFabricatorPattern
 import github.kasuminova.ecoaeextension.common.network.PktEFabricatorPatternSearchGUIUpdate;
 import hellfirepvp.modularmachinery.ModularMachinery;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumFacing;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.fml.common.FMLCommonHandler;
-import net.minecraftforge.items.CapabilityItemHandler;
-import net.minecraftforge.items.IItemHandler;
-
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import java.util.List;
 
 public class EFabricatorPatternBus extends EFabricatorPart implements InternalInventoryHost {
 
     public static final int PATTERN_SLOTS = 12 * 6;
 
-    protected final AppEngInternalInventory patterns = new AppEngInternalInventory(this, PATTERN_SLOTS, 1, new IAEItemFilter() {
-        @Override
-        public boolean allowInsert(InternalInventory inventory, int slot, ItemStack stack) {
-            return isAssemblerPattern(stack);
-        }
-    });
+    protected final AppEngInternalInventory patterns = new AppEngInternalInventory(
+        this,
+        PATTERN_SLOTS,
+        1,
+        new IAEItemFilter() {
+
+            @Override
+            public boolean allowInsert(InternalInventory inventory, int slot, ItemStack stack) {
+                return isAssemblerPattern(stack);
+            }
+        });
     private final IItemHandler patternItemHandler = patterns.toItemHandler();
     protected final ObjectArrayList<IAssemblerPattern> details = new ObjectArrayList<>(PATTERN_SLOTS);
     private boolean loadingPatterns;
@@ -129,23 +136,21 @@ public class EFabricatorPatternBus extends EFabricatorPart implements InternalIn
 
         List<EntityPlayerMP> players = new ObjectArrayList<>();
         world.playerEntities.stream()
-                .filter(EntityPlayerMP.class::isInstance)
-                .map(EntityPlayerMP.class::cast)
-                .forEach(playerMP -> {
-                    if (playerMP.openContainer instanceof ContainerEFabricatorPatternSearch efPatternSearch) {
-                        if (efPatternSearch.getOwner() == this.partController) {
-                            players.add(playerMP);
-                        }
+            .filter(EntityPlayerMP.class::isInstance)
+            .map(EntityPlayerMP.class::cast)
+            .forEach(playerMP -> {
+                if (playerMP.openContainer instanceof ContainerEFabricatorPatternSearch efPatternSearch) {
+                    if (efPatternSearch.getOwner() == this.partController) {
+                        players.add(playerMP);
                     }
-                });
+                }
+            });
 
         if (!players.isEmpty()) {
             PktEFabricatorPatternSearchGUIUpdate pktUpdate = new PktEFabricatorPatternSearchGUIUpdate(
-                    PktEFabricatorPatternSearchGUIUpdate.UpdateType.SINGLE,
-                    EFabricatorPatternData.of(
-                            new EFabricatorPatternData.PatternData(getPos(), slot, patterns.getStackInSlot(slot))
-                    )
-            );
+                PktEFabricatorPatternSearchGUIUpdate.UpdateType.SINGLE,
+                EFabricatorPatternData
+                    .of(new EFabricatorPatternData.PatternData(getPos(), slot, patterns.getStackInSlot(slot))));
             players.forEach(player -> ECOAEExtension.NET_CHANNEL.sendTo(pktUpdate, player));
         }
     }
@@ -153,7 +158,11 @@ public class EFabricatorPatternBus extends EFabricatorPart implements InternalIn
     @Override
     public void validate() {
         super.validate();
-        if (FMLCommonHandler.instance().getEffectiveSide().isServer()) {
+        if (
+            FMLCommonHandler.instance()
+                .getEffectiveSide()
+                .isServer()
+        ) {
             ModularMachinery.EXECUTE_MANAGER.addSyncTask(this::refreshPatterns);
         }
     }

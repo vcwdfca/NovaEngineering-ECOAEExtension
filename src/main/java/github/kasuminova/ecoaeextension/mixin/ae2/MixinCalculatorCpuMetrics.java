@@ -1,19 +1,22 @@
 package github.kasuminova.ecoaeextension.mixin.ae2;
 
-import ae2.api.networking.energy.IEnergyService;
-import ae2.crafting.execution.CraftingCpuLogic;
-import ae2.me.cluster.implementations.CraftingCPUCluster;
-import ae2.me.service.CraftingService;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import github.kasuminova.ecoaeextension.common.ecalculator.CalculatorCraftingCpu;
 import net.minecraft.world.World;
+
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+
+import ae2.api.networking.energy.IEnergyService;
+import ae2.crafting.execution.CraftingCpuLogic;
+import ae2.me.cluster.implementations.CraftingCPUCluster;
+import ae2.me.service.CraftingService;
+import github.kasuminova.ecoaeextension.common.ecalculator.CalculatorCraftingCpu;
 
 @Mixin(value = CraftingCpuLogic.class, remap = false)
 public abstract class MixinCalculatorCpuMetrics {
@@ -32,15 +35,17 @@ public abstract class MixinCalculatorCpuMetrics {
         try {
             original.call(eg, cc);
         } finally {
-            cpu.timeRecorder().addUsedTime((int) Math.min(Integer.MAX_VALUE, (System.nanoTime() - start) / 1_000));
+            cpu.timeRecorder()
+                .addUsedTime((int) Math.min(Integer.MAX_VALUE, (System.nanoTime() - start) / 1_000));
         }
     }
 
     @Inject(method = "executeCrafting", at = @At("RETURN"))
-    private void ecoaeextension$recordDispatch(int maxPatterns, CraftingService craftingService, IEnergyService energyService, World level,
-                                               CallbackInfoReturnable<Integer> result) {
+    private void ecoaeextension$recordDispatch(int maxPatterns, CraftingService craftingService,
+        IEnergyService energyService, World level, CallbackInfoReturnable<Integer> result) {
         if (cluster instanceof CalculatorCraftingCpu cpu && cpu.getThreadCore() != null) {
-            cpu.dispatchRecorder().addUsedTime(result.getReturnValueI());
+            cpu.dispatchRecorder()
+                .addUsedTime(result.getReturnValueI());
         }
     }
 }

@@ -1,18 +1,19 @@
 package github.kasuminova.ecoaeextension.common.container.data;
 
+import java.util.Collections;
+import java.util.Map;
+import java.util.Set;
+
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
+import net.minecraftforge.fml.common.network.ByteBufUtils;
+
 import ae2.api.inventories.InternalInventory;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorController;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorPatternBus;
 import github.kasuminova.ecoaeextension.common.util.BlockPos2ValueMap;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
-import net.minecraftforge.fml.common.network.ByteBufUtils;
-
-import java.util.Collections;
-import java.util.Map;
-import java.util.Set;
 
 public record EFabricatorPatternData(Map<BlockPos, Set<PatternData>> patterns) {
 
@@ -25,7 +26,7 @@ public record EFabricatorPatternData(Map<BlockPos, Set<PatternData>> patterns) {
                 final ItemStack patternStack = patternInv.getStackInSlot(i);
                 if (!patternStack.isEmpty()) {
                     patterns.computeIfAbsent(pos, key -> new ObjectLinkedOpenHashSet<>())
-                            .add(new PatternData(pos, i, patternStack));
+                        .add(new PatternData(pos, i, patternStack));
                 }
             }
         }
@@ -65,7 +66,6 @@ public record EFabricatorPatternData(Map<BlockPos, Set<PatternData>> patterns) {
         return new EFabricatorPatternData(patterns);
     }
 
-    public record PatternData(BlockPos pos, int slot, ItemStack pattern) {
-    }
+    public record PatternData(BlockPos pos, int slot, ItemStack pattern) {}
 
 }

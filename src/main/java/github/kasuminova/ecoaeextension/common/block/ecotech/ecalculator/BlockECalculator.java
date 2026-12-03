@@ -1,6 +1,7 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator;
 
-import github.kasuminova.ecoaeextension.common.core.CreativeTabNovaEng;
+import javax.annotation.Nonnull;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -9,7 +10,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumBlockRenderType;
 
-import javax.annotation.Nonnull;
+import github.kasuminova.ecoaeextension.common.core.CreativeTabNovaEng;
 
 @SuppressWarnings("deprecation")
 public abstract class BlockECalculator extends Block {

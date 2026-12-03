@@ -1,9 +1,8 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.efabricator;
 
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
-import github.kasuminova.ecoaeextension.common.core.CreativeTabNovaEng;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorMEChannel;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockStateContainer;
@@ -16,8 +15,10 @@ import net.minecraft.util.Rotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
+import github.kasuminova.ecoaeextension.common.core.CreativeTabNovaEng;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorMEChannel;
 
 @SuppressWarnings("deprecation")
 public class BlockEFabricatorMEChannel extends BlockEFabricatorPart {
@@ -31,9 +32,9 @@ public class BlockEFabricatorMEChannel extends BlockEFabricatorPart {
         this.setSoundType(SoundType.METAL);
         this.setHarvestLevel("pickaxe", 2);
         this.setCreativeTab(CreativeTabNovaEng.INSTANCE);
-        this.setDefaultState(this.blockState.getBaseState()
-                .withProperty(FacingProp.HORIZONTALS, EnumFacing.NORTH)
-        );
+        this.setDefaultState(
+            this.blockState.getBaseState()
+                .withProperty(FacingProp.HORIZONTALS, EnumFacing.NORTH));
         this.setRegistryName(new ResourceLocation(ECOAEExtension.MOD_ID, "efabricator_me_channel"));
         this.setTranslationKey(ECOAEExtension.MOD_ID + '.' + "efabricator_me_channel");
     }
@@ -58,12 +59,18 @@ public class BlockEFabricatorMEChannel extends BlockEFabricatorPart {
 
     @Override
     public int getMetaFromState(@Nonnull final IBlockState state) {
-        return state.getValue(FacingProp.HORIZONTALS).getHorizontalIndex();
+        return state.getValue(FacingProp.HORIZONTALS)
+            .getHorizontalIndex();
     }
 
     @Nonnull
-    public IBlockState getStateForPlacement(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
-        return this.getDefaultState().withProperty(FacingProp.HORIZONTALS, placer.getHorizontalFacing().getOpposite());
+    public IBlockState getStateForPlacement(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing facing,
+        float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
+        return this.getDefaultState()
+            .withProperty(
+                FacingProp.HORIZONTALS,
+                placer.getHorizontalFacing()
+                    .getOpposite());
     }
 
     @Nonnull

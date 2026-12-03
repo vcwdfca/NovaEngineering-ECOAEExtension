@@ -1,5 +1,12 @@
 package github.kasuminova.ecoaeextension.client.gui.widget.efabricator;
 
+import java.util.List;
+
+import github.kasuminova.ecoaeextension.client.gui.GuiEFabricatorController;
+import github.kasuminova.ecoaeextension.client.gui.widget.SizedColumn;
+import github.kasuminova.ecoaeextension.client.gui.widget.efabricator.event.EFGUIDataUpdateEvent;
+import github.kasuminova.ecoaeextension.common.container.data.EFabricatorData;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorWorker;
 import github.kasuminova.mmce.client.gui.util.MousePos;
 import github.kasuminova.mmce.client.gui.util.RenderPos;
 import github.kasuminova.mmce.client.gui.util.RenderSize;
@@ -8,13 +15,6 @@ import github.kasuminova.mmce.client.gui.widget.base.DynamicWidget;
 import github.kasuminova.mmce.client.gui.widget.base.WidgetGui;
 import github.kasuminova.mmce.client.gui.widget.container.Row;
 import github.kasuminova.mmce.client.gui.widget.event.GuiEvent;
-import github.kasuminova.ecoaeextension.client.gui.GuiEFabricatorController;
-import github.kasuminova.ecoaeextension.client.gui.widget.SizedColumn;
-import github.kasuminova.ecoaeextension.client.gui.widget.efabricator.event.EFGUIDataUpdateEvent;
-import github.kasuminova.ecoaeextension.common.container.data.EFabricatorData;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorWorker;
-
-import java.util.List;
 
 public class CraftingStatusPanel extends SizedColumn {
 
@@ -22,9 +22,11 @@ public class CraftingStatusPanel extends SizedColumn {
     public static final int HEIGHT = 58;
 
     public static final TextureProperties TEXTURE_BACKGROUND = new TextureProperties(
-            GuiEFabricatorController.TEXTURES_INVENTORY,
-            1, 197, WIDTH, HEIGHT
-    );
+        GuiEFabricatorController.TEXTURES_INVENTORY,
+        1,
+        197,
+        WIDTH,
+        HEIGHT);
 
     public static final int MAX_COL = 12;
     public static final int MAX_ROW = 3;
@@ -67,7 +69,9 @@ public class CraftingStatusPanel extends SizedColumn {
     @Override
     public boolean onGuiEvent(final GuiEvent event) {
         if (event instanceof EFGUIDataUpdateEvent efGUIEvent) {
-            rebuildStatus(efGUIEvent.getEFGui().getData());
+            rebuildStatus(
+                efGUIEvent.getEFGui()
+                    .getData());
         }
         return super.onGuiEvent(event);
     }
@@ -82,21 +86,28 @@ public class CraftingStatusPanel extends SizedColumn {
 
         for (int i = 0; i < length; i++) {
             Row row = (Row) widgets.get(WORKER_ROW_WIDGET_IDX);
-            DynamicWidget widget = row.getWidgets().get(i);
+            DynamicWidget widget = row.getWidgets()
+                .get(i);
             if (widget instanceof CraftingStatus status) {
                 EFabricatorData.WorkerStatus workerStatus = workers.get(i);
                 int queueDepth = EFabricatorWorker.MAX_QUEUE_DEPTH;
-                status.update(workerStatus.queueLength(), data.overclocked() ? data.level().applyOverclockQueueDepth(queueDepth) : queueDepth, workerStatus.crafting());
+                status.update(
+                    workerStatus.queueLength(),
+                    data.overclocked() ? data.level()
+                        .applyOverclockQueueDepth(queueDepth) : queueDepth,
+                    workerStatus.crafting());
             }
 
             row = (Row) widgets.get(PROC_ROW_WIDGET_IDX_0);
-            widget = row.getWidgets().get(i);
+            widget = row.getWidgets()
+                .get(i);
             if (widget instanceof ParallelProcStatus procStatus) {
                 procStatus.setLevel(data.level());
             }
 
             row = (Row) widgets.get(PROC_ROW_WIDGET_IDX_1);
-            widget = row.getWidgets().get(i);
+            widget = row.getWidgets()
+                .get(i);
             if (widget instanceof ParallelProcStatus procStatus) {
                 procStatus.setLevel(data.level());
             }
@@ -104,7 +115,8 @@ public class CraftingStatusPanel extends SizedColumn {
     }
 
     @Override
-    protected void preRenderInternal(final WidgetGui gui, final RenderSize renderSize, final RenderPos renderPos, final MousePos mousePos) {
+    protected void preRenderInternal(final WidgetGui gui, final RenderSize renderSize, final RenderPos renderPos,
+        final MousePos mousePos) {
         TEXTURE_BACKGROUND.render(renderPos, gui);
         super.preRenderInternal(gui, renderSize, renderPos, mousePos);
     }

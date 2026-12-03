@@ -1,7 +1,8 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator;
 
-import github.kasuminova.ecoaeextension.ECOAEExtension;
 import net.minecraft.util.ResourceLocation;
+
+import github.kasuminova.ecoaeextension.ECOAEExtension;
 
 public class BlockECalculatorCasing extends BlockECalculator {
 

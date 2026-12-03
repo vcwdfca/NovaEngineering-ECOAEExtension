@@ -1,18 +1,20 @@
 package github.kasuminova.ecoaeextension.mixin;
 
-import net.minecraftforge.fml.common.Loader;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import zone.rong.mixinbooter.ILateMixinLoader;
-
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import java.util.*;
 import java.util.function.BooleanSupplier;
 
+import net.minecraftforge.fml.common.Loader;
 
-@SuppressWarnings({"unused", "SameParameterValue"})
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import zone.rong.mixinbooter.ILateMixinLoader;
+
+@SuppressWarnings({ "unused", "SameParameterValue" })
 public class ECOAEExtensionLateMixinLoader implements ILateMixinLoader {
+
     public static final Logger LOG = LogManager.getLogger("ecoaeextension_PRE");
     public static final String LOG_PREFIX = "[ecoaeextension_PRE]" + ' ';
     private static final Map<String, BooleanSupplier> MIXIN_CONFIGS = new Object2ObjectLinkedOpenHashMap<>();
@@ -46,7 +48,10 @@ public class ECOAEExtensionLateMixinLoader implements ILateMixinLoader {
     }
 
     private static void addModdedMixinCFG(final String mixinConfig, final String modID, final String... modIDs) {
-        MIXIN_CONFIGS.put(mixinConfig, () -> modLoaded(modID) && Arrays.stream(modIDs).allMatch(Loader::isModLoaded));
+        MIXIN_CONFIGS.put(
+            mixinConfig,
+            () -> modLoaded(modID) && Arrays.stream(modIDs)
+                .allMatch(Loader::isModLoaded));
     }
 
     private static void addMixinCFG(final String mixinConfig) {

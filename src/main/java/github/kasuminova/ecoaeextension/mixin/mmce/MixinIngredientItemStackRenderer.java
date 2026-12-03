@@ -1,9 +1,10 @@
 package github.kasuminova.ecoaeextension.mixin.mmce;
 
-import hellfirepvp.modularmachinery.common.integration.ingredient.IngredientItemStackRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
+
+import hellfirepvp.modularmachinery.common.integration.ingredient.IngredientItemStackRenderer;
 
 @Mixin(IngredientItemStackRenderer.class)
 public class MixinIngredientItemStackRenderer {
@@ -16,7 +17,10 @@ public class MixinIngredientItemStackRenderer {
         return ci;
     }
 
-    @ModifyConstant(method = "renderRequirementOverlyIntoGUI", constant = {@Constant(intValue = 12), @Constant(intValue = 16)}, remap = false)
+    @ModifyConstant(
+        method = "renderRequirementOverlyIntoGUI",
+        constant = { @Constant(intValue = 12), @Constant(intValue = 16) },
+        remap = false)
     private static int modifyXY(final int ci) {
         return switch (ci) {
             case 12 -> 11;

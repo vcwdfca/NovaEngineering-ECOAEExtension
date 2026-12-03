@@ -1,7 +1,14 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator;
 
-import github.kasuminova.mmce.common.helper.IDynamicPatternInfo;
-import github.kasuminova.mmce.common.util.DynamicPattern;
+import java.util.Arrays;
+import java.util.List;
+
+import net.minecraft.block.Block;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
+import net.minecraftforge.fml.common.FMLCommonHandler;
+
 import github.kasuminova.ecoaeextension.ECOAEExtension;
 import github.kasuminova.ecoaeextension.client.util.BlockModelHider;
 import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.BlockECalculatorController;
@@ -9,56 +16,48 @@ import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.Le
 import github.kasuminova.ecoaeextension.common.ecalculator.CalculatorCraftingCpu;
 import github.kasuminova.ecoaeextension.common.network.PktECalculatorGUIData;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.EPartController;
+import github.kasuminova.mmce.common.helper.IDynamicPatternInfo;
+import github.kasuminova.mmce.common.util.DynamicPattern;
 import hellfirepvp.modularmachinery.ModularMachinery;
 import hellfirepvp.modularmachinery.client.ClientProxy;
 import hellfirepvp.modularmachinery.common.machine.MachineRegistry;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.minecraft.block.Block;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.BlockPos;
-import net.minecraftforge.fml.common.FMLCommonHandler;
-
-import java.util.Arrays;
-import java.util.List;
 
 public class ECalculatorController extends EPartController<ECalculatorPart> {
 
     public static final List<BlockPos> HIDE_POS_LIST = Arrays.asList(
-            // Center
-            new BlockPos(0, 1, 0),
-            new BlockPos(0, -1, 0),
+        // Center
+        new BlockPos(0, 1, 0),
+        new BlockPos(0, -1, 0),
 
-            new BlockPos(0, 1, 1),
-            new BlockPos(0, 0, 1),
-            new BlockPos(0, -1, 1),
+        new BlockPos(0, 1, 1),
+        new BlockPos(0, 0, 1),
+        new BlockPos(0, -1, 1),
 
-            // Left
-            new BlockPos(1, 1, 0),
-            new BlockPos(1, 0, 0),
-            new BlockPos(1, -1, 0),
+        // Left
+        new BlockPos(1, 1, 0),
+        new BlockPos(1, 0, 0),
+        new BlockPos(1, -1, 0),
 
-            new BlockPos(1, 1, 1),
-            new BlockPos(1, 0, 1),
-            new BlockPos(1, -1, 1),
+        new BlockPos(1, 1, 1),
+        new BlockPos(1, 0, 1),
+        new BlockPos(1, -1, 1),
 
-            // Right
-            new BlockPos(-1, 1, 0),
-            new BlockPos(-1, 0, 0),
-            new BlockPos(-1, -1, 0),
+        // Right
+        new BlockPos(-1, 1, 0),
+        new BlockPos(-1, 0, 0),
+        new BlockPos(-1, -1, 0),
 
-            new BlockPos(-1, 1, 1),
-            new BlockPos(-1, 0, 1),
-            new BlockPos(-1, -1, 1)
-    );
+        new BlockPos(-1, 1, 1),
+        new BlockPos(-1, 0, 1),
+        new BlockPos(-1, -1, 1));
 
     public static final List<BlockPos> TAIL_HIDE_POS_LIST = Arrays.asList(
-            new BlockPos(0, -1, 1),
-            new BlockPos(0, -1, 0),
-            new BlockPos(0, 0, 1),
-            new BlockPos(0, 1, 1),
-            new BlockPos(0, 1, 0)
-    );
+        new BlockPos(0, -1, 1),
+        new BlockPos(0, -1, 0),
+        new BlockPos(0, 0, 1),
+        new BlockPos(0, 1, 1),
+        new BlockPos(0, 1, 0));
 
     protected BlockECalculatorController parentController = null;
 
@@ -73,8 +72,10 @@ public class ECalculatorController extends EPartController<ECalculatorPart> {
 
     public ECalculatorController(final ResourceLocation machineRegistryName) {
         this();
-        this.parentMachine = MachineRegistry.getRegistry().getMachine(machineRegistryName);
-        this.parentController = BlockECalculatorController.REGISTRY.get(new ResourceLocation(ECOAEExtension.MOD_ID, machineRegistryName.getPath()));
+        this.parentMachine = MachineRegistry.getRegistry()
+            .getMachine(machineRegistryName);
+        this.parentController = BlockECalculatorController.REGISTRY
+            .get(new ResourceLocation(ECOAEExtension.MOD_ID, machineRegistryName.getPath()));
     }
 
     public ECalculatorController() {
@@ -125,7 +126,8 @@ public class ECalculatorController extends EPartController<ECalculatorPart> {
     @SuppressWarnings("DataFlowIssue")
     protected void recalculateParallelism() {
         this.parallelism = getParallelProcs().stream()
-                .mapToInt(ECalculatorParallelProc::getParallelism).sum();
+            .mapToInt(ECalculatorParallelProc::getParallelism)
+            .sum();
 
         // Update accelerators
         for (ECalculatorThreadCore threadCore : getThreadCores()) {
@@ -137,7 +139,8 @@ public class ECalculatorController extends EPartController<ECalculatorPart> {
 
     protected void recalculateTotalBytes() {
         this.totalBytes = getCellDrives().stream()
-                .mapToLong(ECalculatorCellDrive::getSuppliedBytes).sum();
+            .mapToLong(ECalculatorCellDrive::getSuppliedBytes)
+            .sum();
     }
 
     public long getTotalBytes() {
@@ -146,7 +149,11 @@ public class ECalculatorController extends EPartController<ECalculatorPart> {
 
     public long getAvailableBytes() {
         List<ECalculatorThreadCore> threadCores = getThreadCores();
-        return Math.max(0, totalBytes - threadCores.stream().mapToLong(ECalculatorThreadCore::getUsedStorage).sum());
+        return Math.max(
+            0,
+            totalBytes - threadCores.stream()
+                .mapToLong(ECalculatorThreadCore::getUsedStorage)
+                .sum());
     }
 
     public long getUsedBytes() {
@@ -257,8 +264,7 @@ public class ECalculatorController extends EPartController<ECalculatorPart> {
         return cpu == virtualCPU ? ordinal : -1;
     }
 
-    private record CpuAllocation(ECalculatorThreadCore core, long extraBytes) {
-    }
+    private record CpuAllocation(ECalculatorThreadCore core, long extraBytes) {}
 
     public void onClusterChanged() {
         if (channel != null) {
@@ -303,7 +309,11 @@ public class ECalculatorController extends EPartController<ECalculatorPart> {
     @Override
     public void validate() {
         super.validate();
-        if (!FMLCommonHandler.instance().getEffectiveSide().isClient()) {
+        if (
+            !FMLCommonHandler.instance()
+                .getEffectiveSide()
+                .isClient()
+        ) {
             return;
         }
 
@@ -318,7 +328,11 @@ public class ECalculatorController extends EPartController<ECalculatorPart> {
     @Override
     public void invalidate() {
         super.invalidate();
-        if (FMLCommonHandler.instance().getEffectiveSide().isClient()) {
+        if (
+            FMLCommonHandler.instance()
+                .getEffectiveSide()
+                .isClient()
+        ) {
             List<BlockPos> posList = new ObjectArrayList<>(HIDE_POS_LIST);
             processDynamicPatternHidePos(posList);
             BlockModelHider.hideOrShowBlocks(posList, this);
@@ -328,7 +342,11 @@ public class ECalculatorController extends EPartController<ECalculatorPart> {
     @Override
     public void onLoad() {
         super.onLoad();
-        if (!FMLCommonHandler.instance().getEffectiveSide().isClient()) {
+        if (
+            !FMLCommonHandler.instance()
+                .getEffectiveSide()
+                .isClient()
+        ) {
             return;
         }
         ClientProxy.clientScheduler.addRunnable(() -> {
@@ -347,7 +365,11 @@ public class ECalculatorController extends EPartController<ECalculatorPart> {
         super.readCustomNBT(compound);
 
         loaded = prevLoaded;
-        if (FMLCommonHandler.instance().getEffectiveSide().isClient()) {
+        if (
+            FMLCommonHandler.instance()
+                .getEffectiveSide()
+                .isClient()
+        ) {
             ClientProxy.clientScheduler.addRunnable(() -> {
                 List<BlockPos> posList = new ObjectArrayList<>(HIDE_POS_LIST);
                 processDynamicPatternHidePos(posList);
@@ -362,9 +384,14 @@ public class ECalculatorController extends EPartController<ECalculatorPart> {
         super.readMachineNBT(compound);
         if (compound.hasKey("parentMachine")) {
             ResourceLocation rl = new ResourceLocation(compound.getString("parentMachine"));
-            parentMachine = MachineRegistry.getRegistry().getMachine(rl);
+            parentMachine = MachineRegistry.getRegistry()
+                .getMachine(rl);
             if (parentMachine != null) {
-                this.parentController = BlockECalculatorController.REGISTRY.get(new ResourceLocation(ECOAEExtension.MOD_ID, parentMachine.getRegistryName().getPath()));
+                this.parentController = BlockECalculatorController.REGISTRY.get(
+                    new ResourceLocation(
+                        ECOAEExtension.MOD_ID,
+                        parentMachine.getRegistryName()
+                            .getPath()));
             } else {
                 ModularMachinery.log.info("Couldn't find machine named " + rl + " for controller at " + getPos());
             }

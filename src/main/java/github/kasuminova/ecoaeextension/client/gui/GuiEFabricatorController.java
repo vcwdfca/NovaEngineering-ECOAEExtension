@@ -1,30 +1,35 @@
 package github.kasuminova.ecoaeextension.client.gui;
 
-import github.kasuminova.mmce.client.gui.GuiContainerDynamic;
-import github.kasuminova.mmce.client.gui.widget.base.WidgetController;
-import github.kasuminova.mmce.client.gui.widget.base.WidgetGui;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.ResourceLocation;
+
 import github.kasuminova.ecoaeextension.ECOAEExtension;
 import github.kasuminova.ecoaeextension.client.gui.widget.efabricator.*;
 import github.kasuminova.ecoaeextension.client.gui.widget.efabricator.event.EFGUIDataUpdateEvent;
 import github.kasuminova.ecoaeextension.common.container.ContainerEFabricatorController;
 import github.kasuminova.ecoaeextension.common.container.data.EFabricatorData;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorController;
+import github.kasuminova.mmce.client.gui.GuiContainerDynamic;
+import github.kasuminova.mmce.client.gui.widget.base.WidgetController;
+import github.kasuminova.mmce.client.gui.widget.base.WidgetGui;
 import lombok.Getter;
-import net.minecraft.client.gui.Gui;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.ResourceLocation;
 
 public class GuiEFabricatorController extends GuiContainerDynamic<ContainerEFabricatorController> {
 
     public static final ResourceLocation TEXTURES_BACKGROUND_LIGHT = new ResourceLocation(
-            ECOAEExtension.MOD_ID, "textures/gui/efabricator_light.png");
+        ECOAEExtension.MOD_ID,
+        "textures/gui/efabricator_light.png");
     public static final ResourceLocation TEXTURES_BACKGROUND_DARK = new ResourceLocation(
-            ECOAEExtension.MOD_ID, "textures/gui/efabricator_dark.png");
+        ECOAEExtension.MOD_ID,
+        "textures/gui/efabricator_dark.png");
     public static final ResourceLocation TEXTURES_INVENTORY = new ResourceLocation(
-            ECOAEExtension.MOD_ID, "textures/gui/efabricator_inventory.png");
+        ECOAEExtension.MOD_ID,
+        "textures/gui/efabricator_inventory.png");
     public static final ResourceLocation TEXTURES_ELEMENTS = new ResourceLocation(
-            ECOAEExtension.MOD_ID, "textures/gui/efabricator_elements.png");
+        ECOAEExtension.MOD_ID,
+        "textures/gui/efabricator_elements.png");
 
     @Getter
     private EFabricatorData data = null;
@@ -45,11 +50,13 @@ public class GuiEFabricatorController extends GuiContainerDynamic<ContainerEFabr
     @Override
     protected void drawGuiContainerBackgroundLayer(final float partialTicks, final int mouseX, final int mouseY) {
         GlStateManager.color(1.0F, 1.0F, 1.0F);
-        this.mc.getTextureManager().bindTexture(TEXTURES_BACKGROUND_DARK);
+        this.mc.getTextureManager()
+            .bindTexture(TEXTURES_BACKGROUND_DARK);
         final int x = (this.width - this.xSize) / 2;
         final int y = (this.height - this.ySize) / 2;
         Gui.drawModalRectWithCustomSizedTexture(x, y, 0, 0, 256, 202, 256, 256);
-        this.mc.getTextureManager().bindTexture(TEXTURES_INVENTORY);
+        this.mc.getTextureManager()
+            .bindTexture(TEXTURES_INVENTORY);
         Gui.drawModalRectWithCustomSizedTexture(x + 17, y + 118, 1, 120, 162, 76, 256, 256);
         super.drawGuiContainerBackgroundLayer(partialTicks, mouseX, mouseY);
     }
@@ -58,6 +65,5 @@ public class GuiEFabricatorController extends GuiContainerDynamic<ContainerEFabr
         this.data = data;
         this.widgetController.postGuiEvent(new EFGUIDataUpdateEvent(this));
     }
-
 
 }

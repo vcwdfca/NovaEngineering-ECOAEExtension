@@ -1,6 +1,7 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator;
 
-import github.kasuminova.ecoaeextension.common.crafttweaker.util.NovaEngUtils;
+import java.util.List;
+
 import net.minecraft.client.resources.I18n;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -8,16 +9,15 @@ import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import github.kasuminova.ecoaeextension.common.crafttweaker.util.NovaEngUtils;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import java.util.List;
 
 public class EFabricatorParallelProc extends EFabricatorPart {
 
     protected final List<Modifier> modifiers = new ObjectArrayList<>();
     protected final List<Modifier> overclockModifiers = new ObjectArrayList<>();
 
-    public EFabricatorParallelProc() {
-    }
+    public EFabricatorParallelProc() {}
 
     public EFabricatorParallelProc(List<Modifier> modifiers, List<Modifier> overclockModifiers) {
         this.modifiers.addAll(modifiers);
@@ -37,11 +37,11 @@ public class EFabricatorParallelProc extends EFabricatorPart {
         super.readCustomNBT(compound);
         modifiers.clear();
         compound.getTagList("modifiers", Constants.NBT.TAG_COMPOUND)
-                .forEach(tag -> modifiers.add(Modifier.readFromNBT((NBTTagCompound) tag)));
+            .forEach(tag -> modifiers.add(Modifier.readFromNBT((NBTTagCompound) tag)));
 
         overclockModifiers.clear();
         compound.getTagList("overclockModifiers", Constants.NBT.TAG_COMPOUND)
-                .forEach(tag -> overclockModifiers.add(Modifier.readFromNBT((NBTTagCompound) tag)));
+            .forEach(tag -> overclockModifiers.add(Modifier.readFromNBT((NBTTagCompound) tag)));
     }
 
     @Override
@@ -100,15 +100,16 @@ public class EFabricatorParallelProc extends EFabricatorPart {
         public String getDesc() {
             switch (type) {
                 case ADD -> {
-                    return isBuff()
-                            ? I18n.format("novaeng.efabricator_parallel_proc.modifier.add", value)
-                            : I18n.format("novaeng.efabricator_parallel_proc.modifier.sub", Math.abs(value));
+                    return isBuff() ? I18n.format("novaeng.efabricator_parallel_proc.modifier.add", value)
+                        : I18n.format("novaeng.efabricator_parallel_proc.modifier.sub", Math.abs(value));
                 }
                 case MULTIPLY -> {
                     return isBuff()
-                            ? I18n.format("novaeng.efabricator_parallel_proc.modifier.mul",
+                        ? I18n.format(
+                            "novaeng.efabricator_parallel_proc.modifier.mul",
                             NovaEngUtils.formatDouble((1D - value) * 100, 1))
-                            : I18n.format("novaeng.efabricator_parallel_proc.modifier.mul.debuff",
+                        : I18n.format(
+                            "novaeng.efabricator_parallel_proc.modifier.mul.debuff",
                             NovaEngUtils.formatDouble(Math.abs(1D - value) * 100, 1));
                 }
             }

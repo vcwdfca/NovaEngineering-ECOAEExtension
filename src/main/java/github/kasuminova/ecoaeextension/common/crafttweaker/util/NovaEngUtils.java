@@ -5,17 +5,16 @@ import java.text.DecimalFormat;
 import java.text.NumberFormat;
 
 public class NovaEngUtils {
+
     private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("#,###.##");
 
     static {
         DECIMAL_FORMAT.setRoundingMode(RoundingMode.HALF_UP);
     }
 
-
     public static String formatFloat(float value, int decimalFraction) {
         return formatDouble(value, decimalFraction);
     }
-
 
     public static String formatDouble(double value, int decimalFraction) {
         NumberFormat nf = NumberFormat.getNumberInstance();
@@ -23,11 +22,9 @@ public class NovaEngUtils {
         return nf.format(value);
     }
 
-
     public static String formatDecimal(double value) {
         return DECIMAL_FORMAT.format(value);
     }
-
 
     public static String formatNumber(long value) {
         if (value < 1_000L) {
@@ -47,7 +44,6 @@ public class NovaEngUtils {
         }
     }
 
-
     public static String formatNumber(long value, int decimalFraction) {
         if (value < 1_000L) {
             return String.valueOf(value);
@@ -65,7 +61,6 @@ public class NovaEngUtils {
             return formatDouble((double) value / 1_000_000_000_000_000_000L, decimalFraction) + "E";
         }
     }
-
 
     public static String formatPercent(double num1, double num2) {
         if (num2 == 0) {

@@ -1,15 +1,16 @@
 package github.kasuminova.ecoaeextension.client.gui.widget.efabricator;
 
+import java.awt.*;
+
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.item.ItemStack;
+
 import github.kasuminova.mmce.client.gui.util.MousePos;
 import github.kasuminova.mmce.client.gui.util.RenderPos;
 import github.kasuminova.mmce.client.gui.util.RenderSize;
 import github.kasuminova.mmce.client.gui.widget.base.WidgetGui;
 import github.kasuminova.mmce.client.gui.widget.slot.SlotItemVirtualJEI;
-import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.item.ItemStack;
-
-import java.awt.*;
 
 public class SlotItemVirtualJEISmall extends SlotItemVirtualJEI {
 
@@ -31,10 +32,16 @@ public class SlotItemVirtualJEISmall extends SlotItemVirtualJEI {
     }
 
     @Override
-    public void render(final WidgetGui widgetGui, final RenderSize renderSize, final RenderPos renderPos, final MousePos mousePos) {
+    public void render(final WidgetGui widgetGui, final RenderSize renderSize, final RenderPos renderPos,
+        final MousePos mousePos) {
         GlStateManager.pushMatrix();
         GlStateManager.scale(.5, .5, 1);
-        super.render(widgetGui, renderSize, renderPos.add(renderPos).add(new RenderPos(1, 1)), mousePos);
+        super.render(
+            widgetGui,
+            renderSize,
+            renderPos.add(renderPos)
+                .add(new RenderPos(1, 1)),
+            mousePos);
         GlStateManager.popMatrix();
     }
 

@@ -1,14 +1,16 @@
 package github.kasuminova.ecoaeextension.common.util;
 
-import it.unimi.dsi.fastutil.objects.Reference2ObjectLinkedOpenHashMap;
+import java.util.Collection;
+import java.util.Map;
+
+import javax.annotation.Nullable;
+
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 
-import javax.annotation.Nullable;
-import java.util.Collection;
-import java.util.Map;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectLinkedOpenHashMap;
 
 public class MachineCoolants {
 
@@ -43,7 +45,9 @@ public class MachineCoolants {
         Fluid liquidNitrogen = FluidRegistry.getFluid("liquid_nitrogen");
         Fluid nitrogen = FluidRegistry.getFluid("nitrogen");
         if (liquidNitrogen != null) {
-            coolants.put(liquidNitrogen, new Coolant(new FluidStack(liquidNitrogen, 1), new FluidStack(nitrogen, 320), 190));
+            coolants.put(
+                liquidNitrogen,
+                new Coolant(new FluidStack(liquidNitrogen, 1), new FluidStack(nitrogen, 320), 190));
         }
 
         Fluid cryotheum = FluidRegistry.getFluid("cryotheum");

@@ -1,14 +1,14 @@
 package github.kasuminova.ecoaeextension.common.util;
 
-import github.kasuminova.ecoaeextension.common.tile.ecotech.EPart;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.EPartController;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+
+import github.kasuminova.ecoaeextension.common.tile.ecotech.EPart;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.EPartController;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 
 @SuppressWarnings("unchecked")
 public class EPartMap<P extends EPart<?>> {
@@ -19,7 +19,8 @@ public class EPartMap<P extends EPart<?>> {
     public P addPart(final P part) {
         members.add(part);
         for (Class<?> type = part.getClass(); EPart.class.isAssignableFrom(type); type = type.getSuperclass()) {
-            parts.computeIfAbsent(type, k -> new ObjectArrayList<>()).add(part);
+            parts.computeIfAbsent(type, k -> new ObjectArrayList<>())
+                .add(part);
         }
         return part;
     }

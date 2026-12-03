@@ -1,29 +1,29 @@
 package github.kasuminova.ecoaeextension.common.integration.theoneprobe;
 
+import java.awt.*;
+import java.util.Deque;
+
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.world.World;
+
 import github.kasuminova.ecoaeextension.ECOAEExtension;
 import github.kasuminova.ecoaeextension.common.crafttweaker.util.NovaEngUtils;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorController;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorWorker;
 import github.kasuminova.ecoaeextension.common.util.ColorUtils;
 import mcjty.theoneprobe.api.*;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.world.World;
-
-import java.awt.*;
-import java.util.Deque;
 
 public class EFabricatorInfoProvider implements IProbeInfoProvider {
 
     public static final EFabricatorInfoProvider INSTANCE = new EFabricatorInfoProvider();
 
-    public static final Color LOW_COLOR  = new Color(0xCC54FF9F);
-    public static final Color MID_COLOR  = new Color(0xCCFFFF00);
+    public static final Color LOW_COLOR = new Color(0xCC54FF9F);
+    public static final Color MID_COLOR = new Color(0xCCFFFF00);
     public static final Color FULL_COLOR = new Color(0xCCFF4500);
 
-    private EFabricatorInfoProvider() {
-    }
+    private EFabricatorInfoProvider() {}
 
     @Override
     public String getID() {
@@ -31,12 +31,8 @@ public class EFabricatorInfoProvider implements IProbeInfoProvider {
     }
 
     @Override
-    public void addProbeInfo(final ProbeMode probeMode,
-                             final IProbeInfo probeInfo,
-                             final EntityPlayer player,
-                             final World world,
-                             final IBlockState blockState,
-                             final IProbeHitData hitData) {
+    public void addProbeInfo(final ProbeMode probeMode, final IProbeInfo probeInfo, final EntityPlayer player,
+        final World world, final IBlockState blockState, final IProbeHitData hitData) {
         TileEntity te = world.getTileEntity(hitData.getPos());
         if (te instanceof EFabricatorWorker worker) {
             processWorkerInfo(probeInfo, worker);
@@ -62,45 +58,56 @@ public class EFabricatorInfoProvider implements IProbeInfoProvider {
         int queueDepth = worker.getQueueDepth();
         float percent = (float) queue.size() / queueDepth;
 
-        int color = ColorUtils.getGradientColor(new Color[]{
-                LOW_COLOR, LOW_COLOR, LOW_COLOR, MID_COLOR, MID_COLOR, FULL_COLOR, FULL_COLOR
-        }, 0xCC, percent).getRGB();
+        int color = ColorUtils
+            .getGradientColor(
+                new Color[] { LOW_COLOR, LOW_COLOR, LOW_COLOR, MID_COLOR, MID_COLOR, FULL_COLOR, FULL_COLOR },
+                0xCC,
+                percent)
+            .getRGB();
 
         // Energy bar
         int energyCache = worker.getEnergyCache();
         int maxEnergyCache = worker.getMaxEnergyCache();
 
-        String progressStr = String.format("%sAE / %sAE",
-                NovaEngUtils.formatNumber(energyCache),
-                NovaEngUtils.formatNumber(maxEnergyCache)
-        );
+        String progressStr = String
+            .format("%sAE / %sAE", NovaEngUtils.formatNumber(energyCache), NovaEngUtils.formatNumber(maxEnergyCache));
         box = newBox(probeInfo).vertical();
 
-        box.horizontal(probeInfo.defaultLayoutStyle().alignment(ElementAlignment.ALIGN_CENTER))
-                .progress(Math.round(((float) energyCache / maxEnergyCache) * 80), 80, probeInfo.defaultProgressStyle()
-                        .prefix(progressStr)
-                        .filledColor(0xCC42B8FF)
-                        .alternateFilledColor(0xCC42BDFF)
-                        .borderColor(0xCC97FFFF)
-                        .backgroundColor(0xFF000000)
-                        .numberFormat(NumberFormat.NONE)
-                        .width(120)
-                );
+        box.horizontal(
+            probeInfo.defaultLayoutStyle()
+                .alignment(ElementAlignment.ALIGN_CENTER))
+            .progress(
+                Math.round(((float) energyCache / maxEnergyCache) * 80),
+                80,
+                probeInfo.defaultProgressStyle()
+                    .prefix(progressStr)
+                    .filledColor(0xCC42B8FF)
+                    .alternateFilledColor(0xCC42BDFF)
+                    .borderColor(0xCC97FFFF)
+                    .backgroundColor(0xFF000000)
+                    .numberFormat(NumberFormat.NONE)
+                    .width(120));
 
         // Queue bar
         progressStr = String.format("%s / %s", queue.size(), queueDepth);
-        IProbeInfo progressLine = box.horizontal(box.defaultLayoutStyle().alignment(ElementAlignment.ALIGN_CENTER));
+        IProbeInfo progressLine = box.horizontal(
+            box.defaultLayoutStyle()
+                .alignment(ElementAlignment.ALIGN_CENTER));
         progressLine.text("{*top.efabricator.worker.queue_status*} ");
-        progressLine.horizontal(box.defaultLayoutStyle().alignment(ElementAlignment.ALIGN_CENTER))
-                .progress(Math.round(percent * queueDepth), queueDepth, box.defaultProgressStyle()
-                        .prefix(progressStr)
-                        .filledColor(color)
-                        .alternateFilledColor(darkenColor(color, .8))
-                        .borderColor(lightenColor(color, .8))
-                        .backgroundColor(0xFF000000)
-                        .numberFormat(NumberFormat.NONE)
-                        .width(queueDepthToBarLength(queueDepth))
-                );
+        progressLine.horizontal(
+            box.defaultLayoutStyle()
+                .alignment(ElementAlignment.ALIGN_CENTER))
+            .progress(
+                Math.round(percent * queueDepth),
+                queueDepth,
+                box.defaultProgressStyle()
+                    .prefix(progressStr)
+                    .filledColor(color)
+                    .alternateFilledColor(darkenColor(color, .8))
+                    .borderColor(lightenColor(color, .8))
+                    .backgroundColor(0xFF000000)
+                    .numberFormat(NumberFormat.NONE)
+                    .width(queueDepthToBarLength(queueDepth)));
 
         Deque<EFabricatorWorker.CraftWork> workDeque = queue.getQueue();
         if (workDeque.isEmpty()) {
@@ -109,7 +116,9 @@ public class EFabricatorInfoProvider implements IProbeInfoProvider {
 
         // Current crafting
         box = newBox(probeInfo);
-        IProbeInfo currentCrafting = box.horizontal(box.defaultLayoutStyle().alignment(ElementAlignment.ALIGN_CENTER));
+        IProbeInfo currentCrafting = box.horizontal(
+            box.defaultLayoutStyle()
+                .alignment(ElementAlignment.ALIGN_CENTER));
         currentCrafting.text("{*top.efabricator.worker.current_crafting*}");
         EFabricatorWorker.CraftWork peek = workDeque.peek();
         if (peek == null) {
@@ -124,7 +133,8 @@ public class EFabricatorInfoProvider implements IProbeInfoProvider {
             }
 
             // Enqueued crafting
-            box = newBox(probeInfo).vertical().text("{*top.efabricator.worker.enqueued_crafting*}");
+            box = newBox(probeInfo).vertical()
+                .text("{*top.efabricator.worker.enqueued_crafting*}");
             IProbeInfo row = box.horizontal();
             int max = Math.min(workDeque.size() - 1, 32);
             int maxItemsPerRow = 8;
@@ -193,11 +203,15 @@ public class EFabricatorInfoProvider implements IProbeInfoProvider {
     }
 
     private static IProbeInfo newVertical(final IProbeInfo probeInfo) {
-        return probeInfo.vertical(probeInfo.defaultLayoutStyle().spacing(0));
+        return probeInfo.vertical(
+            probeInfo.defaultLayoutStyle()
+                .spacing(0));
     }
 
     private static IProbeInfo newBox(final IProbeInfo info) {
-        return info.horizontal(info.defaultLayoutStyle().borderColor(0x801E90FF));
+        return info.horizontal(
+            info.defaultLayoutStyle()
+                .borderColor(0x801E90FF));
     }
 
 }

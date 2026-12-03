@@ -1,8 +1,5 @@
 package github.kasuminova.ecoaeextension.common.network;
 
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.EStorageCellDrive;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.tileentity.TileEntity;
@@ -14,13 +11,16 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.EStorageCellDrive;
+import io.netty.buffer.ByteBuf;
+
 public class PktCellDriveStatusUpdate implements IMessage, IMessageHandler<PktCellDriveStatusUpdate, IMessage> {
 
     private BlockPos pos = null;
     private boolean writing = false;
 
-    public PktCellDriveStatusUpdate() {
-    }
+    public PktCellDriveStatusUpdate() {}
 
     public PktCellDriveStatusUpdate(final BlockPos pos, final boolean writing) {
         this.pos = pos;
@@ -45,7 +45,11 @@ public class PktCellDriveStatusUpdate implements IMessage, IMessageHandler<PktCe
 
     @Override
     public IMessage onMessage(final PktCellDriveStatusUpdate message, final MessageContext ctx) {
-        if (FMLCommonHandler.instance().getSide().isClient()) {
+        if (
+            FMLCommonHandler.instance()
+                .getSide()
+                .isClient()
+        ) {
             processPacket(message);
         }
         return null;

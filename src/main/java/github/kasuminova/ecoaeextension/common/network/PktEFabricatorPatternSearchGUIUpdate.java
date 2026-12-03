@@ -1,8 +1,5 @@
 package github.kasuminova.ecoaeextension.common.network;
 
-import github.kasuminova.ecoaeextension.client.gui.GuiEFabricatorPatternSearch;
-import github.kasuminova.ecoaeextension.common.container.data.EFabricatorPatternData;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraftforge.fml.common.FMLCommonHandler;
@@ -12,13 +9,17 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class PktEFabricatorPatternSearchGUIUpdate implements IMessage, IMessageHandler<PktEFabricatorPatternSearchGUIUpdate, IMessage> {
+import github.kasuminova.ecoaeextension.client.gui.GuiEFabricatorPatternSearch;
+import github.kasuminova.ecoaeextension.common.container.data.EFabricatorPatternData;
+import io.netty.buffer.ByteBuf;
+
+public class PktEFabricatorPatternSearchGUIUpdate
+    implements IMessage, IMessageHandler<PktEFabricatorPatternSearchGUIUpdate, IMessage> {
 
     private UpdateType type = null;
     private EFabricatorPatternData data = null;
 
-    public PktEFabricatorPatternSearchGUIUpdate() {
-    }
+    public PktEFabricatorPatternSearchGUIUpdate() {}
 
     public PktEFabricatorPatternSearchGUIUpdate(final UpdateType type, final EFabricatorPatternData data) {
         this.type = type;
@@ -39,8 +40,13 @@ public class PktEFabricatorPatternSearchGUIUpdate implements IMessage, IMessageH
 
     @Override
     public IMessage onMessage(final PktEFabricatorPatternSearchGUIUpdate message, final MessageContext ctx) {
-        if (FMLCommonHandler.instance().getSide().isClient()) {
-            Minecraft.getMinecraft().addScheduledTask(() -> processPacket(message));
+        if (
+            FMLCommonHandler.instance()
+                .getSide()
+                .isClient()
+        ) {
+            Minecraft.getMinecraft()
+                .addScheduledTask(() -> processPacket(message));
         }
         return null;
     }

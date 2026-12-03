@@ -1,9 +1,12 @@
 package github.kasuminova.ecoaeextension.client.gui;
 
-import github.kasuminova.mmce.client.gui.GuiContainerDynamic;
-import github.kasuminova.mmce.client.gui.widget.base.WidgetController;
-import github.kasuminova.mmce.client.gui.widget.base.WidgetGui;
-import github.kasuminova.mmce.client.gui.widget.container.WidgetContainer;
+import java.util.List;
+
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.ResourceLocation;
+
 import github.kasuminova.ecoaeextension.ECOAEExtension;
 import github.kasuminova.ecoaeextension.client.gui.widget.estorage.CellInfoColumn;
 import github.kasuminova.ecoaeextension.client.gui.widget.estorage.EStorageGraph;
@@ -14,21 +17,21 @@ import github.kasuminova.ecoaeextension.common.container.ContainerEStorageContro
 import github.kasuminova.ecoaeextension.common.container.data.EStorageCellData;
 import github.kasuminova.ecoaeextension.common.container.data.EStorageEnergyData;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.EStorageController;
+import github.kasuminova.mmce.client.gui.GuiContainerDynamic;
+import github.kasuminova.mmce.client.gui.widget.base.WidgetController;
+import github.kasuminova.mmce.client.gui.widget.base.WidgetGui;
+import github.kasuminova.mmce.client.gui.widget.container.WidgetContainer;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import lombok.Getter;
 import lombok.Setter;
-import net.minecraft.client.gui.Gui;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.ResourceLocation;
-
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import java.util.List;
 
 @Setter
 @Getter
 public class GuiEStorageController extends GuiContainerDynamic<ContainerEStorageController> {
+
     public static final ResourceLocation TEXTURES_BACKGROUND = new ResourceLocation(
-            ECOAEExtension.MOD_ID, "textures/gui/estorage_controller.png");
+        ECOAEExtension.MOD_ID,
+        "textures/gui/estorage_controller.png");
 
     protected List<EStorageCellData> cellDataList = new ObjectArrayList<>();
     protected EStorageEnergyData energyData = null;
@@ -45,13 +48,13 @@ public class GuiEStorageController extends GuiContainerDynamic<ContainerEStorage
     @Override
     protected void drawGuiContainerBackgroundLayer(final float partialTicks, final int mouseX, final int mouseY) {
         GlStateManager.color(1.0F, 1.0F, 1.0F);
-        this.mc.getTextureManager().bindTexture(TEXTURES_BACKGROUND);
+        this.mc.getTextureManager()
+            .bindTexture(TEXTURES_BACKGROUND);
         final int x = (this.width - this.xSize) / 2;
         final int y = (this.height - this.ySize) / 2;
         Gui.drawModalRectWithCustomSizedTexture(x, y, 0, 0, 256, 207, 256, 256);
         super.drawGuiContainerBackgroundLayer(partialTicks, mouseX, mouseY);
     }
-
 
     public void onDataReceived() {
         this.widgetController.postGuiEvent(new ESGUIDataUpdateEvent());

@@ -1,6 +1,7 @@
 package github.kasuminova.ecoaeextension.common.item;
 
-import github.kasuminova.ecoaeextension.common.tile.ecotech.ManagedMeChannel;
+import javax.annotation.Nonnull;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
@@ -11,7 +12,7 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-import javax.annotation.Nonnull;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.ManagedMeChannel;
 
 public class ItemBlockME extends ItemBlock {
 
@@ -20,20 +21,14 @@ public class ItemBlockME extends ItemBlock {
     }
 
     @Override
-    public boolean placeBlockAt(@Nonnull final ItemStack stack,
-                                @Nonnull final EntityPlayer player,
-                                @Nonnull final World world,
-                                @Nonnull final BlockPos pos,
-                                @Nonnull final EnumFacing side,
-                                final float hitX,
-                                final float hitY,
-                                final float hitZ,
-                                @Nonnull final IBlockState newState)
-    {
+    public boolean placeBlockAt(@Nonnull final ItemStack stack, @Nonnull final EntityPlayer player,
+        @Nonnull final World world, @Nonnull final BlockPos pos, @Nonnull final EnumFacing side, final float hitX,
+        final float hitY, final float hitZ, @Nonnull final IBlockState newState) {
         if (super.placeBlockAt(stack, player, world, pos, side, hitX, hitY, hitZ, newState)) {
             TileEntity tile = world.getTileEntity(pos);
             if (!world.isRemote && tile instanceof ManagedMeChannel channel) {
-                channel.getMainNode().setOwningPlayer(player);
+                channel.getMainNode()
+                    .setOwningPlayer(player);
             }
             return true;
         }

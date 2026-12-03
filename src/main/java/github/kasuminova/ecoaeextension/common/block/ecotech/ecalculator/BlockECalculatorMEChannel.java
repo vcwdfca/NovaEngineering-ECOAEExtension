@@ -1,15 +1,17 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator;
 
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorMEChannel;
+import javax.annotation.Nonnull;
+
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
+
 import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorMEChannel;
 
 public class BlockECalculatorMEChannel extends BlockECalculatorPart {
 

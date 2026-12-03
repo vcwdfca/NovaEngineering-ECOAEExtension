@@ -1,5 +1,13 @@
 package github.kasuminova.ecoaeextension.client.gui.widget.ecalculator;
 
+import java.util.Comparator;
+
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.renderer.GlStateManager;
+
+import github.kasuminova.ecoaeextension.client.gui.GuiECalculatorController;
+import github.kasuminova.ecoaeextension.client.gui.widget.ecalculator.event.ECGUIDataUpdateEvent;
+import github.kasuminova.ecoaeextension.common.container.data.ECalculatorData;
 import github.kasuminova.mmce.client.gui.util.MousePos;
 import github.kasuminova.mmce.client.gui.util.RenderPos;
 import github.kasuminova.mmce.client.gui.util.RenderSize;
@@ -7,16 +15,9 @@ import github.kasuminova.mmce.client.gui.util.TextureProperties;
 import github.kasuminova.mmce.client.gui.widget.base.DynamicWidget;
 import github.kasuminova.mmce.client.gui.widget.base.WidgetGui;
 import github.kasuminova.mmce.client.gui.widget.event.GuiEvent;
-import github.kasuminova.ecoaeextension.client.gui.GuiECalculatorController;
-import github.kasuminova.ecoaeextension.client.gui.widget.ecalculator.event.ECGUIDataUpdateEvent;
-import github.kasuminova.ecoaeextension.common.container.data.ECalculatorData;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongList;
 import it.unimi.dsi.fastutil.longs.LongListIterator;
-import net.minecraft.client.gui.Gui;
-import net.minecraft.client.renderer.GlStateManager;
-
-import java.util.Comparator;
 
 public class StorageBar extends DynamicWidget {
 
@@ -30,10 +31,11 @@ public class StorageBar extends DynamicWidget {
     private static final int OFFSET_Y = 4;
 
     private static final TextureProperties BACKGROUND = new TextureProperties(
-            GuiECalculatorController.ELEMENT_1,
-            0, 0,
-            WIDTH, HEIGHT
-    );
+        GuiECalculatorController.ELEMENT_1,
+        0,
+        0,
+        WIDTH,
+        HEIGHT);
 
     private final LongList usedMemory = new LongArrayList();
     private long totalStorage = 0;
@@ -43,7 +45,8 @@ public class StorageBar extends DynamicWidget {
     }
 
     @Override
-    public void render(final WidgetGui gui, final RenderSize renderSize, final RenderPos renderPos, final MousePos mousePos) {
+    public void render(final WidgetGui gui, final RenderSize renderSize, final RenderPos renderPos,
+        final MousePos mousePos) {
         BACKGROUND.render(renderPos, gui);
         if (this.usedMemory.isEmpty()) {
             return;
@@ -102,7 +105,9 @@ public class StorageBar extends DynamicWidget {
             for (final ECalculatorData.ECPUData ecpuData : data.ecpuList()) {
                 this.usedMemory.add(ecpuData.usedMemory());
             }
-            this.usedMemory.sort(Comparator.comparingLong(value -> (long) value).reversed());
+            this.usedMemory.sort(
+                Comparator.comparingLong(value -> (long) value)
+                    .reversed());
         }
         return super.onGuiEvent(event);
     }

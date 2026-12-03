@@ -1,13 +1,5 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech;
 
-import github.kasuminova.mmce.common.world.MMWorldEventListener;
-import github.kasuminova.mmce.common.world.MachineComponentManager;
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
-import github.kasuminova.ecoaeextension.common.tile.TileCustomController;
-import github.kasuminova.ecoaeextension.common.util.EPartMap;
-import hellfirepvp.modularmachinery.common.block.BlockController;
-import hellfirepvp.modularmachinery.ModularMachinery;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.nbt.NBTTagCompound;
@@ -17,6 +9,15 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.FMLCommonHandler;
+
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
+import github.kasuminova.ecoaeextension.common.tile.TileCustomController;
+import github.kasuminova.ecoaeextension.common.util.EPartMap;
+import github.kasuminova.mmce.common.world.MMWorldEventListener;
+import github.kasuminova.mmce.common.world.MachineComponentManager;
+import hellfirepvp.modularmachinery.ModularMachinery;
+import hellfirepvp.modularmachinery.common.block.BlockController;
 
 public abstract class EPartController<P extends EPart<?>> extends TileCustomController {
 
@@ -43,12 +44,12 @@ public abstract class EPartController<P extends EPart<?>> extends TileCustomCont
     public boolean checkControllerShared() {
         BlockPos pos = getPos();
         World world = getWorld();
-        if (world.getTileEntity(pos.up(2)) instanceof EPartController<?> partController) {
+        if (world.getTileEntity(pos.up(2)) instanceof EPartController<?>partController) {
             if (partController.getControllerBlock() == getControllerBlock()) {
                 return true;
             }
         }
-        if (world.getTileEntity(pos.down(2)) instanceof EPartController<?> partController) {
+        if (world.getTileEntity(pos.down(2)) instanceof EPartController<?>partController) {
             return partController.getControllerBlock() == getControllerBlock();
         }
         return false;
@@ -56,32 +57,36 @@ public abstract class EPartController<P extends EPart<?>> extends TileCustomCont
 
     protected abstract boolean onSyncTick();
 
-    protected void onAsyncTick() {
-    }
+    protected void onAsyncTick() {}
 
     @Override
     protected void updateComponents() {
         super.updateComponents();
         clearParts();
-        this.foundPattern.getTileBlocksArray().forEach((pos, info) -> {
-            BlockPos realPos = getPos().add(pos);
-            if (!this.getWorld().isBlockLoaded(realPos)) {
-                return;
-            }
-            TileEntity te = this.getWorld().getTileEntity(realPos);
-            if (!(te instanceof AbstractEPart<?>)) {
-                return;
-            }
-            try {
-                P part = (P) te;
-                part.setController(this);
-                parts.addPart(part);
-                onAddPart(part);
-            } catch (ClassCastException e) {
-                ECOAEExtension.log.error("Invalid EPart found at {} !", realPos);
-                ECOAEExtension.log.error(e);
-            }
-        });
+        this.foundPattern.getTileBlocksArray()
+            .forEach((pos, info) -> {
+                BlockPos realPos = getPos().add(pos);
+                if (
+                    !this.getWorld()
+                        .isBlockLoaded(realPos)
+                ) {
+                    return;
+                }
+                TileEntity te = this.getWorld()
+                    .getTileEntity(realPos);
+                if (!(te instanceof AbstractEPart<?>)) {
+                    return;
+                }
+                try {
+                    P part = (P) te;
+                    part.setController(this);
+                    parts.addPart(part);
+                    onAddPart(part);
+                } catch (ClassCastException e) {
+                    ECOAEExtension.log.error("Invalid EPart found at {} !", realPos);
+                    ECOAEExtension.log.error(e);
+                }
+            });
     }
 
     protected abstract void onAddPart(P part);
@@ -100,7 +105,8 @@ public abstract class EPartController<P extends EPart<?>> extends TileCustomCont
             Vec3i max = foundPattern.getMax();
             return MMWorldEventListener.INSTANCE.isAreaChanged(getWorld(), pos.add(min), pos.add(max));
         }
-        return ticksExisted % Math.min(structureCheckDelay + this.structureCheckCounter * 5, maxStructureCheckDelay) == 0;
+        return ticksExisted % Math.min(structureCheckDelay + this.structureCheckCounter * 5, maxStructureCheckDelay)
+            == 0;
     }
 
     protected boolean assemble() {
@@ -166,10 +172,11 @@ public abstract class EPartController<P extends EPart<?>> extends TileCustomCont
         this.controllerRotation = facing;
         markForUpdate();
         markDirty();
-        ECOAEExtension.log.info("[ECOAE][FacingLock] set lock dim={} pos={} facing={}",
-                world != null ? world.provider.getDimension() : -1,
-                getPos(),
-                facing);
+        ECOAEExtension.log.info(
+            "[ECOAE][FacingLock] set lock dim={} pos={} facing={}",
+            world != null ? world.provider.getDimension() : -1,
+            getPos(),
+            facing);
     }
 
     protected EnumFacing getExpectedFacing(final IBlockState state) {
@@ -179,10 +186,16 @@ public abstract class EPartController<P extends EPart<?>> extends TileCustomCont
         if (controllerRotation != null) {
             return controllerRotation;
         }
-        if (state.getPropertyKeys().contains(BlockController.FACING)) {
+        if (
+            state.getPropertyKeys()
+                .contains(BlockController.FACING)
+        ) {
             return state.getValue(BlockController.FACING);
         }
-        if (state.getPropertyKeys().contains(FacingProp.HORIZONTALS)) {
+        if (
+            state.getPropertyKeys()
+                .contains(FacingProp.HORIZONTALS)
+        ) {
             return state.getValue(FacingProp.HORIZONTALS);
         }
         return EnumFacing.NORTH;
@@ -198,11 +211,12 @@ public abstract class EPartController<P extends EPart<?>> extends TileCustomCont
         if (stateFacing != expectedFacing) {
             IBlockState fixedState = state.withProperty(BlockController.FACING, expectedFacing);
             world.setBlockState(getPos(), fixedState, 3);
-            ECOAEExtension.log.warn("[ECOAE][FacingLock] corrected dim={} pos={} stateFacing={} expected={}",
-                    world.provider.getDimension(),
-                    getPos(),
-                    stateFacing,
-                    expectedFacing);
+            ECOAEExtension.log.warn(
+                "[ECOAE][FacingLock] corrected dim={} pos={} stateFacing={} expected={}",
+                world.provider.getDimension(),
+                getPos(),
+                stateFacing,
+                expectedFacing);
         }
         this.controllerRotation = expectedFacing;
         this.placementFacingLock = expectedFacing;
@@ -229,11 +243,8 @@ public abstract class EPartController<P extends EPart<?>> extends TileCustomCont
     public void invalidate() {
         tileEntityInvalid = true;
         loaded = false;
-        foundComponents.forEach(
-                (k, v) -> v.forEach((te, component) ->
-                        MachineComponentManager.INSTANCE.removeOwner(te, this)
-                )
-        );
+        foundComponents
+            .forEach((k, v) -> v.forEach((te, component) -> MachineComponentManager.INSTANCE.removeOwner(te, this)));
         disassemble();
     }
 
@@ -277,7 +288,11 @@ public abstract class EPartController<P extends EPart<?>> extends TileCustomCont
     @Override
     public void updateContainingBlockInfo() {
         super.updateContainingBlockInfo();
-        if (FMLCommonHandler.instance().getEffectiveSide().isClient() && world != null) {
+        if (
+            FMLCommonHandler.instance()
+                .getEffectiveSide()
+                .isClient() && world != null
+        ) {
             final IBlockState state = world.getBlockState(pos);
             final IBlockState actual = state.getActualState(world, pos);
             if (state != actual) {

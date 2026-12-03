@@ -1,31 +1,11 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator;
 
-import ae2.api.config.Actionable;
-import ae2.api.config.PowerMultiplier;
-import ae2.api.networking.IGrid;
-import ae2.api.networking.energy.IEnergyService;
-import ae2.api.stacks.AEKey;
-import ae2.api.stacks.GenericStack;
-import ae2.api.storage.MEStorage;
-import ae2.api.storage.StorageHelper;
-import ae2.api.inventories.InternalInventory;
-import github.kasuminova.mmce.common.helper.IDynamicPatternInfo;
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.client.util.BlockModelHider;
-import github.kasuminova.ecoaeextension.common.block.ecotech.efabricator.BlockEFabricatorController;
-import github.kasuminova.ecoaeextension.common.block.ecotech.efabricator.prop.Levels;
-import github.kasuminova.ecoaeextension.common.network.PktEFabricatorGUIData;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.EPartController;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorParallelProc.Modifier;
-import github.kasuminova.ecoaeextension.common.util.MachineCoolants;
-import hellfirepvp.modularmachinery.ModularMachinery;
-import hellfirepvp.modularmachinery.client.ClientProxy;
-import hellfirepvp.modularmachinery.common.machine.IOType;
-import hellfirepvp.modularmachinery.common.machine.MachineRegistry;
-import hellfirepvp.modularmachinery.common.util.ItemUtils;
-import it.unimi.dsi.fastutil.objects.Object2ObjectAVLTreeMap;
-import it.unimi.dsi.fastutil.objects.Object2LongLinkedOpenHashMap;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import static github.kasuminova.ecoaeextension.common.block.ecotech.efabricator.BlockEFabricatorController.*;
+
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -38,45 +18,65 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidTankProperties;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 
-import java.util.*;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+import ae2.api.config.Actionable;
+import ae2.api.config.PowerMultiplier;
+import ae2.api.inventories.InternalInventory;
+import ae2.api.networking.IGrid;
+import ae2.api.networking.energy.IEnergyService;
+import ae2.api.stacks.AEKey;
+import ae2.api.stacks.GenericStack;
+import ae2.api.storage.MEStorage;
+import ae2.api.storage.StorageHelper;
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.client.util.BlockModelHider;
+import github.kasuminova.ecoaeextension.common.block.ecotech.efabricator.BlockEFabricatorController;
+import github.kasuminova.ecoaeextension.common.block.ecotech.efabricator.prop.Levels;
+import github.kasuminova.ecoaeextension.common.network.PktEFabricatorGUIData;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.EPartController;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorParallelProc.Modifier;
+import github.kasuminova.ecoaeextension.common.util.MachineCoolants;
+import github.kasuminova.mmce.common.helper.IDynamicPatternInfo;
+import hellfirepvp.modularmachinery.ModularMachinery;
+import hellfirepvp.modularmachinery.client.ClientProxy;
+import hellfirepvp.modularmachinery.common.machine.IOType;
+import hellfirepvp.modularmachinery.common.machine.MachineRegistry;
+import hellfirepvp.modularmachinery.common.util.ItemUtils;
+import it.unimi.dsi.fastutil.objects.Object2LongLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectAVLTreeMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
-import static github.kasuminova.ecoaeextension.common.block.ecotech.efabricator.BlockEFabricatorController.*;
-
-@SuppressWarnings({"FieldAccessedSynchronizedAndUnsynchronized", "unused"})
+@SuppressWarnings({ "FieldAccessedSynchronizedAndUnsynchronized", "unused" })
 public class EFabricatorController extends EPartController<EFabricatorPart> {
 
     public static final int MAX_COOLANT_CACHE = 100_000;
     public static final int WORK_DELAY = 20;
 
     public static final List<BlockPos> HIDE_POS_LIST = Arrays.asList(
-            // Center
-            new BlockPos(0, 1, 0),
-            new BlockPos(0, -1, 0),
+        // Center
+        new BlockPos(0, 1, 0),
+        new BlockPos(0, -1, 0),
 
-            new BlockPos(0, 1, 1),
-            new BlockPos(0, 0, 1),
-            new BlockPos(0, -1, 1),
+        new BlockPos(0, 1, 1),
+        new BlockPos(0, 0, 1),
+        new BlockPos(0, -1, 1),
 
-            // Left
-            new BlockPos(1, 1, 0),
-            new BlockPos(1, 0, 0),
-            new BlockPos(1, -1, 0),
+        // Left
+        new BlockPos(1, 1, 0),
+        new BlockPos(1, 0, 0),
+        new BlockPos(1, -1, 0),
 
-            new BlockPos(1, 1, 1),
-            new BlockPos(1, 0, 1),
-            new BlockPos(1, -1, 1),
+        new BlockPos(1, 1, 1),
+        new BlockPos(1, 0, 1),
+        new BlockPos(1, -1, 1),
 
-            // Right
-            new BlockPos(-1, 1, 0),
-            new BlockPos(-1, 0, 0),
-            new BlockPos(-1, -1, 0),
+        // Right
+        new BlockPos(-1, 1, 0),
+        new BlockPos(-1, 0, 0),
+        new BlockPos(-1, -1, 0),
 
-            new BlockPos(-1, 1, 1),
-            new BlockPos(-1, 0, 1),
-            new BlockPos(-1, -1, 1)
-    );
+        new BlockPos(-1, 1, 1),
+        new BlockPos(-1, 0, 1),
+        new BlockPos(-1, -1, 1));
 
     protected final List<IFluidHandler> coolantInputHandlers = new ObjectArrayList<>();
     protected final List<IFluidHandler> coolantOutputHandlers = new ObjectArrayList<>();
@@ -109,8 +109,10 @@ public class EFabricatorController extends EPartController<EFabricatorPart> {
 
     public EFabricatorController(final ResourceLocation machineRegistryName) {
         this();
-        this.parentMachine = MachineRegistry.getRegistry().getMachine(machineRegistryName);
-        this.parentController = BlockEFabricatorController.REGISTRY.get(new ResourceLocation(ECOAEExtension.MOD_ID, machineRegistryName.getPath()));
+        this.parentMachine = MachineRegistry.getRegistry()
+            .getMachine(machineRegistryName);
+        this.parentController = BlockEFabricatorController.REGISTRY
+            .get(new ResourceLocation(ECOAEExtension.MOD_ID, machineRegistryName.getPath()));
     }
 
     public EFabricatorController() {
@@ -118,7 +120,10 @@ public class EFabricatorController extends EPartController<EFabricatorPart> {
     }
 
     protected boolean onSyncTick() {
-        if (channel == null || !channel.getMainNode().isActive()) {
+        if (
+            channel == null || !channel.getMainNode()
+                .isActive()
+        ) {
             this.tickExecutor = null;
             return false;
         }
@@ -208,7 +213,8 @@ public class EFabricatorController extends EPartController<EFabricatorPart> {
     }
 
     protected void supplyWorkerPower() {
-        IGrid grid = channel.getMainNode().getGrid();
+        IGrid grid = channel.getMainNode()
+            .getGrid();
         if (grid == null) {
             return;
         }
@@ -217,25 +223,32 @@ public class EFabricatorController extends EPartController<EFabricatorPart> {
         for (EFabricatorWorker worker : getWorkers()) {
             if (worker.getEnergyCache() < worker.getMaxEnergyCache()) {
                 worker.supplyEnergy(
-                        (int) energy.extractAEPower(worker.getMaxEnergyCache() - worker.getEnergyCache(), Actionable.MODULATE, PowerMultiplier.CONFIG));
+                    (int) energy.extractAEPower(
+                        worker.getMaxEnergyCache() - worker.getEnergyCache(),
+                        Actionable.MODULATE,
+                        PowerMultiplier.CONFIG));
             }
         }
     }
 
     protected void clearOutputBuffer() {
-        IGrid grid = channel.getMainNode().getGrid();
+        IGrid grid = channel.getMainNode()
+            .getGrid();
         if (grid == null) {
             return;
         }
         IEnergyService energy = grid.getEnergyService();
-        MEStorage inventory = grid.getStorageService().getInventory();
+        MEStorage inventory = grid.getStorageService()
+            .getInventory();
         boolean changed = false;
         synchronized (outputBuffer) {
-            var iterator = outputBuffer.object2LongEntrySet().fastIterator();
+            var iterator = outputBuffer.object2LongEntrySet()
+                .fastIterator();
             while (iterator.hasNext()) {
                 var entry = iterator.next();
                 long stored = entry.getLongValue();
-                long remaining = stored - StorageHelper.poweredInsert(energy, inventory, entry.getKey(), stored, channel.getSource());
+                long remaining = stored
+                    - StorageHelper.poweredInsert(energy, inventory, entry.getKey(), stored, channel.getSource());
                 changed |= remaining < stored;
                 if (remaining > 0) {
                     entry.setValue(remaining);
@@ -252,18 +265,20 @@ public class EFabricatorController extends EPartController<EFabricatorPart> {
         super.updateComponents();
         IDynamicPatternInfo workers = getDynamicPattern("workers");
         this.length = workers != null ? workers.getSize() : 0;
-        this.foundComponents.values().forEach(tileComponentMap -> {
-            tileComponentMap.values().forEach(component -> {
-                Object handler = component.providedComponent();
-                if (handler instanceof IFluidHandler fluidHandler) {
-                    if (component.getComponent().ioType == IOType.INPUT) {
-                        coolantInputHandlers.add(fluidHandler);
-                    } else {
-                        coolantOutputHandlers.add(fluidHandler);
-                    }
-                }
+        this.foundComponents.values()
+            .forEach(tileComponentMap -> {
+                tileComponentMap.values()
+                    .forEach(component -> {
+                        Object handler = component.providedComponent();
+                        if (handler instanceof IFluidHandler fluidHandler) {
+                            if (component.getComponent().ioType == IOType.INPUT) {
+                                coolantInputHandlers.add(fluidHandler);
+                            } else {
+                                coolantOutputHandlers.add(fluidHandler);
+                            }
+                        }
+                    });
             });
-        });
         updateParallelism();
         updateWorkDelay();
     }
@@ -284,24 +299,29 @@ public class EFabricatorController extends EPartController<EFabricatorPart> {
     }
 
     protected void updateParallelism() {
-        final double[] parallelism = {0};
+        final double[] parallelism = { 0 };
         Map<EFabricatorParallelProc.Type, List<Modifier>> modifierMap = getParallelProcs().stream()
-                .flatMap(proc -> overclocked ? Stream.concat(proc.modifiers.stream(), proc.overclockModifiers.stream()) : proc.modifiers.stream()) // 超频额外添加超频修正器
-                .filter(modifier -> modifier.isBuff() || !activeCooling) // 主动冷却移除超频的负面效果。
-                .collect(Collectors.groupingBy(
-                        Modifier::getType,
-                        () -> new Object2ObjectAVLTreeMap<>(Comparator.comparingInt(EFabricatorParallelProc.Type::getPriority)),
-                        Collectors.toList())
-                );
+            .flatMap(
+                proc -> overclocked ? Stream.concat(proc.modifiers.stream(), proc.overclockModifiers.stream())
+                    : proc.modifiers.stream()) // 超频额外添加超频修正器
+            .filter(modifier -> modifier.isBuff() || !activeCooling) // 主动冷却移除超频的负面效果。
+            .collect(
+                Collectors.groupingBy(
+                    Modifier::getType,
+                    () -> new Object2ObjectAVLTreeMap<>(
+                        Comparator.comparingInt(EFabricatorParallelProc.Type::getPriority)),
+                    Collectors.toList()));
 
-        modifierMap.values().stream()
-                .flatMap(Collection::stream)
-                .filter(Modifier::isBuff)
-                .forEach(modifier -> parallelism[0] = modifier.apply(parallelism[0]));
-        modifierMap.values().stream()
-                .flatMap(Collection::stream)
-                .filter(Modifier::isDebuff)
-                .forEach(modifier -> parallelism[0] = modifier.apply(parallelism[0]));
+        modifierMap.values()
+            .stream()
+            .flatMap(Collection::stream)
+            .filter(Modifier::isBuff)
+            .forEach(modifier -> parallelism[0] = modifier.apply(parallelism[0]));
+        modifierMap.values()
+            .stream()
+            .flatMap(Collection::stream)
+            .filter(Modifier::isDebuff)
+            .forEach(modifier -> parallelism[0] = modifier.apply(parallelism[0]));
 
         this.parallelism = (int) Math.round(parallelism[0]);
     }
@@ -324,7 +344,8 @@ public class EFabricatorController extends EPartController<EFabricatorPart> {
 
     public void updateWorkDelay() {
         if (activeCooling) {
-            this.maxWorkDelay = WORK_DELAY - this.getWorkers().size();
+            this.maxWorkDelay = WORK_DELAY - this.getWorkers()
+                .size();
         } else {
             this.maxWorkDelay = WORK_DELAY;
         }
@@ -332,7 +353,10 @@ public class EFabricatorController extends EPartController<EFabricatorPart> {
 
     public void recalculateEnergyUsage() {
         double newIdleDrain = 64;
-        final int allPatterns = this.getPatternBuses().stream().mapToInt(EFabricatorPatternBus::getValidPatterns).sum();
+        final int allPatterns = this.getPatternBuses()
+            .stream()
+            .mapToInt(EFabricatorPatternBus::getValidPatterns)
+            .sum();
         newIdleDrain += allPatterns;
         if (this.idleDrain != newIdleDrain) {
             this.idleDrain = newIdleDrain;
@@ -349,7 +373,10 @@ public class EFabricatorController extends EPartController<EFabricatorPart> {
             }
             InternalInventory patternInv = patternBus.getPatterns();
             for (int i = 0; i < patternInv.size(); i++) {
-                if (patternInv.getStackInSlot(i).isEmpty()) {
+                if (
+                    patternInv.getStackInSlot(i)
+                        .isEmpty()
+                ) {
                     patternInv.setItemDirect(i, ItemUtils.copyStackWithSize(patternStack, 1));
                     return true;
                 }
@@ -501,7 +528,9 @@ public class EFabricatorController extends EPartController<EFabricatorPart> {
     }
 
     public int getEnergyStored() {
-        return getWorkers().stream().mapToInt(EFabricatorWorker::getEnergyCache).sum();
+        return getWorkers().stream()
+            .mapToInt(EFabricatorWorker::getEnergyCache)
+            .sum();
     }
 
     public int getCoolantCache() {
@@ -586,7 +615,11 @@ public class EFabricatorController extends EPartController<EFabricatorPart> {
     @Override
     public void validate() {
         super.validate();
-        if (!FMLCommonHandler.instance().getEffectiveSide().isClient()) {
+        if (
+            !FMLCommonHandler.instance()
+                .getEffectiveSide()
+                .isClient()
+        ) {
             return;
         }
 
@@ -599,7 +632,11 @@ public class EFabricatorController extends EPartController<EFabricatorPart> {
     @Override
     public void invalidate() {
         super.invalidate();
-        if (FMLCommonHandler.instance().getEffectiveSide().isClient()) {
+        if (
+            FMLCommonHandler.instance()
+                .getEffectiveSide()
+                .isClient()
+        ) {
             BlockModelHider.hideOrShowBlocks(HIDE_POS_LIST, this);
         }
     }
@@ -607,7 +644,11 @@ public class EFabricatorController extends EPartController<EFabricatorPart> {
     @Override
     public void onLoad() {
         super.onLoad();
-        if (!FMLCommonHandler.instance().getEffectiveSide().isClient()) {
+        if (
+            !FMLCommonHandler.instance()
+                .getEffectiveSide()
+                .isClient()
+        ) {
             return;
         }
         ClientProxy.clientScheduler.addRunnable(() -> {
@@ -629,7 +670,8 @@ public class EFabricatorController extends EPartController<EFabricatorPart> {
 
         synchronized (outputBuffer) {
             outputBuffer.clear();
-            for (GenericStack stack : GenericStack.readList(compound.getTagList("outputBufferKeys", Constants.NBT.TAG_COMPOUND))) {
+            for (GenericStack stack : GenericStack
+                .readList(compound.getTagList("outputBufferKeys", Constants.NBT.TAG_COMPOUND))) {
                 if (stack != null && stack.amount() > 0) {
                     outputBuffer.addTo(stack.what(), stack.amount());
                 }
@@ -638,7 +680,11 @@ public class EFabricatorController extends EPartController<EFabricatorPart> {
 
         loaded = prevLoaded;
 
-        if (FMLCommonHandler.instance().getEffectiveSide().isClient()) {
+        if (
+            FMLCommonHandler.instance()
+                .getEffectiveSide()
+                .isClient()
+        ) {
             ClientProxy.clientScheduler.addRunnable(() -> {
                 BlockModelHider.hideOrShowBlocks(HIDE_POS_LIST, this);
                 notifyStructureFormedState(isStructureFormed());
@@ -668,9 +714,14 @@ public class EFabricatorController extends EPartController<EFabricatorPart> {
         super.readMachineNBT(compound);
         if (compound.hasKey("parentMachine")) {
             ResourceLocation rl = new ResourceLocation(compound.getString("parentMachine"));
-            parentMachine = MachineRegistry.getRegistry().getMachine(rl);
+            parentMachine = MachineRegistry.getRegistry()
+                .getMachine(rl);
             if (parentMachine != null) {
-                this.parentController = BlockEFabricatorController.REGISTRY.get(new ResourceLocation(ECOAEExtension.MOD_ID, parentMachine.getRegistryName().getPath()));
+                this.parentController = BlockEFabricatorController.REGISTRY.get(
+                    new ResourceLocation(
+                        ECOAEExtension.MOD_ID,
+                        parentMachine.getRegistryName()
+                            .getPath()));
             } else {
                 ModularMachinery.log.info("Couldn't find machine named " + rl + " for controller at " + getPos());
             }

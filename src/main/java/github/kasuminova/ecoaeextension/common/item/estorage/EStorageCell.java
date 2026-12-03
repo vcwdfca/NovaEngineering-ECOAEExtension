@@ -1,5 +1,19 @@
 package github.kasuminova.ecoaeextension.common.item.estorage;
 
+import java.util.List;
+import java.util.Set;
+
+import javax.annotation.Nonnull;
+
+import net.minecraft.client.resources.I18n;
+import net.minecraft.client.util.ITooltipFlag;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.World;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
 import ae2.api.config.FuzzyMode;
 import ae2.api.stacks.AEKeyType;
 import ae2.api.storage.cells.IBasicCellItem;
@@ -11,20 +25,9 @@ import ae2.util.ConfigInventory;
 import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStorageLevel;
 import github.kasuminova.ecoaeextension.common.core.CreativeTabNovaEng;
 import lombok.Getter;
-import net.minecraft.client.resources.I18n;
-import net.minecraft.client.util.ITooltipFlag;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
-
-import javax.annotation.Nonnull;
-import java.util.List;
-import java.util.Set;
 
 public abstract class EStorageCell extends AEBaseItem implements IBasicCellItem {
+
     @Getter
     protected final DriveStorageLevel level;
     protected final int totalBytes;
@@ -32,7 +35,8 @@ public abstract class EStorageCell extends AEBaseItem implements IBasicCellItem 
     private final int totalTypes;
 
     /** Capacity is in bytes; the registered key type supplies the number of resource units per byte. */
-    protected EStorageCell(ResourceLocation id, DriveStorageLevel level, int totalBytes, int bytesPerType, int totalTypes) {
+    protected EStorageCell(ResourceLocation id, DriveStorageLevel level, int totalBytes, int bytesPerType,
+        int totalTypes) {
         if (totalBytes <= 0 || bytesPerType < 0 || bytesPerType >= totalBytes || totalTypes <= 0) {
             throw new IllegalArgumentException("Invalid storage cell capacity for " + id);
         }
@@ -48,7 +52,8 @@ public abstract class EStorageCell extends AEBaseItem implements IBasicCellItem 
 
     @Override
     @SideOnly(Side.CLIENT)
-    protected void addCheckedInformation(final ItemStack stack, final World world, final List<String> lines, final ITooltipFlag advancedTooltips) {
+    protected void addCheckedInformation(final ItemStack stack, final World world, final List<String> lines,
+        final ITooltipFlag advancedTooltips) {
         super.addCheckedInformation(stack, world, lines, advancedTooltips);
         addCellInformationToTooltip(stack, lines);
         lines.add(I18n.format("novaeng.estorage_cell.insert.tip"));
@@ -65,7 +70,6 @@ public abstract class EStorageCell extends AEBaseItem implements IBasicCellItem 
     public double getIdleDrain() {
         return (double) totalBytes / 1024 / 1024;
     }
-
 
     @Override
     public int getBytes(@Nonnull final ItemStack cellItem) {
@@ -115,7 +119,8 @@ public abstract class EStorageCell extends AEBaseItem implements IBasicCellItem 
         if (!is.hasTagCompound()) {
             return FuzzyMode.IGNORE_ALL;
         }
-        final String fz = is.getTagCompound().getString("FuzzyMode");
+        final String fz = is.getTagCompound()
+            .getString("FuzzyMode");
         try {
             return FuzzyMode.valueOf(fz);
         } catch (IllegalArgumentException ignored) {
@@ -131,6 +136,7 @@ public abstract class EStorageCell extends AEBaseItem implements IBasicCellItem 
         if (is.getTagCompound() == null) {
             is.setTagCompound(new NBTTagCompound());
         }
-        is.getTagCompound().setString("FuzzyMode", fzMode.name());
+        is.getTagCompound()
+            .setString("FuzzyMode", fzMode.name());
     }
 }

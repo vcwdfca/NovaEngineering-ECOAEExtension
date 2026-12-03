@@ -1,12 +1,5 @@
 package github.kasuminova.ecoaeextension.common.handler;
 
-import ae2.util.inv.AppEngCellInventory;
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.container.ContainerEStorageController;
-import github.kasuminova.ecoaeextension.common.item.estorage.EStorageCell;
-import github.kasuminova.ecoaeextension.common.network.PktEStorageGUIData;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.EStorageCellDrive;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.EStorageController;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.inventory.EntityEquipmentSlot;
@@ -20,6 +13,14 @@ import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
+
+import ae2.util.inv.AppEngCellInventory;
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.container.ContainerEStorageController;
+import github.kasuminova.ecoaeextension.common.item.estorage.EStorageCell;
+import github.kasuminova.ecoaeextension.common.network.PktEStorageGUIData;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.EStorageCellDrive;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.EStorageController;
 
 @SuppressWarnings("MethodMayBeStatic")
 public class EStorageEventHandler {

@@ -5,6 +5,7 @@ import net.minecraft.util.EnumFacing;
 
 public class FacingProp {
 
-    public static final PropertyEnum<EnumFacing> HORIZONTALS = PropertyEnum.create("facing", EnumFacing.class, EnumFacing.HORIZONTALS);
+    public static final PropertyEnum<EnumFacing> HORIZONTALS = PropertyEnum
+        .create("facing", EnumFacing.class, EnumFacing.HORIZONTALS);
 
 }

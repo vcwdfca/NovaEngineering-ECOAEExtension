@@ -1,11 +1,12 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.estorage;
 
-import ae2.api.config.Actionable;
-import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.BlockEStorageEnergyCell;
-import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.EnergyCellStatus;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fml.common.FMLCommonHandler;
+
+import ae2.api.config.Actionable;
+import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.BlockEStorageEnergyCell;
+import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.EnergyCellStatus;
 
 public class EStorageEnergyCell extends EStoragePart implements Comparable<EStorageEnergyCell> {
 
@@ -16,8 +17,7 @@ public class EStorageEnergyCell extends EStoragePart implements Comparable<EStor
 
     protected EnergyCellStatus currentStatus = EnergyCellStatus.EMPTY;
 
-    public EStorageEnergyCell() {
-    }
+    public EStorageEnergyCell() {}
 
     public EStorageEnergyCell(final double maxEnergyStore) {
         this.maxEnergyStore = maxEnergyStore;
@@ -86,10 +86,18 @@ public class EStorageEnergyCell extends EStoragePart implements Comparable<EStor
         maxEnergyStore = tag.getDouble("maxEnergyStore");
         currentStatus = getStatusFromFillFactor(getFillFactor());
 
-        if (FMLCommonHandler.instance().getEffectiveSide().isClient() && world != null) {
+        if (
+            FMLCommonHandler.instance()
+                .getEffectiveSide()
+                .isClient() && world != null
+        ) {
             IBlockState current = world.getBlockState(pos);
             if (current.getBlock() instanceof BlockEStorageEnergyCell) {
-                world.setBlockState(pos, current.withProperty(EnergyCellStatus.STATUS, EStorageEnergyCell.getStatusFromFillFactor(getFillFactor())));
+                world.setBlockState(
+                    pos,
+                    current.withProperty(
+                        EnergyCellStatus.STATUS,
+                        EStorageEnergyCell.getStatusFromFillFactor(getFillFactor())));
             }
         }
     }

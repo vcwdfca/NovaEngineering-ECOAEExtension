@@ -1,25 +1,27 @@
 package github.kasuminova.ecoaeextension.client.gui.widget.efabricator;
 
+import java.util.Objects;
+
+import javax.annotation.Nullable;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+
 import ae2.api.crafting.IPatternDetails;
 import ae2.api.crafting.PatternDetailsHelper;
 import ae2.api.stacks.AEItemKey;
 import ae2.api.stacks.GenericStack;
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.client.gui.GuiEFabricatorController;
+import github.kasuminova.ecoaeextension.common.network.PktEFabricatorPatternSearchGUIAction;
 import github.kasuminova.mmce.client.gui.util.MousePos;
 import github.kasuminova.mmce.client.gui.util.RenderPos;
 import github.kasuminova.mmce.client.gui.util.RenderSize;
 import github.kasuminova.mmce.client.gui.util.TextureProperties;
 import github.kasuminova.mmce.client.gui.widget.base.WidgetGui;
 import github.kasuminova.mmce.client.gui.widget.slot.SlotItemVirtual;
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.client.gui.GuiEFabricatorController;
-import github.kasuminova.ecoaeextension.common.network.PktEFabricatorPatternSearchGUIAction;
-import net.minecraft.client.Minecraft;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-
-import javax.annotation.Nullable;
-import java.util.Objects;
 
 public class PatternSlot extends SlotItemVirtual {
 
@@ -38,7 +40,8 @@ public class PatternSlot extends SlotItemVirtual {
     }
 
     @Override
-    public void render(final WidgetGui widgetGui, final RenderSize renderSize, final RenderPos renderPos, final MousePos mousePos) {
+    public void render(final WidgetGui widgetGui, final RenderSize renderSize, final RenderPos renderPos,
+        final MousePos mousePos) {
         final ItemStack prevStack = stackInSlot;
         if (!preview.isEmpty()) {
             stackInSlot = preview;
@@ -55,9 +58,11 @@ public class PatternSlot extends SlotItemVirtual {
         if (stackInSlot.isEmpty()) {
             return false;
         }
-        ECOAEExtension.NET_CHANNEL.sendToServer(new PktEFabricatorPatternSearchGUIAction(
-                PktEFabricatorPatternSearchGUIAction.Action.PICKUP_PATTERN, slotOwnerPos, slotIndex
-        ));
+        ECOAEExtension.NET_CHANNEL.sendToServer(
+            new PktEFabricatorPatternSearchGUIAction(
+                PktEFabricatorPatternSearchGUIAction.Action.PICKUP_PATTERN,
+                slotOwnerPos,
+                slotIndex));
         return true;
     }
 
@@ -81,11 +86,14 @@ public class PatternSlot extends SlotItemVirtual {
             decodedKey = key;
             details = key == null || world == null ? null : PatternDetailsHelper.decodePattern(key, world);
             preview = ItemStack.EMPTY;
-            if (details != null && !details.getOutputs().isEmpty()) {
+            if (
+                details != null && !details.getOutputs()
+                    .isEmpty()
+            ) {
                 GenericStack output = details.getPrimaryOutput();
                 preview = output.what() instanceof AEItemKey item
-                        ? item.toStack((int) Math.min(output.amount(), Integer.MAX_VALUE))
-                        : GenericStack.wrapInItemStack(output);
+                    ? item.toStack((int) Math.min(output.amount(), Integer.MAX_VALUE))
+                    : GenericStack.wrapInItemStack(output);
             }
         }
 

@@ -1,7 +1,7 @@
 package github.kasuminova.ecoaeextension.client.gui.widget.ecalculator.event;
 
-import github.kasuminova.mmce.client.gui.widget.event.GuiEvent;
 import github.kasuminova.ecoaeextension.client.gui.GuiECalculatorController;
+import github.kasuminova.mmce.client.gui.widget.event.GuiEvent;
 
 public class ECGUIDataUpdateEvent extends GuiEvent {
 

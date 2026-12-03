@@ -1,13 +1,14 @@
 package github.kasuminova.ecoaeextension.common.handler;
 
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.container.ContainerEFabricatorController;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorController;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
+
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.container.ContainerEFabricatorController;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorController;
 
 @SuppressWarnings("MethodMayBeStatic")
 public class EFabricatorEventHandler {

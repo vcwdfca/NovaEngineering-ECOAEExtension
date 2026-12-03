@@ -1,10 +1,8 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.efabricator;
 
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
-import github.kasuminova.ecoaeextension.common.core.CreativeTabNovaEng;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorTail;
-import hellfirepvp.modularmachinery.common.block.BlockController;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockStateContainer;
@@ -18,10 +16,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
+import github.kasuminova.ecoaeextension.common.core.CreativeTabNovaEng;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorTail;
+import hellfirepvp.modularmachinery.common.block.BlockController;
 
-@SuppressWarnings({"deprecation", "NullableProblems"})
+@SuppressWarnings({ "deprecation", "NullableProblems" })
 public class BlockEFabricatorTail extends BlockEFabricatorPart {
 
     public static final BlockEFabricatorTail L4 = new BlockEFabricatorTail("l4");
@@ -35,10 +36,10 @@ public class BlockEFabricatorTail extends BlockEFabricatorPart {
         this.setSoundType(SoundType.METAL);
         this.setHarvestLevel("pickaxe", 2);
         this.setCreativeTab(CreativeTabNovaEng.INSTANCE);
-        this.setDefaultState(this.blockState.getBaseState()
+        this.setDefaultState(
+            this.blockState.getBaseState()
                 .withProperty(FacingProp.HORIZONTALS, EnumFacing.NORTH)
-                .withProperty(BlockController.FORMED, false)
-        );
+                .withProperty(BlockController.FORMED, false));
         this.setRegistryName(new ResourceLocation(ECOAEExtension.MOD_ID, "efabricator_tail_" + level));
         this.setTranslationKey(ECOAEExtension.MOD_ID + '.' + "efabricator_tail_" + level);
     }
@@ -76,12 +77,18 @@ public class BlockEFabricatorTail extends BlockEFabricatorPart {
 
     @Override
     public int getMetaFromState(@Nonnull final IBlockState state) {
-        return state.getValue(FacingProp.HORIZONTALS).getHorizontalIndex();
+        return state.getValue(FacingProp.HORIZONTALS)
+            .getHorizontalIndex();
     }
 
     @Nonnull
-    public IBlockState getStateForPlacement(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
-        return this.getDefaultState().withProperty(FacingProp.HORIZONTALS, placer.getHorizontalFacing().getOpposite());
+    public IBlockState getStateForPlacement(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing facing,
+        float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
+        return this.getDefaultState()
+            .withProperty(
+                FacingProp.HORIZONTALS,
+                placer.getHorizontalFacing()
+                    .getOpposite());
     }
 
     @Nonnull

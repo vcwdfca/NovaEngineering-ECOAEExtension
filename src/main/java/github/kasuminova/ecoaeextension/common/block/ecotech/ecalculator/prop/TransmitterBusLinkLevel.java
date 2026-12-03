@@ -1,9 +1,9 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop;
 
+import javax.annotation.Nonnull;
+
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.util.IStringSerializable;
-
-import javax.annotation.Nonnull;
 
 public enum TransmitterBusLinkLevel implements IStringSerializable {
 
@@ -12,7 +12,8 @@ public enum TransmitterBusLinkLevel implements IStringSerializable {
     L6("l6"),
     L9("l9");
 
-    public static final PropertyEnum<TransmitterBusLinkLevel> LINK_LEVEL = PropertyEnum.create("link_level", TransmitterBusLinkLevel.class);
+    public static final PropertyEnum<TransmitterBusLinkLevel> LINK_LEVEL = PropertyEnum
+        .create("link_level", TransmitterBusLinkLevel.class);
     private final String name;
 
     TransmitterBusLinkLevel(String name) {

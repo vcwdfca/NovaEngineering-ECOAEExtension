@@ -1,12 +1,11 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator;
 
-import github.kasuminova.mmce.common.util.Sides;
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.Levels;
-import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.ThreadCoreStatus;
-import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
-import github.kasuminova.ecoaeextension.common.item.ecalculator.ItemECalculatorThreadCore;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorThreadCore;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+
+import javax.annotation.Nonnull;
+
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
@@ -23,12 +22,16 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.Constants;
+
 import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.Levels;
+import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.ThreadCoreStatus;
+import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
+import github.kasuminova.ecoaeextension.common.item.ecalculator.ItemECalculatorThreadCore;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorThreadCore;
+import github.kasuminova.mmce.common.util.Sides;
 
 @SuppressWarnings("deprecation")
 public class BlockECalculatorThreadCore extends BlockECalculatorPart {
@@ -41,16 +44,17 @@ public class BlockECalculatorThreadCore extends BlockECalculatorPart {
     protected final int hyperThreads;
     protected ItemECalculatorThreadCore item = null;
 
-    protected BlockECalculatorThreadCore(final ResourceLocation registryName, final String translationKey, final int threads, final int hyperThreads) {
+    protected BlockECalculatorThreadCore(final ResourceLocation registryName, final String translationKey,
+        final int threads, final int hyperThreads) {
         super(Material.IRON);
         this.threads = threads;
         this.hyperThreads = hyperThreads;
         this.setRegistryName(registryName);
         this.setTranslationKey(translationKey);
-        this.setDefaultState(this.blockState.getBaseState()
+        this.setDefaultState(
+            this.blockState.getBaseState()
                 .withProperty(FacingProp.HORIZONTALS, EnumFacing.NORTH)
-                .withProperty(ThreadCoreStatus.STATUS, ThreadCoreStatus.OFF)
-        );
+                .withProperty(ThreadCoreStatus.STATUS, ThreadCoreStatus.OFF));
     }
 
     public ItemECalculatorThreadCore getItem() {
@@ -72,10 +76,10 @@ public class BlockECalculatorThreadCore extends BlockECalculatorPart {
 
     protected BlockECalculatorThreadCore(final String level, final int threads, final int hyperThreads) {
         this(
-                new ResourceLocation(ECOAEExtension.MOD_ID, "ecalculator_thread_core_" + level),
-                ECOAEExtension.MOD_ID + '.' + "ecalculator_thread_core_" + level,
-                threads, hyperThreads
-        );
+            new ResourceLocation(ECOAEExtension.MOD_ID, "ecalculator_thread_core_" + level),
+            ECOAEExtension.MOD_ID + '.' + "ecalculator_thread_core_" + level,
+            threads,
+            hyperThreads);
     }
 
     @Nullable
@@ -91,12 +95,12 @@ public class BlockECalculatorThreadCore extends BlockECalculatorPart {
     }
 
     @Override
-    public void dropBlockAsItemWithChance(@Nonnull final World worldIn, @Nonnull final BlockPos pos, @Nonnull final IBlockState state, final float chance, final int fortune) {
-    }
+    public void dropBlockAsItemWithChance(@Nonnull final World worldIn, @Nonnull final BlockPos pos,
+        @Nonnull final IBlockState state, final float chance, final int fortune) {}
 
     @Override
-    public void getDrops(@Nonnull final NonNullList<ItemStack> drops, @Nonnull final IBlockAccess world, @Nonnull final BlockPos pos, @Nonnull final IBlockState state, final int fortune) {
-    }
+    public void getDrops(@Nonnull final NonNullList<ItemStack> drops, @Nonnull final IBlockAccess world,
+        @Nonnull final BlockPos pos, @Nonnull final IBlockState state, final int fortune) {}
 
     @Override
     public void breakBlock(@Nonnull final World worldIn, @Nonnull final BlockPos pos, @Nonnull final IBlockState state) {
@@ -167,7 +171,8 @@ public class BlockECalculatorThreadCore extends BlockECalculatorPart {
 
     @Nonnull
     @Override
-    public IBlockState getActualState(@Nonnull final IBlockState state, @Nonnull final IBlockAccess world, @Nonnull final BlockPos pos) {
+    public IBlockState getActualState(@Nonnull final IBlockState state, @Nonnull final IBlockAccess world,
+        @Nonnull final BlockPos pos) {
         TileEntity te = world.getTileEntity(pos);
         if (!(te instanceof ECalculatorThreadCore threadCore)) {
             return state;
@@ -178,7 +183,9 @@ public class BlockECalculatorThreadCore extends BlockECalculatorPart {
             return state;
         }
 
-        return state.withProperty(ThreadCoreStatus.STATUS, threadCore.getThreads() > 0 ? ThreadCoreStatus.RUN : ThreadCoreStatus.ON);
+        return state.withProperty(
+            ThreadCoreStatus.STATUS,
+            threadCore.getThreads() > 0 ? ThreadCoreStatus.RUN : ThreadCoreStatus.ON);
     }
 
     @Override
@@ -200,12 +207,18 @@ public class BlockECalculatorThreadCore extends BlockECalculatorPart {
 
     @Override
     public int getMetaFromState(@Nonnull final IBlockState state) {
-        return state.getValue(FacingProp.HORIZONTALS).getHorizontalIndex();
+        return state.getValue(FacingProp.HORIZONTALS)
+            .getHorizontalIndex();
     }
 
     @Nonnull
-    public IBlockState getStateForPlacement(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
-        return this.getDefaultState().withProperty(FacingProp.HORIZONTALS, placer.getHorizontalFacing().getOpposite());
+    public IBlockState getStateForPlacement(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing facing,
+        float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
+        return this.getDefaultState()
+            .withProperty(
+                FacingProp.HORIZONTALS,
+                placer.getHorizontalFacing()
+                    .getOpposite());
     }
 
     @Nonnull

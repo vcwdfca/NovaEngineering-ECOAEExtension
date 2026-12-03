@@ -1,12 +1,8 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator;
 
-import ae2.api.inventories.InternalInventory;
-import ae2.util.inv.AppEngInternalInventory;
-import ae2.util.inv.InternalInventoryHost;
-import ae2.util.inv.filter.IAEItemFilter;
-import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.DriveStorageLevel;
-import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.Levels;
-import github.kasuminova.ecoaeextension.common.item.ecalculator.ECalculatorCell;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
@@ -15,8 +11,13 @@ import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import ae2.api.inventories.InternalInventory;
+import ae2.util.inv.AppEngInternalInventory;
+import ae2.util.inv.InternalInventoryHost;
+import ae2.util.inv.filter.IAEItemFilter;
+import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.DriveStorageLevel;
+import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.Levels;
+import github.kasuminova.ecoaeextension.common.item.ecalculator.ECalculatorCell;
 
 public class ECalculatorCellDrive extends ECalculatorPart implements InternalInventoryHost {
 
@@ -158,7 +159,11 @@ public class ECalculatorCellDrive extends ECalculatorPart implements InternalInv
             this.connectedSide = null;
         }
 
-        if (FMLCommonHandler.instance().getEffectiveSide().isClient()) {
+        if (
+            FMLCommonHandler.instance()
+                .getEffectiveSide()
+                .isClient()
+        ) {
             notifyUpdate();
         }
     }
@@ -187,7 +192,11 @@ public class ECalculatorCellDrive extends ECalculatorPart implements InternalInv
         if (world == null) {
             return;
         }
-        world.notifyNeighborsOfStateChange(getPos(), world.getBlockState(getPos()).getBlock(), false);
+        world.notifyNeighborsOfStateChange(
+            getPos(),
+            world.getBlockState(getPos())
+                .getBlock(),
+            false);
     }
 
     @Override

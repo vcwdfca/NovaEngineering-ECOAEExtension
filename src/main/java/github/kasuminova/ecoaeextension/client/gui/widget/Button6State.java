@@ -1,5 +1,7 @@
 package github.kasuminova.ecoaeextension.client.gui.widget;
 
+import java.util.Optional;
+
 import github.kasuminova.mmce.client.gui.util.MousePos;
 import github.kasuminova.mmce.client.gui.util.RenderPos;
 import github.kasuminova.mmce.client.gui.util.RenderSize;
@@ -7,14 +9,13 @@ import github.kasuminova.mmce.client.gui.util.TextureProperties;
 import github.kasuminova.mmce.client.gui.widget.Button5State;
 import github.kasuminova.mmce.client.gui.widget.base.WidgetGui;
 
-import java.util.Optional;
-
 public class Button6State extends Button5State {
 
     protected TextureProperties clickedMouseDownTexture = TextureProperties.EMPTY;
 
     @Override
-    public void render(final WidgetGui gui, final RenderSize renderSize, final RenderPos renderPos, final MousePos mousePos) {
+    public void render(final WidgetGui gui, final RenderSize renderSize, final RenderPos renderPos,
+        final MousePos mousePos) {
         if (!isVisible()) {
             return;
         }
@@ -50,7 +51,8 @@ public class Button6State extends Button5State {
     }
 
     public Button6State setClickedMouseDownTexture(final TextureProperties clickedMouseDownTexture) {
-        this.clickedMouseDownTexture = Optional.ofNullable(clickedMouseDownTexture).orElse(TextureProperties.EMPTY);
+        this.clickedMouseDownTexture = Optional.ofNullable(clickedMouseDownTexture)
+            .orElse(TextureProperties.EMPTY);
         return this;
     }
 

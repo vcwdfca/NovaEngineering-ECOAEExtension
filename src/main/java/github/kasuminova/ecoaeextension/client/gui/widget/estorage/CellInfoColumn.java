@@ -1,16 +1,16 @@
 package github.kasuminova.ecoaeextension.client.gui.widget.estorage;
 
+import java.util.Iterator;
+
+import github.kasuminova.ecoaeextension.client.gui.GuiEStorageController;
+import github.kasuminova.ecoaeextension.client.gui.widget.estorage.event.ESGUIDataUpdateEvent;
+import github.kasuminova.ecoaeextension.common.container.data.EStorageCellData;
 import github.kasuminova.mmce.client.gui.util.MousePos;
 import github.kasuminova.mmce.client.gui.util.RenderPos;
 import github.kasuminova.mmce.client.gui.widget.base.DynamicWidget;
 import github.kasuminova.mmce.client.gui.widget.base.WidgetGui;
 import github.kasuminova.mmce.client.gui.widget.container.ScrollingColumn;
 import github.kasuminova.mmce.client.gui.widget.event.GuiEvent;
-import github.kasuminova.ecoaeextension.client.gui.GuiEStorageController;
-import github.kasuminova.ecoaeextension.client.gui.widget.estorage.event.ESGUIDataUpdateEvent;
-import github.kasuminova.ecoaeextension.common.container.data.EStorageCellData;
-
-import java.util.Iterator;
 
 public class CellInfoColumn extends ScrollingColumn {
 
@@ -36,7 +36,8 @@ public class CellInfoColumn extends ScrollingColumn {
     public boolean onGuiEvent(final GuiEvent event) {
         if (event instanceof ESGUIDataUpdateEvent) {
             getWidgets().clear();
-            for (Iterator<EStorageCellData> it = controllerGUI.getCellDataList().iterator(); it.hasNext(); ) {
+            for (Iterator<EStorageCellData> it = controllerGUI.getCellDataList()
+                .iterator(); it.hasNext();) {
                 final EStorageCellData data = it.next();
                 EStorageCellInfo info = new EStorageCellInfo(data);
                 if (!it.hasNext()) {

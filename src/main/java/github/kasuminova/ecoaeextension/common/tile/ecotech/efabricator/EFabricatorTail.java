@@ -6,8 +6,7 @@ public class EFabricatorTail extends EFabricatorPart {
 
     protected boolean formed = false;
 
-    public EFabricatorTail() {
-    }
+    public EFabricatorTail() {}
 
     public boolean isFormed() {
         return formed;

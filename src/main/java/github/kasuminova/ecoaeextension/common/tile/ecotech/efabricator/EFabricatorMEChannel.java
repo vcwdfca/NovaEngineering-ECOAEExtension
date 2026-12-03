@@ -1,5 +1,17 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator;
 
+import java.util.EnumSet;
+import java.util.List;
+
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.inventory.Container;
+import net.minecraft.inventory.InventoryCrafting;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumFacing;
+import net.minecraftforge.common.util.Constants;
+
 import ae2.api.crafting.IAssemblerPattern;
 import ae2.api.crafting.IPatternDetails;
 import ae2.api.networking.GridFlags;
@@ -11,27 +23,19 @@ import ae2.api.networking.IManagedGridNode;
 import ae2.api.networking.crafting.ICraftingProvider;
 import ae2.api.networking.security.IActionHost;
 import ae2.api.networking.security.IActionSource;
-import ae2.api.stacks.KeyCounter;
 import ae2.api.stacks.GenericStack;
+import ae2.api.stacks.KeyCounter;
 import ae2.api.util.AECableType;
 import github.kasuminova.ecoaeextension.common.block.ecotech.efabricator.BlockEFabricatorMEChannel;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.ManagedMeChannel;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.inventory.Container;
-import net.minecraft.inventory.InventoryCrafting;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumFacing;
-import net.minecraftforge.common.util.Constants;
 
-import java.util.EnumSet;
-import java.util.List;
+public class EFabricatorMEChannel extends EFabricatorPart
+    implements ICraftingProvider, IActionHost, IInWorldGridNodeHost, ManagedMeChannel {
 
-public class EFabricatorMEChannel extends EFabricatorPart implements ICraftingProvider, IActionHost, IInWorldGridNodeHost, ManagedMeChannel {
     private static final String NODE_TAG = "channel";
     private static final IGridNodeListener<EFabricatorMEChannel> NODE_LISTENER = new IGridNodeListener<>() {
+
         @Override
         public void onSaveChanges(EFabricatorMEChannel channel, IGridNode node) {
             channel.markDirty();
@@ -49,11 +53,11 @@ public class EFabricatorMEChannel extends EFabricatorPart implements ICraftingPr
 
     private IManagedGridNode newManagedNode() {
         return GridHelper.createManagedNode(this, NODE_LISTENER)
-                .setTagName(NODE_TAG)
-                .setInWorldNode(true)
-                .setExposedOnSides(EnumSet.allOf(EnumFacing.class))
-                .setFlags(GridFlags.REQUIRE_CHANNEL, GridFlags.DENSE_CAPACITY)
-                .addService(ICraftingProvider.class, this);
+            .setTagName(NODE_TAG)
+            .setInWorldNode(true)
+            .setExposedOnSides(EnumSet.allOf(EnumFacing.class))
+            .setFlags(GridFlags.REQUIRE_CHANNEL, GridFlags.DENSE_CAPACITY)
+            .addService(ICraftingProvider.class, this);
     }
 
     @Override
@@ -72,7 +76,9 @@ public class EFabricatorMEChannel extends EFabricatorPart implements ICraftingPr
 
     public ItemStack getVisualItemStack() {
         EFabricatorController controller = getController();
-        return new ItemStack(Item.getItemFromBlock(controller == null ? BlockEFabricatorMEChannel.INSTANCE : controller.getParentController()));
+        return new ItemStack(
+            Item.getItemFromBlock(
+                controller == null ? BlockEFabricatorMEChannel.INSTANCE : controller.getParentController()));
     }
 
     public void refreshCraftingProvider() {
@@ -95,13 +101,18 @@ public class EFabricatorMEChannel extends EFabricatorPart implements ICraftingPr
     @Override
     public boolean pushPattern(IPatternDetails pattern, KeyCounter[] inputs, int multiplier) {
         EFabricatorController controller = getController();
-        if (controller == null || !mainNode.isActive() || multiplier < 1
-                || multiplier > controller.getAvailableQueueSpace() || !(pattern instanceof IAssemblerPattern assembler)
-                || !offersPattern(controller, pattern)) {
+        if (
+            controller == null || !mainNode.isActive()
+                || multiplier < 1
+                || multiplier > controller.getAvailableQueueSpace()
+                || !(pattern instanceof IAssemblerPattern assembler)
+                || !offersPattern(controller, pattern)
+        ) {
             return false;
         }
 
         InventoryCrafting grid = new InventoryCrafting(new Container() {
+
             @Override
             public boolean canInteractWith(EntityPlayer player) {
                 return false;
@@ -129,9 +140,12 @@ public class EFabricatorMEChannel extends EFabricatorPart implements ICraftingPr
             GenericStack remainder = GenericStack.fromItemStack(stack);
             if (remainder != null) products.add(remainder);
         }
-        if (controller != getController() || !mainNode.isActive() || !offersPattern(controller, pattern)
+        if (
+            controller != getController() || !mainNode.isActive()
+                || !offersPattern(controller, pattern)
                 || !EFabricatorWorker.CraftWork.validProducts(products, multiplier)
-                || !controller.offerWork(new EFabricatorWorker.CraftWork(products, multiplier))) return false;
+                || !controller.offerWork(new EFabricatorWorker.CraftWork(products, multiplier))
+        ) return false;
         for (var counter : inputs) counter.clear();
         return true;
     }
@@ -152,7 +166,8 @@ public class EFabricatorMEChannel extends EFabricatorPart implements ICraftingPr
     public int getMaxPatternPushMultiplier(IPatternDetails pattern, int limit) {
         EFabricatorController controller = getController();
         return controller != null && mainNode.isActive() && canMergePatternPush(pattern)
-                ? Math.min(limit, controller.getAvailableQueueSpace()) : 0;
+            ? Math.min(limit, controller.getAvailableQueueSpace())
+            : 0;
     }
 
     public boolean insertPattern(ItemStack patternStack) {
@@ -186,7 +201,10 @@ public class EFabricatorMEChannel extends EFabricatorPart implements ICraftingPr
         super.readCustomNBT(compound);
         retainedNodeData = new NBTTagCompound();
         if (compound.hasKey(NODE_TAG, Constants.NBT.TAG_COMPOUND)) {
-            retainedNodeData.setTag(NODE_TAG, compound.getCompoundTag(NODE_TAG).copy());
+            retainedNodeData.setTag(
+                NODE_TAG,
+                compound.getCompoundTag(NODE_TAG)
+                    .copy());
         }
     }
 
@@ -196,7 +214,10 @@ public class EFabricatorMEChannel extends EFabricatorPart implements ICraftingPr
         if (mainNode.isReady()) {
             mainNode.saveToNBT(compound);
         } else if (retainedNodeData != null && retainedNodeData.hasKey(NODE_TAG)) {
-            compound.setTag(NODE_TAG, retainedNodeData.getCompoundTag(NODE_TAG).copy());
+            compound.setTag(
+                NODE_TAG,
+                retainedNodeData.getCompoundTag(NODE_TAG)
+                    .copy());
         }
     }
 

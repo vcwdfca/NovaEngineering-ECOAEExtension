@@ -7,7 +7,6 @@ public enum Levels {
     L9,
     L11;
 
-    Levels() {
-    }
+    Levels() {}
 
 }

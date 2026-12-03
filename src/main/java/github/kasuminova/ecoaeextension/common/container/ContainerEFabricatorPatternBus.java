@@ -1,12 +1,13 @@
 package github.kasuminova.ecoaeextension.common.container;
 
+import net.minecraft.entity.player.EntityPlayer;
+
 import ae2.api.inventories.InternalInventory;
 import ae2.container.AEBaseContainer;
 import ae2.container.SlotSemantics;
 import ae2.container.slot.AppEngSlot;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorPatternBus;
 import lombok.Getter;
-import net.minecraft.entity.player.EntityPlayer;
 
 public class ContainerEFabricatorPatternBus extends AEBaseContainer {
 
@@ -25,11 +26,11 @@ public class ContainerEFabricatorPatternBus extends AEBaseContainer {
         InternalInventory patterns = owner.getPatterns();
         for (int row = 0; row < ROWS; row++) {
             for (int col = 0; col < COLS; col++) {
-                this.addSlotToContainer(new AppEngSlot(patterns, (row * COLS) + col,
-                        8 + (col * 18), 28 + (row * 18)), SlotSemantics.ENCODED_PATTERN);
+                this.addSlotToContainer(
+                    new AppEngSlot(patterns, (row * COLS) + col, 8 + (col * 18), 28 + (row * 18)),
+                    SlotSemantics.ENCODED_PATTERN);
             }
         }
     }
-
 
 }

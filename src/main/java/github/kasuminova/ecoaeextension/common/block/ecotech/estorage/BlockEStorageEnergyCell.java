@@ -1,10 +1,8 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.estorage;
 
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.EnergyCellStatus;
-import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
-import github.kasuminova.ecoaeextension.common.core.CreativeTabNovaEng;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.EStorageEnergyCell;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockStateContainer;
@@ -21,11 +19,15 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.EnergyCellStatus;
+import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
+import github.kasuminova.ecoaeextension.common.core.CreativeTabNovaEng;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.EStorageEnergyCell;
 
 @SuppressWarnings("deprecation")
 public class BlockEStorageEnergyCell extends BlockEStoragePart {
+
     public static final BlockEStorageEnergyCell L4 = new BlockEStorageEnergyCell("l4", 10_000_000D);
     public static final BlockEStorageEnergyCell L6 = new BlockEStorageEnergyCell("l6", 100_000_000D);
     public static final BlockEStorageEnergyCell L9 = new BlockEStorageEnergyCell("l9", 1_000_000_000D);
@@ -39,10 +41,10 @@ public class BlockEStorageEnergyCell extends BlockEStoragePart {
         this.setSoundType(SoundType.METAL);
         this.setHarvestLevel("pickaxe", 2);
         this.setCreativeTab(CreativeTabNovaEng.INSTANCE);
-        this.setDefaultState(this.blockState.getBaseState()
+        this.setDefaultState(
+            this.blockState.getBaseState()
                 .withProperty(FacingProp.HORIZONTALS, EnumFacing.NORTH)
-                .withProperty(EnergyCellStatus.STATUS, EnergyCellStatus.EMPTY)
-        );
+                .withProperty(EnergyCellStatus.STATUS, EnergyCellStatus.EMPTY));
         this.setRegistryName(new ResourceLocation(ECOAEExtension.MOD_ID, "estorage_energy_cell_" + level));
         this.setTranslationKey(ECOAEExtension.MOD_ID + '.' + "estorage_energy_cell_" + level);
         this.maxEnergyStore = maxEnergyStore;
@@ -62,12 +64,13 @@ public class BlockEStorageEnergyCell extends BlockEStoragePart {
 
     @Override
     public int getLightValue(@Nonnull final IBlockState state) {
-        return state.getValue(EnergyCellStatus.STATUS).ordinal() * 2;
+        return state.getValue(EnergyCellStatus.STATUS)
+            .ordinal() * 2;
     }
 
     @Override
-    public void dropBlockAsItemWithChance(@Nonnull final World worldIn, @Nonnull final BlockPos pos, @Nonnull final IBlockState state, final float chance, final int fortune) {
-    }
+    public void dropBlockAsItemWithChance(@Nonnull final World worldIn, @Nonnull final BlockPos pos,
+        @Nonnull final IBlockState state, final float chance, final int fortune) {}
 
     @Override
     public void breakBlock(final World world,
@@ -97,24 +100,34 @@ public class BlockEStorageEnergyCell extends BlockEStoragePart {
     }
 
     @Nonnull
-    public IBlockState getStateForPlacement(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
-        return this.getDefaultState().withProperty(FacingProp.HORIZONTALS, placer.getHorizontalFacing().getOpposite());
+    public IBlockState getStateForPlacement(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing facing,
+        float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
+        return this.getDefaultState()
+            .withProperty(
+                FacingProp.HORIZONTALS,
+                placer.getHorizontalFacing()
+                    .getOpposite());
     }
 
     public int getMetaFromState(IBlockState state) {
-        return state.getValue(FacingProp.HORIZONTALS).getHorizontalIndex();
+        return state.getValue(FacingProp.HORIZONTALS)
+            .getHorizontalIndex();
     }
 
     @Nonnull
     public IBlockState getStateFromMeta(int meta) {
-        return this.getDefaultState().withProperty(FacingProp.HORIZONTALS, EnumFacing.byHorizontalIndex(meta));
+        return this.getDefaultState()
+            .withProperty(FacingProp.HORIZONTALS, EnumFacing.byHorizontalIndex(meta));
     }
 
     @Nonnull
     @Override
-    public IBlockState getActualState(@Nonnull final IBlockState state, @Nonnull final IBlockAccess world, @Nonnull final BlockPos pos) {
+    public IBlockState getActualState(@Nonnull final IBlockState state, @Nonnull final IBlockAccess world,
+        @Nonnull final BlockPos pos) {
         if (world.getTileEntity(pos) instanceof EStorageEnergyCell cell) {
-            return state.withProperty(EnergyCellStatus.STATUS, EStorageEnergyCell.getStatusFromFillFactor(cell.getFillFactor()));
+            return state.withProperty(
+                EnergyCellStatus.STATUS,
+                EStorageEnergyCell.getStatusFromFillFactor(cell.getFillFactor()));
         }
         return super.getActualState(state, world, pos);
     }

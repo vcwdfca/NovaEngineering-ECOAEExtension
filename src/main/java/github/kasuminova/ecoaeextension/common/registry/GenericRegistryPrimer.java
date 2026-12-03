@@ -1,19 +1,20 @@
 package github.kasuminova.ecoaeextension.common.registry;
 
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import net.minecraftforge.registries.IForgeRegistry;
-import net.minecraftforge.registries.IForgeRegistryEntry;
-
 import java.lang.reflect.Type;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+import net.minecraftforge.registries.IForgeRegistry;
+import net.minecraftforge.registries.IForgeRegistryEntry;
+
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+
 public class GenericRegistryPrimer {
+
     public static final GenericRegistryPrimer INSTANCE = new GenericRegistryPrimer();
 
-    private GenericRegistryPrimer() {
-    }
+    private GenericRegistryPrimer() {}
 
     private final Map<Type, List<IForgeRegistryEntry<?>>> primed = new Object2ObjectOpenHashMap<>();
 
@@ -32,7 +33,8 @@ public class GenericRegistryPrimer {
         primed.remove(type);
     }
 
-    public <T extends IForgeRegistryEntry<T>> void fillRegistry(Class<T> registrySuperType, IForgeRegistry<T> forgeRegistry) {
+    public <T extends IForgeRegistryEntry<T>> void fillRegistry(Class<T> registrySuperType,
+        IForgeRegistry<T> forgeRegistry) {
         List<?> entries = getEntries(registrySuperType);
         if (entries != null) {
             entries.forEach((e) -> forgeRegistry.register((T) e));

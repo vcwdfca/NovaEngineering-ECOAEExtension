@@ -1,5 +1,22 @@
 package github.kasuminova.ecoaeextension.common.registry;
 
+import static hellfirepvp.modularmachinery.common.registry.RegistryBlocks.pendingIBlockColorBlocks;
+
+import java.util.List;
+import java.util.Objects;
+
+import net.minecraft.block.Block;
+import net.minecraft.client.renderer.block.model.ModelBakery;
+import net.minecraft.client.renderer.block.model.ModelResourceLocation;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemBlock;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.client.model.ModelLoader;
+import net.minecraftforge.event.RegistryEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.registry.GameRegistry;
+
 import github.kasuminova.ecoaeextension.ECOAEExtension;
 import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.*;
 import github.kasuminova.ecoaeextension.common.block.ecotech.efabricator.*;
@@ -20,26 +37,11 @@ import hellfirepvp.modularmachinery.common.block.BlockMachineComponent;
 import hellfirepvp.modularmachinery.common.item.ItemBlockCustomName;
 import hellfirepvp.modularmachinery.common.item.ItemBlockMachineComponent;
 import hellfirepvp.modularmachinery.common.item.ItemBlockMachineComponentCustomName;
-import net.minecraft.block.Block;
-import net.minecraft.client.renderer.block.model.ModelBakery;
-import net.minecraft.client.renderer.block.model.ModelResourceLocation;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemBlock;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.client.model.ModelLoader;
-import net.minecraftforge.event.RegistryEvent;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.common.registry.GameRegistry;
-
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import java.util.List;
-import java.util.Objects;
 
-import static hellfirepvp.modularmachinery.common.registry.RegistryBlocks.pendingIBlockColorBlocks;
-
-@SuppressWarnings({"MethodMayBeStatic", "UnusedReturnValue"})
+@SuppressWarnings({ "MethodMayBeStatic", "UnusedReturnValue" })
 public class RegistryBlocks {
+
     public static final List<Block> BLOCK_MODEL_TO_REGISTER = new ObjectArrayList<>();
 
     @SubscribeEvent
@@ -49,7 +51,10 @@ public class RegistryBlocks {
         registerBlocks();
         registerTileEntities();
 
-        GenericRegistryPrimer.INSTANCE.fillRegistry(event.getRegistry().getRegistrySuperType(), event.getRegistry());
+        GenericRegistryPrimer.INSTANCE.fillRegistry(
+            event.getRegistry()
+                .getRegistrySuperType(),
+            event.getRegistry());
     }
 
     public static void registerBlocks() {
@@ -74,9 +79,9 @@ public class RegistryBlocks {
         prepareItemBlockRegister(new ItemEFabricatorParallelProc(registerBlock(BlockEFabricatorParallelProc.L9)));
         prepareItemBlockRegister(new ItemEFabricatorMEChannel(registerBlock(BlockEFabricatorMEChannel.INSTANCE)));
         // 烂了，模型作者自己都修不好。
-//        prepareItemBlockRegister(registerBlock(BlockEFabricatorTail.L4));
-//        prepareItemBlockRegister(registerBlock(BlockEFabricatorTail.L6));
-//        prepareItemBlockRegister(registerBlock(BlockEFabricatorTail.L9));
+        // prepareItemBlockRegister(registerBlock(BlockEFabricatorTail.L4));
+        // prepareItemBlockRegister(registerBlock(BlockEFabricatorTail.L6));
+        // prepareItemBlockRegister(registerBlock(BlockEFabricatorTail.L9));
         prepareItemBlockRegister(new ItemEFabricatorPatternBus(registerBlock(BlockEFabricatorPatternBus.INSTANCE)));
         prepareItemBlockRegister(new ItemEFabricatorWorker(registerBlock(BlockEFabricatorWorker.INSTANCE)));
         prepareItemBlockRegister(registerBlock(BlockEFabricatorVent.INSTANCE));
@@ -169,7 +174,8 @@ public class RegistryBlocks {
         ResourceLocation registryName = Objects.requireNonNull(block.getRegistryName());
         String translationKey = block.getTranslationKey();
 
-        item.setRegistryName(registryName).setTranslationKey(translationKey);
+        item.setRegistryName(registryName)
+            .setTranslationKey(translationKey);
         RegistryItems.ITEMS_TO_REGISTER.add(item);
         return item;
     }

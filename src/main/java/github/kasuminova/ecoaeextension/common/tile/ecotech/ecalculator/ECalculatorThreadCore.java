@@ -1,15 +1,17 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator;
 
-import github.kasuminova.mmce.common.util.Sides;
-import github.kasuminova.ecoaeextension.common.ecalculator.CalculatorCraftingCpu;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import java.util.List;
+
+import javax.annotation.Nonnull;
+
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.network.play.server.SPacketUpdateTileEntity;
 import net.minecraftforge.common.util.Constants;
 
-import javax.annotation.Nonnull;
-import java.util.List;
+import github.kasuminova.ecoaeextension.common.ecalculator.CalculatorCraftingCpu;
+import github.kasuminova.mmce.common.util.Sides;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 public class ECalculatorThreadCore extends ECalculatorPart {
 
@@ -22,8 +24,7 @@ public class ECalculatorThreadCore extends ECalculatorPart {
     protected int maxThreads = 0;
     protected int maxHyperThreads = 0;
 
-    public ECalculatorThreadCore() {
-    }
+    public ECalculatorThreadCore() {}
 
     public ECalculatorThreadCore(final int maxThreads, final int maxHyperThreads) {
         this.maxThreads = maxThreads;
@@ -76,7 +77,8 @@ public class ECalculatorThreadCore extends ECalculatorPart {
 
     public void recycleCompletedCpus() {
         for (int i = cpus.size() - 1; i >= 0; i--) {
-            cpus.get(i).recycleIfFinished();
+            cpus.get(i)
+                .recycleIfFinished();
         }
     }
 

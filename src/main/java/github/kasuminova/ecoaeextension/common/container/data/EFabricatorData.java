@@ -1,20 +1,18 @@
 package github.kasuminova.ecoaeextension.common.container.data;
 
-import github.kasuminova.ecoaeextension.common.block.ecotech.efabricator.prop.Levels;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.item.ItemStack;
-import net.minecraftforge.fml.common.network.ByteBufUtils;
-
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
 
-public record EFabricatorData(int length, boolean overclocked, boolean activeCooling,
-                              int maxParallelism,
-                              int coolant, int maxCoolant, int hotCoolant, int maxHotCoolant,
-                              int energyStored, long totalCrafted,
-                              Levels level,
-                              List<WorkerStatus> workers) {
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.fml.common.network.ByteBufUtils;
+
+import github.kasuminova.ecoaeextension.common.block.ecotech.efabricator.prop.Levels;
+import io.netty.buffer.ByteBuf;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+
+public record EFabricatorData(int length, boolean overclocked, boolean activeCooling, int maxParallelism, int coolant,
+    int maxCoolant, int hotCoolant, int maxHotCoolant, int energyStored, long totalCrafted, Levels level,
+    List<WorkerStatus> workers) {
 
     public void write(final ByteBuf buf) {
         buf.writeInt(length);
@@ -48,12 +46,23 @@ public record EFabricatorData(int length, boolean overclocked, boolean activeCoo
         Levels level = Levels.values()[buf.readByte()];
         List<WorkerStatus> workers = new ObjectArrayList<>(len);
         IntStream.range(0, len)
-                .mapToObj(i -> ByteBufUtils.readItemStack(buf))
-                .forEach(crafting -> workers.add(new WorkerStatus(crafting, buf.readInt())));
-        return new EFabricatorData(len, overclocked, activeCooling, maxParallelism, coolant, maxCoolant, hotCoolant, maxHotCoolant, energyStored, totalCrafted, level, workers);
+            .mapToObj(i -> ByteBufUtils.readItemStack(buf))
+            .forEach(crafting -> workers.add(new WorkerStatus(crafting, buf.readInt())));
+        return new EFabricatorData(
+            len,
+            overclocked,
+            activeCooling,
+            maxParallelism,
+            coolant,
+            maxCoolant,
+            hotCoolant,
+            maxHotCoolant,
+            energyStored,
+            totalCrafted,
+            level,
+            workers);
     }
 
-    public record WorkerStatus(ItemStack crafting, int queueLength) {
-    }
+    public record WorkerStatus(ItemStack crafting, int queueLength) {}
 
 }

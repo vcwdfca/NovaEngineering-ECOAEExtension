@@ -1,9 +1,9 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop;
 
+import javax.annotation.Nonnull;
+
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.util.IStringSerializable;
-
-import javax.annotation.Nonnull;
 
 public enum ThreadCoreStatus implements IStringSerializable {
 

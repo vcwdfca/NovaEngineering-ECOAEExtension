@@ -1,13 +1,13 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.efabricator;
 
+import javax.annotation.Nonnull;
+
 import net.minecraft.block.BlockContainer;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumBlockRenderType;
-
-import javax.annotation.Nonnull;
 
 @SuppressWarnings("deprecation")
 public abstract class BlockEFabricatorPart extends BlockContainer {

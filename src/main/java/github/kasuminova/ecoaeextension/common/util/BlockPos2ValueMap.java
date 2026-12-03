@@ -1,12 +1,15 @@
 package github.kasuminova.ecoaeextension.common.util;
 
-import com.google.common.collect.Iterators;
-import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import net.minecraft.util.math.BlockPos;
+import java.util.*;
 
 import javax.annotation.Nonnull;
-import java.util.*;
+
+import net.minecraft.util.math.BlockPos;
+
+import com.google.common.collect.Iterators;
+
+import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 
 public class BlockPos2ValueMap<V> implements Map<BlockPos, V> {
 
@@ -97,7 +100,7 @@ public class BlockPos2ValueMap<V> implements Map<BlockPos, V> {
 
     @Override
     public boolean equals(final Object o) {
-        if (o instanceof BlockPos2ValueMap<?> map) {
+        if (o instanceof BlockPos2ValueMap<?>map) {
             return internal.equals(map.internal);
         }
         return false;
@@ -109,6 +112,7 @@ public class BlockPos2ValueMap<V> implements Map<BlockPos, V> {
     }
 
     public class EntrySet extends AbstractSet<Map.Entry<BlockPos, V>> {
+
         @Override
         public int size() {
             return internal.size();
@@ -122,7 +126,10 @@ public class BlockPos2ValueMap<V> implements Map<BlockPos, V> {
         @Nonnull
         @Override
         public Iterator<Map.Entry<BlockPos, V>> iterator() {
-            return Iterators.transform(internal.long2ObjectEntrySet().iterator(), Entry::new);
+            return Iterators.transform(
+                internal.long2ObjectEntrySet()
+                    .iterator(),
+                Entry::new);
         }
     }
 
@@ -142,6 +149,7 @@ public class BlockPos2ValueMap<V> implements Map<BlockPos, V> {
     }
 
     public static class Entry<V> implements Map.Entry<BlockPos, V> {
+
         private final Long2ObjectMap.Entry<V> parent;
 
         public Entry(Long2ObjectMap.Entry<V> parent) {

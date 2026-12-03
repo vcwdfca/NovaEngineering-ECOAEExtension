@@ -1,5 +1,11 @@
 package github.kasuminova.ecoaeextension.client.gui.widget.estorage;
 
+import java.util.Collections;
+
+import net.minecraft.client.resources.I18n;
+
+import org.lwjgl.input.Keyboard;
+
 import github.kasuminova.ecoaeextension.client.gui.GuiEStorageController;
 import github.kasuminova.ecoaeextension.client.gui.widget.estorage.event.ESGUIDataUpdateEvent;
 import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStorageType;
@@ -12,12 +18,9 @@ import github.kasuminova.mmce.client.gui.widget.base.WidgetGui;
 import github.kasuminova.mmce.client.gui.widget.container.Row;
 import github.kasuminova.mmce.client.gui.widget.event.GuiEvent;
 import hellfirepvp.modularmachinery.common.base.Mods;
-import net.minecraft.client.resources.I18n;
-import org.lwjgl.input.Keyboard;
-
-import java.util.Collections;
 
 public class EStorageGraph extends Row {
+
     protected final GuiEStorageController controllerGUI;
     protected final EStorageGraphBar graphBar;
 
@@ -56,23 +59,18 @@ public class EStorageGraph extends Row {
     public class FluidGraph extends Graph {
 
         public FluidGraph(final EStorageGraph graphParent) {
-            super(graphParent,
-                    10, 32,
-                    60, 16,
-                    2,
-                    6, 225,
-                    60, 6,
-                    true, false);
+            super(graphParent, 10, 32, 60, 16, 2, 6, 225, 60, 6, true, false);
         }
 
         @Override
         public void update(final WidgetGui gui) {
             super.update(gui);
             if (!value.isAnimFinished()) {
-                label.setContents(Collections.singletonList(
-                        I18n.format("gui.estorage_controller.graph.fluid.percent",
-                                NovaEngUtils.formatDouble(value.get() * 100, 1)))
-                );
+                label.setContents(
+                    Collections.singletonList(
+                        I18n.format(
+                            "gui.estorage_controller.graph.fluid.percent",
+                            NovaEngUtils.formatDouble(value.get() * 100, 1))));
             }
         }
 
@@ -98,23 +96,18 @@ public class EStorageGraph extends Row {
     public class ItemGraph extends Graph {
 
         public ItemGraph(final EStorageGraph graphParent) {
-            super(graphParent,
-                    9, 51,
-                    65, 16,
-                    2,
-                    1, 232,
-                    65, 6,
-                    true, false);
+            super(graphParent, 9, 51, 65, 16, 2, 1, 232, 65, 6, true, false);
         }
 
         @Override
         public void update(final WidgetGui gui) {
             super.update(gui);
             if (!value.isAnimFinished()) {
-                label.setContents(Collections.singletonList(
-                        I18n.format("gui.estorage_controller.graph.item.percent",
-                                NovaEngUtils.formatDouble(value.get() * 100, 1)))
-                );
+                label.setContents(
+                    Collections.singletonList(
+                        I18n.format(
+                            "gui.estorage_controller.graph.item.percent",
+                            NovaEngUtils.formatDouble(value.get() * 100, 1))));
             }
         }
 
@@ -140,23 +133,18 @@ public class EStorageGraph extends Row {
     public class GasGraph extends Graph {
 
         public GasGraph(final EStorageGraph graphParent) {
-            super(graphParent,
-                    10, 70,
-                    60, 16,
-                    2,
-                    1, 232,
-                    65, 6,
-                    true, false);
+            super(graphParent, 10, 70, 60, 16, 2, 1, 232, 65, 6, true, false);
         }
 
         @Override
         public void update(final WidgetGui gui) {
             super.update(gui);
             if (!value.isAnimFinished()) {
-                label.setContents(Collections.singletonList(
-                        I18n.format("gui.estorage_controller.graph.gas.percent",
-                                NovaEngUtils.formatDouble(value.get() * 100, 1)))
-                );
+                label.setContents(
+                    Collections.singletonList(
+                        I18n.format(
+                            "gui.estorage_controller.graph.gas.percent",
+                            NovaEngUtils.formatDouble(value.get() * 100, 1))));
             }
         }
 
@@ -182,25 +170,21 @@ public class EStorageGraph extends Row {
     public class TotalGraph extends Graph {
 
         public TotalGraph(final EStorageGraph graphParent) {
-            super(graphParent,
-                    8, getMekEngLoad() ? 70 + 19 : 70,
-                    64, 16,
-                    2,
-                    2, 239,
-                    64, 6,
-                    true, false);
+            super(graphParent, 8, getMekEngLoad() ? 70 + 19 : 70, 64, 16, 2, 2, 239, 64, 6, true, false);
             focused = true;
-            graphParent.getGraphBar().setPercentage(value, false);
+            graphParent.getGraphBar()
+                .setPercentage(value, false);
         }
 
         @Override
         public void update(final WidgetGui gui) {
             super.update(gui);
             if (!value.isAnimFinished()) {
-                label.setContents(Collections.singletonList(
-                        I18n.format("gui.estorage_controller.graph.total.percent",
-                                NovaEngUtils.formatDouble(value.get() * 100, 1)))
-                );
+                label.setContents(
+                    Collections.singletonList(
+                        I18n.format(
+                            "gui.estorage_controller.graph.total.percent",
+                            NovaEngUtils.formatDouble(value.get() * 100, 1))));
             }
         }
 
@@ -227,25 +211,19 @@ public class EStorageGraph extends Row {
         protected final AnimationValue totalMaxFluidTypes = AnimationValue.ofFinished(0, 500, .25, .1, .25, 1);
 
         public FluidTypeGraph(final EStorageGraph graphParent) {
-            super(graphParent,
-                    85, 46,
-                    60, 16,
-                    1,
-                    1, 197,
-                    60, 6,
-                    false, false);
+            super(graphParent, 85, 46, 60, 16, 1, 1, 197, 60, 6, false, false);
         }
 
         @Override
         public void update(final WidgetGui gui) {
             super.update(gui);
             if (!value.isAnimFinished()) {
-                label.setContents(Collections.singletonList(
-                        I18n.format("gui.estorage_controller.graph.fluid_type",
-                                NovaEngUtils.formatNumber((long) totalUsedFluidTypes.get(), 1),
-                                NovaEngUtils.formatNumber((long) totalMaxFluidTypes.get(), 1)
-                        ))
-                );
+                label.setContents(
+                    Collections.singletonList(
+                        I18n.format(
+                            "gui.estorage_controller.graph.fluid_type",
+                            NovaEngUtils.formatNumber((long) totalUsedFluidTypes.get(), 1),
+                            NovaEngUtils.formatNumber((long) totalMaxFluidTypes.get(), 1))));
             }
         }
 
@@ -274,25 +252,19 @@ public class EStorageGraph extends Row {
         protected final AnimationValue totalMaxItemTypes = AnimationValue.ofFinished(0, 500, .25, .1, .25, 1);
 
         public ItemTypeGraph(final EStorageGraph graphParent) {
-            super(graphParent,
-                    82, 29,
-                    59, 16,
-                    1,
-                    1, 197,
-                    59, 6,
-                    false, false);
+            super(graphParent, 82, 29, 59, 16, 1, 1, 197, 59, 6, false, false);
         }
 
         @Override
         public void update(final WidgetGui gui) {
             super.update(gui);
             if (!value.isAnimFinished()) {
-                label.setContents(Collections.singletonList(
-                        I18n.format("gui.estorage_controller.graph.item_type",
-                                NovaEngUtils.formatNumber((long) totalUsedItemTypes.get(), 1),
-                                NovaEngUtils.formatNumber((long) totalMaxItemTypes.get(), 1)
-                        ))
-                );
+                label.setContents(
+                    Collections.singletonList(
+                        I18n.format(
+                            "gui.estorage_controller.graph.item_type",
+                            NovaEngUtils.formatNumber((long) totalUsedItemTypes.get(), 1),
+                            NovaEngUtils.formatNumber((long) totalMaxItemTypes.get(), 1))));
             }
         }
 
@@ -321,25 +293,19 @@ public class EStorageGraph extends Row {
         protected final AnimationValue totalMaxGasTypes = AnimationValue.ofFinished(0, 500, .25, .1, .25, 1);
 
         public GasTypeGraph(final EStorageGraph graphParent) {
-            super(graphParent,
-                    82, 63,
-                    59, 16,
-                    1,
-                    1, 197,
-                    59, 6,
-                    false, false);
+            super(graphParent, 82, 63, 59, 16, 1, 1, 197, 59, 6, false, false);
         }
 
         @Override
         public void update(final WidgetGui gui) {
             super.update(gui);
             if (!value.isAnimFinished()) {
-                label.setContents(Collections.singletonList(
-                        I18n.format("gui.estorage_controller.graph.gas_type",
-                                NovaEngUtils.formatNumber((long) totalUsedGasTypes.get(), 1),
-                                NovaEngUtils.formatNumber((long) totalMaxGasTypes.get(), 1)
-                        ))
-                );
+                label.setContents(
+                    Collections.singletonList(
+                        I18n.format(
+                            "gui.estorage_controller.graph.gas_type",
+                            NovaEngUtils.formatNumber((long) totalUsedGasTypes.get(), 1),
+                            NovaEngUtils.formatNumber((long) totalMaxGasTypes.get(), 1))));
             }
         }
 
@@ -367,23 +333,18 @@ public class EStorageGraph extends Row {
         protected final AnimationValue energyConsumePerTick = AnimationValue.ofFinished(0, 500, .25, .1, .25, 1);
 
         public EnergyUsageGraph(final EStorageGraph graphParent) {
-            super(graphParent,
-                    83, getMekEngLoad() ? 80 : 63,
-                    61, 16,
-                    1,
-                    1, 211,
-                    61, 6,
-                    false, false);
+            super(graphParent, 83, getMekEngLoad() ? 80 : 63, 61, 16, 1, 1, 211, 61, 6, false, false);
         }
 
         @Override
         public void update(final WidgetGui gui) {
             super.update(gui);
             if (!value.isAnimFinished()) {
-                label.setContents(Collections.singletonList(
-                        I18n.format("gui.estorage_controller.graph.energy_usage",
-                                NovaEngUtils.formatNumber((long) energyConsumePerTick.get())))
-                );
+                label.setContents(
+                    Collections.singletonList(
+                        I18n.format(
+                            "gui.estorage_controller.graph.energy_usage",
+                            NovaEngUtils.formatNumber((long) energyConsumePerTick.get()))));
             }
         }
 
@@ -405,40 +366,41 @@ public class EStorageGraph extends Row {
     }
 
     public class EnergyCapacityGraph extends Graph {
+
         protected final AnimationValue energyStored = AnimationValue.ofFinished(0, 500, .25, .1, .25, 1);
         protected final AnimationValue maxEnergyStore = AnimationValue.ofFinished(0, 500, .25, .1, .25, 1);
         protected boolean shiftDown = false;
 
         public EnergyCapacityGraph(final EStorageGraph graphParent) {
-            super(graphParent,
-                    83, getMekEngLoad() ? 97 : 80,
-                    60, 16,
-                    1,
-                    1, 218,
-                    60, 6,
-                    false, true);
+            super(graphParent, 83, getMekEngLoad() ? 97 : 80, 60, 16, 1, 1, 218, 60, 6, false, true);
         }
 
         @Override
         public void update(final WidgetGui gui) {
             super.update(gui);
-            if (value.isAnimFinished()
-                    && (!shiftDown || Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT))
-                    && ((shiftDown || !Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) && !Keyboard.isKeyDown(Keyboard.KEY_RSHIFT))) {
+            if (
+                value.isAnimFinished()
+                    && (!shiftDown || Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)
+                        || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT))
+                    && ((shiftDown || !Keyboard.isKeyDown(Keyboard.KEY_LSHIFT))
+                        && !Keyboard.isKeyDown(Keyboard.KEY_RSHIFT))
+            ) {
                 return;
             }
             shiftDown = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT);
             if (shiftDown) {
-                label.setContents(Collections.singletonList(
-                        I18n.format("gui.estorage_controller.graph.energy_stored",
-                                NovaEngUtils.formatNumber((long) energyStored.get()),
-                                NovaEngUtils.formatNumber((long) maxEnergyStore.get()))
-                ));
+                label.setContents(
+                    Collections.singletonList(
+                        I18n.format(
+                            "gui.estorage_controller.graph.energy_stored",
+                            NovaEngUtils.formatNumber((long) energyStored.get()),
+                            NovaEngUtils.formatNumber((long) maxEnergyStore.get()))));
             } else {
-                label.setContents(Collections.singletonList(
-                        I18n.format("gui.estorage_controller.graph.energy_stored.percent",
-                                NovaEngUtils.formatDouble(value.get() * 100, 1)))
-                );
+                label.setContents(
+                    Collections.singletonList(
+                        I18n.format(
+                            "gui.estorage_controller.graph.energy_stored.percent",
+                            NovaEngUtils.formatDouble(value.get() * 100, 1))));
             }
         }
 

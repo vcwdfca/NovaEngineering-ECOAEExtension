@@ -1,14 +1,8 @@
 package github.kasuminova.ecoaeextension.common.integration.theoneprobe;
 
-import ae2.api.stacks.GenericStack;
-import github.kasuminova.mmce.common.util.TimeRecorder;
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.crafttweaker.util.NovaEngUtils;
-import github.kasuminova.ecoaeextension.common.ecalculator.CalculatorCraftingCpu;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorController;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorThreadCore;
-import github.kasuminova.ecoaeextension.common.util.ColorUtils;
-import mcjty.theoneprobe.api.*;
+import java.awt.*;
+import java.util.List;
+
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -16,15 +10,22 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
 
-import java.awt.*;
-import java.util.List;
+import ae2.api.stacks.GenericStack;
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.crafttweaker.util.NovaEngUtils;
+import github.kasuminova.ecoaeextension.common.ecalculator.CalculatorCraftingCpu;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorController;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorThreadCore;
+import github.kasuminova.ecoaeextension.common.util.ColorUtils;
+import github.kasuminova.mmce.common.util.TimeRecorder;
+import mcjty.theoneprobe.api.*;
 
 public class ECalculatorInfoProvider implements IProbeInfoProvider {
 
     public static final ECalculatorInfoProvider INSTANCE = new ECalculatorInfoProvider();
 
-    public static final Color LOW_COLOR  = new Color(0xCC54FF9F);
-    public static final Color MID_COLOR  = new Color(0xCCFFFF00);
+    public static final Color LOW_COLOR = new Color(0xCC54FF9F);
+    public static final Color MID_COLOR = new Color(0xCCFFFF00);
     public static final Color FULL_COLOR = new Color(0xCCFF4500);
 
     private static final int CPU_USAGE_GREEN_THRESHOLD = 400;
@@ -35,8 +36,7 @@ public class ECalculatorInfoProvider implements IProbeInfoProvider {
     private static final int GLOBAL_CPU_USAGE_YELLOW_THRESHOLD = 4000;
     private static final int GLOBAL_CPU_USAGE_RED_THRESHOLD = 6000;
 
-    private ECalculatorInfoProvider() {
-    }
+    private ECalculatorInfoProvider() {}
 
     @Override
     public String getID() {
@@ -56,9 +56,9 @@ public class ECalculatorInfoProvider implements IProbeInfoProvider {
     private static void processThreadCoreInfo(final IProbeInfo probeInfo, final ECalculatorThreadCore threadCore) {
         final boolean online = threadCore.getController() != null;
         IProbeInfo box = newBox(probeInfo);
-        box.text("{*top.ecalculator.thread_core.status*}" +
-                (online ? "{*top.ecalculator.thread_core.status.online*}" : "{*top.ecalculator.thread_core.status.offline*}")
-        );
+        box.text(
+            "{*top.ecalculator.thread_core.status*}" + (online ? "{*top.ecalculator.thread_core.status.online*}"
+                : "{*top.ecalculator.thread_core.status.offline*}"));
         if (!online) {
             return;
         }
@@ -67,21 +67,34 @@ public class ECalculatorInfoProvider implements IProbeInfoProvider {
         final int maxThreads = threadCore.getMaxThreads();
         final int maxHyperThreads = threadCore.getMaxHyperThreads();
         float percent = (float) cpus.size() / (maxThreads + maxHyperThreads);
-        final int color = ColorUtils.getGradientColor(new Color[]{
-                LOW_COLOR, LOW_COLOR, LOW_COLOR, MID_COLOR, MID_COLOR, FULL_COLOR, FULL_COLOR
-        }, 0xCC, percent).getRGB();
-        final String progressStr = String.format("%s / %s %s(+%s)%s", cpus.size(), maxThreads, TextFormatting.YELLOW, maxHyperThreads, TextFormatting.RESET);
-        newBox(probeInfo).horizontal(probeInfo.defaultLayoutStyle().alignment(ElementAlignment.ALIGN_CENTER))
-                .text(TextFormatting.AQUA + "{*top.ecalculator.thread_core.threads*}")
-                .progress((int) (percent * 75), 75, probeInfo.defaultProgressStyle()
-                        .prefix(progressStr)
-                        .filledColor(color)
-                        .alternateFilledColor(darkenColor(color))
-                        .borderColor(lightenColor(color))
-                        .backgroundColor(0xFF000000)
-                        .numberFormat(NumberFormat.NONE)
-                        .width(75)
-                );
+        final int color = ColorUtils
+            .getGradientColor(
+                new Color[] { LOW_COLOR, LOW_COLOR, LOW_COLOR, MID_COLOR, MID_COLOR, FULL_COLOR, FULL_COLOR },
+                0xCC,
+                percent)
+            .getRGB();
+        final String progressStr = String.format(
+            "%s / %s %s(+%s)%s",
+            cpus.size(),
+            maxThreads,
+            TextFormatting.YELLOW,
+            maxHyperThreads,
+            TextFormatting.RESET);
+        newBox(probeInfo).horizontal(
+            probeInfo.defaultLayoutStyle()
+                .alignment(ElementAlignment.ALIGN_CENTER))
+            .text(TextFormatting.AQUA + "{*top.ecalculator.thread_core.threads*}")
+            .progress(
+                (int) (percent * 75),
+                75,
+                probeInfo.defaultProgressStyle()
+                    .prefix(progressStr)
+                    .filledColor(color)
+                    .alternateFilledColor(darkenColor(color))
+                    .borderColor(lightenColor(color))
+                    .backgroundColor(0xFF000000)
+                    .numberFormat(NumberFormat.NONE)
+                    .width(75));
 
         if (cpus.isEmpty()) {
             return;
@@ -96,16 +109,24 @@ public class ECalculatorInfoProvider implements IProbeInfoProvider {
             }
 
             final IProbeInfo taskBox = newBox(box).vertical();
-            IProbeInfo row = taskBox.horizontal(taskBox.defaultLayoutStyle().alignment(ElementAlignment.ALIGN_CENTER));
+            IProbeInfo row = taskBox.horizontal(
+                taskBox.defaultLayoutStyle()
+                    .alignment(ElementAlignment.ALIGN_CENTER));
 
             final long count = output.amount();
-            final ItemStack stack = output.what().wrapForDisplayOrFilter();
+            final ItemStack stack = output.what()
+                .wrapForDisplayOrFilter();
             row.item(stack);
-            row.text(output.what().getDisplayName().getFormattedText());
+            row.text(
+                output.what()
+                    .getDisplayName()
+                    .getFormattedText());
             row.text("  x " + count);
 
-            int cpuUsagePerTick = cpu.timeRecorder().usedTimeAvg();
-            int parallelismPerTick = cpu.dispatchRecorder().usedTimeAvg();
+            int cpuUsagePerTick = cpu.timeRecorder()
+                .usedTimeAvg();
+            int parallelismPerTick = cpu.dispatchRecorder()
+                .usedTimeAvg();
             row = taskBox.horizontal();
 
             TextFormatting cpuUsageColor;
@@ -119,8 +140,15 @@ public class ECalculatorInfoProvider implements IProbeInfoProvider {
                 cpuUsageColor = TextFormatting.DARK_RED;
             }
 
-            row.text("{*top.ecalculator.thread_core.avg_time_usage*}" + cpuUsageColor + cpuUsagePerTick + TextFormatting.RESET + "µs/t");
-            row.text("{*top.ecalculator.thread_core.avg_parallelism*}" + TextFormatting.DARK_PURPLE + parallelismPerTick + "/t");
+            row.text(
+                "{*top.ecalculator.thread_core.avg_time_usage*}" + cpuUsageColor
+                    + cpuUsagePerTick
+                    + TextFormatting.RESET
+                    + "µs/t");
+            row.text(
+                "{*top.ecalculator.thread_core.avg_parallelism*}" + TextFormatting.DARK_PURPLE
+                    + parallelismPerTick
+                    + "/t");
         }
     }
 
@@ -131,41 +159,73 @@ public class ECalculatorInfoProvider implements IProbeInfoProvider {
         final long totalMemory = controller.getTotalBytes();
         final long usedMemory = controller.getUsedBytes();
         float percent = (float) usedMemory / totalMemory;
-        int color = ColorUtils.getGradientColor(new Color[]{
-                LOW_COLOR, LOW_COLOR, LOW_COLOR, MID_COLOR, MID_COLOR, FULL_COLOR, FULL_COLOR
-        }, 0xCC, percent).getRGB();
-        String progressStr = String.format("%s / %s", NovaEngUtils.formatNumber(usedMemory), NovaEngUtils.formatNumber(totalMemory));
-        newBox(probeInfo).horizontal(probeInfo.defaultLayoutStyle().alignment(ElementAlignment.ALIGN_CENTER))
-                .text(TextFormatting.AQUA + "{*top.ecalculator.controller.storage*}")
-                .progress((int) (percent * 150), 150, probeInfo.defaultProgressStyle()
-                        .prefix(progressStr)
-                        .filledColor(color)
-                        .alternateFilledColor(darkenColor(color))
-                        .borderColor(lightenColor(color))
-                        .backgroundColor(0xFF000000)
-                        .numberFormat(NumberFormat.NONE)
-                        .width(150)
-                );
+        int color = ColorUtils
+            .getGradientColor(
+                new Color[] { LOW_COLOR, LOW_COLOR, LOW_COLOR, MID_COLOR, MID_COLOR, FULL_COLOR, FULL_COLOR },
+                0xCC,
+                percent)
+            .getRGB();
+        String progressStr = String
+            .format("%s / %s", NovaEngUtils.formatNumber(usedMemory), NovaEngUtils.formatNumber(totalMemory));
+        newBox(probeInfo).horizontal(
+            probeInfo.defaultLayoutStyle()
+                .alignment(ElementAlignment.ALIGN_CENTER))
+            .text(TextFormatting.AQUA + "{*top.ecalculator.controller.storage*}")
+            .progress(
+                (int) (percent * 150),
+                150,
+                probeInfo.defaultProgressStyle()
+                    .prefix(progressStr)
+                    .filledColor(color)
+                    .alternateFilledColor(darkenColor(color))
+                    .borderColor(lightenColor(color))
+                    .backgroundColor(0xFF000000)
+                    .numberFormat(NumberFormat.NONE)
+                    .width(150));
 
-        final int totalWorking = controller.getThreadCores().stream().mapToInt(core -> core.getCpus().size()).sum();
-        final int maxThreads = controller.getThreadCores().stream().mapToInt(ECalculatorThreadCore::getMaxThreads).sum();
-        final int maxHyperThreads = controller.getThreadCores().stream().mapToInt(ECalculatorThreadCore::getMaxHyperThreads).sum();
+        final int totalWorking = controller.getThreadCores()
+            .stream()
+            .mapToInt(
+                core -> core.getCpus()
+                    .size())
+            .sum();
+        final int maxThreads = controller.getThreadCores()
+            .stream()
+            .mapToInt(ECalculatorThreadCore::getMaxThreads)
+            .sum();
+        final int maxHyperThreads = controller.getThreadCores()
+            .stream()
+            .mapToInt(ECalculatorThreadCore::getMaxHyperThreads)
+            .sum();
         percent = (float) totalWorking / (maxThreads + maxHyperThreads);
-        color = ColorUtils.getGradientColor(new Color[]{
-                LOW_COLOR, LOW_COLOR, LOW_COLOR, MID_COLOR, MID_COLOR, FULL_COLOR, FULL_COLOR
-        }, 0xCC, percent).getRGB();
-        progressStr = String.format("%s / %s %s(+%s)%s", totalWorking, maxThreads, TextFormatting.YELLOW, maxHyperThreads, TextFormatting.RESET);
-        newBox(probeInfo).horizontal(probeInfo.defaultLayoutStyle().alignment(ElementAlignment.ALIGN_CENTER))
-                .text(TextFormatting.AQUA + "{*top.ecalculator.controller.threads*}")
-                .progress((int) (percent * 100), 100, probeInfo.defaultProgressStyle()
-                        .prefix(progressStr)
-                        .filledColor(color)
-                        .alternateFilledColor(darkenColor(color))
-                        .borderColor(lightenColor(color))
-                        .backgroundColor(0xFF000000)
-                        .numberFormat(NumberFormat.NONE)
-                        .width(100)
-                );
+        color = ColorUtils
+            .getGradientColor(
+                new Color[] { LOW_COLOR, LOW_COLOR, LOW_COLOR, MID_COLOR, MID_COLOR, FULL_COLOR, FULL_COLOR },
+                0xCC,
+                percent)
+            .getRGB();
+        progressStr = String.format(
+            "%s / %s %s(+%s)%s",
+            totalWorking,
+            maxThreads,
+            TextFormatting.YELLOW,
+            maxHyperThreads,
+            TextFormatting.RESET);
+        newBox(probeInfo).horizontal(
+            probeInfo.defaultLayoutStyle()
+                .alignment(ElementAlignment.ALIGN_CENTER))
+            .text(TextFormatting.AQUA + "{*top.ecalculator.controller.threads*}")
+            .progress(
+                (int) (percent * 100),
+                100,
+                probeInfo.defaultProgressStyle()
+                    .prefix(progressStr)
+                    .filledColor(color)
+                    .alternateFilledColor(darkenColor(color))
+                    .borderColor(lightenColor(color))
+                    .backgroundColor(0xFF000000)
+                    .numberFormat(NumberFormat.NONE)
+                    .width(100));
 
         final IProbeInfo box = newBox(probeInfo);
         final IProbeInfo leftInfo = newVertical(box);
@@ -175,20 +235,26 @@ public class ECalculatorInfoProvider implements IProbeInfoProvider {
         leftInfo.text("{*top.ecalculator.controller.parallelism*}");
         rightInfo.text(TextFormatting.DARK_PURPLE + NovaEngUtils.formatDecimal(parallelism));
 
-        final int totalParallelismPerSecond = controller.getThreadCores().stream()
-                .flatMap(core -> core.getCpus().stream())
-                .map(CalculatorCraftingCpu::dispatchRecorder)
-                .mapToInt(TimeRecorder::usedTimeAvg)
-                .sum();
+        final int totalParallelismPerSecond = controller.getThreadCores()
+            .stream()
+            .flatMap(
+                core -> core.getCpus()
+                    .stream())
+            .map(CalculatorCraftingCpu::dispatchRecorder)
+            .mapToInt(TimeRecorder::usedTimeAvg)
+            .sum();
 
         leftInfo.text("{*top.ecalculator.controller.avg_parallelism*}");
         rightInfo.text(TextFormatting.DARK_PURPLE + NovaEngUtils.formatDecimal(totalParallelismPerSecond) + "/t");
 
-        final int totalCPUUsagePerSecond = controller.getThreadCores().stream()
-                .flatMap(core -> core.getCpus().stream())
-                .map(CalculatorCraftingCpu::timeRecorder)
-                .mapToInt(TimeRecorder::usedTimeAvg)
-                .sum();
+        final int totalCPUUsagePerSecond = controller.getThreadCores()
+            .stream()
+            .flatMap(
+                core -> core.getCpus()
+                    .stream())
+            .map(CalculatorCraftingCpu::timeRecorder)
+            .mapToInt(TimeRecorder::usedTimeAvg)
+            .sum();
 
         TextFormatting cpuUsageColor;
         if (totalCPUUsagePerSecond < GLOBAL_CPU_USAGE_GREEN_THRESHOLD) {
@@ -224,11 +290,15 @@ public class ECalculatorInfoProvider implements IProbeInfoProvider {
     }
 
     private static IProbeInfo newVertical(final IProbeInfo probeInfo) {
-        return probeInfo.vertical(probeInfo.defaultLayoutStyle().spacing(0));
+        return probeInfo.vertical(
+            probeInfo.defaultLayoutStyle()
+                .spacing(0));
     }
 
     private static IProbeInfo newBox(final IProbeInfo info) {
-        return info.horizontal(info.defaultLayoutStyle().borderColor(0x801E90FF));
+        return info.horizontal(
+            info.defaultLayoutStyle()
+                .borderColor(0x801E90FF));
     }
 
 }

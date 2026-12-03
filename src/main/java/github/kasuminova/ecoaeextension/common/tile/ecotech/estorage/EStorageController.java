@@ -1,7 +1,16 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.estorage;
 
+import java.util.*;
+
+import javax.annotation.Nullable;
+
+import net.minecraft.block.Block;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
+import net.minecraftforge.fml.common.FMLCommonHandler;
+
 import ae2.api.config.Actionable;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import ae2.api.storage.cells.StorageCell;
 import github.kasuminova.ecoaeextension.ECOAEExtension;
 import github.kasuminova.ecoaeextension.client.util.BlockModelHider;
@@ -11,33 +20,25 @@ import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.bus.EStorag
 import hellfirepvp.modularmachinery.ModularMachinery;
 import hellfirepvp.modularmachinery.client.ClientProxy;
 import hellfirepvp.modularmachinery.common.machine.MachineRegistry;
-import net.minecraft.block.Block;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.BlockPos;
-import net.minecraftforge.fml.common.FMLCommonHandler;
-
-import javax.annotation.Nullable;
-import java.util.*;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 public class EStorageController extends EPartController<EStoragePart> {
 
     public static final List<BlockPos> HIDE_POS_LIST = Arrays.asList(
-            new BlockPos(0, 1, 0),
-            new BlockPos(0, -1, 0),
+        new BlockPos(0, 1, 0),
+        new BlockPos(0, -1, 0),
 
-            new BlockPos(1, 1, 0),
-            new BlockPos(1, 0, 0),
-            new BlockPos(1, -1, 0),
+        new BlockPos(1, 1, 0),
+        new BlockPos(1, 0, 0),
+        new BlockPos(1, -1, 0),
 
-            new BlockPos(0, 1, 1),
-            new BlockPos(0, 0, 1),
-            new BlockPos(0, -1, 1),
+        new BlockPos(0, 1, 1),
+        new BlockPos(0, 0, 1),
+        new BlockPos(0, -1, 1),
 
-            new BlockPos(1, 1, 1),
-            new BlockPos(1, 0, 1),
-            new BlockPos(1, -1, 1)
-    );
+        new BlockPos(1, 1, 1),
+        new BlockPos(1, 0, 1),
+        new BlockPos(1, -1, 1));
 
     private final ObjectArrayList<EStorageEnergyCell> energyCells = new ObjectArrayList<>();
 
@@ -48,8 +49,10 @@ public class EStorageController extends EPartController<EStoragePart> {
 
     public EStorageController(final ResourceLocation machineRegistryName) {
         this.workMode = WorkMode.SYNC;
-        this.parentMachine = MachineRegistry.getRegistry().getMachine(machineRegistryName);
-        this.parentController = BlockEStorageController.REGISTRY.get(new ResourceLocation(ECOAEExtension.MOD_ID, machineRegistryName.getPath()));
+        this.parentMachine = MachineRegistry.getRegistry()
+            .getMachine(machineRegistryName);
+        this.parentController = BlockEStorageController.REGISTRY
+            .get(new ResourceLocation(ECOAEExtension.MOD_ID, machineRegistryName.getPath()));
     }
 
     public EStorageController() {
@@ -142,7 +145,11 @@ public class EStorageController extends EPartController<EStoragePart> {
     @Override
     public void validate() {
         super.validate();
-        if (!FMLCommonHandler.instance().getEffectiveSide().isClient()) {
+        if (
+            !FMLCommonHandler.instance()
+                .getEffectiveSide()
+                .isClient()
+        ) {
             return;
         }
 
@@ -155,7 +162,11 @@ public class EStorageController extends EPartController<EStoragePart> {
     @Override
     public void invalidate() {
         super.invalidate();
-        if (FMLCommonHandler.instance().getEffectiveSide().isClient()) {
+        if (
+            FMLCommonHandler.instance()
+                .getEffectiveSide()
+                .isClient()
+        ) {
             BlockModelHider.hideOrShowBlocks(HIDE_POS_LIST, this);
         }
     }
@@ -163,7 +174,11 @@ public class EStorageController extends EPartController<EStoragePart> {
     @Override
     public void onLoad() {
         super.onLoad();
-        if (!FMLCommonHandler.instance().getEffectiveSide().isClient()) {
+        if (
+            !FMLCommonHandler.instance()
+                .getEffectiveSide()
+                .isClient()
+        ) {
             return;
         }
         ClientProxy.clientScheduler.addRunnable(() -> {
@@ -181,7 +196,11 @@ public class EStorageController extends EPartController<EStoragePart> {
 
         loaded = prevLoaded;
 
-        if (FMLCommonHandler.instance().getEffectiveSide().isClient()) {
+        if (
+            FMLCommonHandler.instance()
+                .getEffectiveSide()
+                .isClient()
+        ) {
             ClientProxy.clientScheduler.addRunnable(() -> {
                 BlockModelHider.hideOrShowBlocks(HIDE_POS_LIST, this);
                 notifyStructureFormedState(isStructureFormed());
@@ -194,9 +213,14 @@ public class EStorageController extends EPartController<EStoragePart> {
         super.readMachineNBT(compound);
         if (compound.hasKey("parentMachine")) {
             ResourceLocation rl = new ResourceLocation(compound.getString("parentMachine"));
-            parentMachine = MachineRegistry.getRegistry().getMachine(rl);
+            parentMachine = MachineRegistry.getRegistry()
+                .getMachine(rl);
             if (parentMachine != null) {
-                this.parentController = BlockEStorageController.REGISTRY.get(new ResourceLocation(ECOAEExtension.MOD_ID, parentMachine.getRegistryName().getPath()));
+                this.parentController = BlockEStorageController.REGISTRY.get(
+                    new ResourceLocation(
+                        ECOAEExtension.MOD_ID,
+                        parentMachine.getRegistryName()
+                            .getPath()));
             } else {
                 ModularMachinery.log.info("Couldn't find machine named " + rl + " for controller at " + getPos());
             }

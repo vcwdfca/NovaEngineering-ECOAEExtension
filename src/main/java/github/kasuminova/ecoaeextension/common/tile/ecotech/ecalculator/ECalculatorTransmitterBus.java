@@ -1,15 +1,16 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator;
 
-import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.BlockECalculatorCellDrive;
-import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.BlockECalculatorTransmitterBus;
-import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.Levels;
-import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.TransmitterBusLinkLevel;
-import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+
+import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.BlockECalculatorCellDrive;
+import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.BlockECalculatorTransmitterBus;
+import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.Levels;
+import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.TransmitterBusLinkLevel;
+import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
 
 public class ECalculatorTransmitterBus extends ECalculatorPart {
 

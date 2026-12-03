@@ -1,15 +1,17 @@
 package github.kasuminova.ecoaeextension.common.item.efabriactor;
 
+import java.util.List;
+
+import javax.annotation.Nonnull;
+
 import net.minecraft.block.Block;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
-import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import java.util.List;
+import org.jetbrains.annotations.Nullable;
 
 public class ItemEFabricatorPatternBus extends ItemBlock {
 
@@ -18,7 +20,8 @@ public class ItemEFabricatorPatternBus extends ItemBlock {
     }
 
     @Override
-    public void addInformation(@Nonnull final ItemStack stack, @Nullable final World worldIn, final List<String> tooltip, @Nonnull final ITooltipFlag flagIn) {
+    public void addInformation(@Nonnull final ItemStack stack, @Nullable final World worldIn,
+        final List<String> tooltip, @Nonnull final ITooltipFlag flagIn) {
         tooltip.add(I18n.format("novaeng.efabricator_pattern_bus.info.0"));
         tooltip.add(I18n.format("novaeng.efabricator_pattern_bus.info.1"));
         tooltip.add(I18n.format("novaeng.efabricator_pattern_bus.info.2"));

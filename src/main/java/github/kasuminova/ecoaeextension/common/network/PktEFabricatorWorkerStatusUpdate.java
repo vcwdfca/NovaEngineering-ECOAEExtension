@@ -1,9 +1,5 @@
 package github.kasuminova.ecoaeextension.common.network;
 
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.block.ecotech.efabricator.prop.WorkerStatus;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorWorker;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.tileentity.TileEntity;
@@ -15,13 +11,18 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class PktEFabricatorWorkerStatusUpdate implements IMessage, IMessageHandler<PktEFabricatorWorkerStatusUpdate, IMessage> {
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.block.ecotech.efabricator.prop.WorkerStatus;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorWorker;
+import io.netty.buffer.ByteBuf;
+
+public class PktEFabricatorWorkerStatusUpdate
+    implements IMessage, IMessageHandler<PktEFabricatorWorkerStatusUpdate, IMessage> {
 
     private BlockPos pos = null;
     private WorkerStatus status = null;
 
-    public PktEFabricatorWorkerStatusUpdate() {
-    }
+    public PktEFabricatorWorkerStatusUpdate() {}
 
     public PktEFabricatorWorkerStatusUpdate(final BlockPos pos, final WorkerStatus status) {
         this.pos = pos;
@@ -46,7 +47,11 @@ public class PktEFabricatorWorkerStatusUpdate implements IMessage, IMessageHandl
 
     @Override
     public IMessage onMessage(final PktEFabricatorWorkerStatusUpdate message, final MessageContext ctx) {
-        if (FMLCommonHandler.instance().getSide().isClient()) {
+        if (
+            FMLCommonHandler.instance()
+                .getSide()
+                .isClient()
+        ) {
             processPacket(message);
         }
         return null;

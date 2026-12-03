@@ -1,10 +1,11 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator;
 
-import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.Levels;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.AbstractEPart;
+import javax.annotation.Nullable;
+
 import net.minecraft.nbt.NBTTagCompound;
 
-import javax.annotation.Nullable;
+import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.Levels;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.AbstractEPart;
 
 public abstract class ECalculatorPart extends AbstractEPart<ECalculatorController> {
 

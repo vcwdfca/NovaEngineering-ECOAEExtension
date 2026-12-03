@@ -1,7 +1,7 @@
 package github.kasuminova.ecoaeextension.client.gui.widget.estorage.event;
 
-import github.kasuminova.mmce.client.gui.widget.event.GuiEvent;
 import github.kasuminova.ecoaeextension.client.gui.widget.estorage.Graph;
+import github.kasuminova.mmce.client.gui.widget.event.GuiEvent;
 
 public class ESGraphFocusUpdateEvent extends GuiEvent {
 

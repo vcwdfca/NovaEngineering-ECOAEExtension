@@ -1,12 +1,7 @@
 package github.kasuminova.ecoaeextension.common.network;
 
-import ae2.api.inventories.InternalInventory;
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.container.ContainerEFabricatorPatternSearch;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorController;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorPatternBus;
-import hellfirepvp.modularmachinery.ModularMachinery;
-import io.netty.buffer.ByteBuf;
+import java.util.List;
+
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
@@ -14,16 +9,22 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
-import java.util.List;
+import ae2.api.inventories.InternalInventory;
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.container.ContainerEFabricatorPatternSearch;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorController;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorPatternBus;
+import hellfirepvp.modularmachinery.ModularMachinery;
+import io.netty.buffer.ByteBuf;
 
-public class PktEFabricatorPatternSearchGUIAction implements IMessage, IMessageHandler<PktEFabricatorPatternSearchGUIAction, IMessage> {
+public class PktEFabricatorPatternSearchGUIAction
+    implements IMessage, IMessageHandler<PktEFabricatorPatternSearchGUIAction, IMessage> {
 
     private Action action = null;
     private BlockPos pos = null;
     private int slot;
 
-    public PktEFabricatorPatternSearchGUIAction() {
-    }
+    public PktEFabricatorPatternSearchGUIAction() {}
 
     public PktEFabricatorPatternSearchGUIAction(final Action action) {
         this.action = action;
@@ -84,7 +85,10 @@ public class PktEFabricatorPatternSearchGUIAction implements IMessage, IMessageH
             final List<EFabricatorPatternBus> patternBuses = owner.getPatternBuses();
             for (final EFabricatorPatternBus patternBus : patternBuses) {
                 final BlockPos pos = message.pos;
-                if (!patternBus.getPos().equals(pos)) {
+                if (
+                    !patternBus.getPos()
+                        .equals(pos)
+                ) {
                     continue;
                 }
 
@@ -95,7 +99,10 @@ public class PktEFabricatorPatternSearchGUIAction implements IMessage, IMessageH
                 }
                 final ItemStack stackInSlot = patterns.getStackInSlot(slot);
 
-                if (!stackInSlot.isEmpty() && player.inventory.getItemStack().isEmpty()) {
+                if (
+                    !stackInSlot.isEmpty() && player.inventory.getItemStack()
+                        .isEmpty()
+                ) {
                     ItemStack newItemStack = patterns.extractItem(slot, stackInSlot.getCount(), false);
                     player.inventory.setItemStack(newItemStack);
                     ECOAEExtension.NET_CHANNEL.sendTo(new PktMouseItemUpdate(newItemStack), player);

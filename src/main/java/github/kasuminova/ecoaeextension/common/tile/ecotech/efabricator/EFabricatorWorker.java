@@ -1,10 +1,7 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator;
 
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.block.ecotech.efabricator.prop.WorkerStatus;
-import github.kasuminova.ecoaeextension.common.network.PktEFabricatorWorkerStatusUpdate;
-import ae2.api.stacks.AEItemKey;
-import ae2.api.stacks.GenericStack;
+import java.util.*;
+
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -12,7 +9,11 @@ import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 
-import java.util.*;
+import ae2.api.stacks.AEItemKey;
+import ae2.api.stacks.GenericStack;
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.block.ecotech.efabricator.prop.WorkerStatus;
+import github.kasuminova.ecoaeextension.common.network.PktEFabricatorWorkerStatusUpdate;
 
 public class EFabricatorWorker extends EFabricatorPart {
 
@@ -30,8 +31,7 @@ public class EFabricatorWorker extends EFabricatorPart {
 
     protected long lastUpdateTick = 0L;
 
-    public EFabricatorWorker() {
-    }
+    public EFabricatorWorker() {}
 
     public synchronized int getRemainingSpace() {
         return this.getQueueDepth() - this.queue.size();
@@ -42,7 +42,8 @@ public class EFabricatorWorker extends EFabricatorPart {
         int coolantCache = controller.getCoolantCache();
         int energyUsage;
         if (controller.isOverclocked() && !controller.isActiveCooling()) {
-            energyUsage = controller.getLevel().applyOverclockEnergyUsage(ENERGY_USAGE);
+            energyUsage = controller.getLevel()
+                .applyOverclockEnergyUsage(ENERGY_USAGE);
         } else {
             energyUsage = ENERGY_USAGE;
         }
@@ -83,7 +84,8 @@ public class EFabricatorWorker extends EFabricatorPart {
     public int getQueueDepth() {
         EFabricatorController controller = getController();
         if (controller != null && controller.isOverclocked()) {
-            return controller.getLevel().applyOverclockQueueDepth(queueDepth);
+            return controller.getLevel()
+                .applyOverclockQueueDepth(queueDepth);
         }
         return queueDepth;
     }
@@ -150,21 +152,25 @@ public class EFabricatorWorker extends EFabricatorPart {
 
     public void setStatus(final WorkerStatus status) {
         this.status = status;
-        if (FMLCommonHandler.instance().getEffectiveSide().isServer()) {
+        if (
+            FMLCommonHandler.instance()
+                .getEffectiveSide()
+                .isServer()
+        ) {
             markNoUpdateSync();
         }
     }
 
     @Override
     public void markNoUpdate() {
-        if (FMLCommonHandler.instance().getEffectiveSide().isServer()) {
+        if (
+            FMLCommonHandler.instance()
+                .getEffectiveSide()
+                .isServer()
+        ) {
             ECOAEExtension.NET_CHANNEL.sendToAllTracking(
-                    new PktEFabricatorWorkerStatusUpdate(getPos(), status),
-                    new NetworkRegistry.TargetPoint(
-                            world.provider.getDimension(),
-                            pos.getX(), pos.getY(), pos.getZ(),
-                            -1)
-            );
+                new PktEFabricatorWorkerStatusUpdate(getPos(), status),
+                new NetworkRegistry.TargetPoint(world.provider.getDimension(), pos.getX(), pos.getY(), pos.getZ(), -1));
         }
         super.markNoUpdate();
     }
@@ -252,6 +258,7 @@ public class EFabricatorWorker extends EFabricatorPart {
 
     /** Products of one recipe, primary output first. Splitting changes only the craft count. */
     public record CraftWork(List<GenericStack> products, int size) {
+
         public CraftWork {
             if (size <= 0 || !validProducts(products, size)) {
                 throw new IllegalArgumentException("Invalid fabricator batch");
@@ -279,7 +286,7 @@ public class EFabricatorWorker extends EFabricatorPart {
             var main = products.getFirst();
             long amount = main.amount() * size;
             return main.what() instanceof AEItemKey item ? item.toStack((int) Math.min(Integer.MAX_VALUE, amount))
-                    : GenericStack.wrapInItemStack(main.what(), amount);
+                : GenericStack.wrapInItemStack(main.what(), amount);
         }
     }
 }

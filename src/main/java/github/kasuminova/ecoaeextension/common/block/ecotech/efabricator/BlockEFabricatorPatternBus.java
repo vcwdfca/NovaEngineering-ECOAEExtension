@@ -1,11 +1,8 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.efabricator;
 
-import ae2.api.inventories.InternalInventory;
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.CommonProxy;
-import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
-import github.kasuminova.ecoaeextension.common.core.CreativeTabNovaEng;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorPatternBus;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockStateContainer;
@@ -21,8 +18,12 @@ import net.minecraft.util.Rotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import ae2.api.inventories.InternalInventory;
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.CommonProxy;
+import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
+import github.kasuminova.ecoaeextension.common.core.CreativeTabNovaEng;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorPatternBus;
 
 @SuppressWarnings("deprecation")
 public class BlockEFabricatorPatternBus extends BlockEFabricatorPart {
@@ -36,9 +37,9 @@ public class BlockEFabricatorPatternBus extends BlockEFabricatorPart {
         this.setSoundType(SoundType.METAL);
         this.setHarvestLevel("pickaxe", 2);
         this.setCreativeTab(CreativeTabNovaEng.INSTANCE);
-        this.setDefaultState(this.blockState.getBaseState()
-                .withProperty(FacingProp.HORIZONTALS, EnumFacing.NORTH)
-        );
+        this.setDefaultState(
+            this.blockState.getBaseState()
+                .withProperty(FacingProp.HORIZONTALS, EnumFacing.NORTH));
         this.setRegistryName(new ResourceLocation(ECOAEExtension.MOD_ID, "efabricator_pattern_bus"));
         this.setTranslationKey(ECOAEExtension.MOD_ID + '.' + "efabricator_pattern_bus");
     }
@@ -61,11 +62,19 @@ public class BlockEFabricatorPatternBus extends BlockEFabricatorPart {
     }
 
     @Override
-    public boolean onBlockActivated(final World worldIn, @Nonnull final BlockPos pos, @Nonnull final IBlockState state, @Nonnull final EntityPlayer playerIn, @Nonnull final EnumHand hand, @Nonnull final EnumFacing facing, final float hitX, final float hitY, final float hitZ) {
+    public boolean onBlockActivated(final World worldIn, @Nonnull final BlockPos pos, @Nonnull final IBlockState state,
+        @Nonnull final EntityPlayer playerIn, @Nonnull final EnumHand hand, @Nonnull final EnumFacing facing,
+        final float hitX, final float hitY, final float hitZ) {
         if (!worldIn.isRemote) {
             TileEntity te = worldIn.getTileEntity(pos);
             if (te instanceof EFabricatorPatternBus) {
-                playerIn.openGui(ECOAEExtension.MOD_ID, CommonProxy.GuiType.EFABRICATOR_PATTERN_BUS.ordinal(), worldIn, pos.getX(), pos.getY(), pos.getZ());
+                playerIn.openGui(
+                    ECOAEExtension.MOD_ID,
+                    CommonProxy.GuiType.EFABRICATOR_PATTERN_BUS.ordinal(),
+                    worldIn,
+                    pos.getX(),
+                    pos.getY(),
+                    pos.getZ());
             }
         }
         return true;
@@ -95,12 +104,18 @@ public class BlockEFabricatorPatternBus extends BlockEFabricatorPart {
 
     @Override
     public int getMetaFromState(@Nonnull final IBlockState state) {
-        return state.getValue(FacingProp.HORIZONTALS).getHorizontalIndex();
+        return state.getValue(FacingProp.HORIZONTALS)
+            .getHorizontalIndex();
     }
 
     @Nonnull
-    public IBlockState getStateForPlacement(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
-        return this.getDefaultState().withProperty(FacingProp.HORIZONTALS, placer.getHorizontalFacing().getOpposite());
+    public IBlockState getStateForPlacement(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing facing,
+        float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
+        return this.getDefaultState()
+            .withProperty(
+                FacingProp.HORIZONTALS,
+                placer.getHorizontalFacing()
+                    .getOpposite());
     }
 
     @Nonnull

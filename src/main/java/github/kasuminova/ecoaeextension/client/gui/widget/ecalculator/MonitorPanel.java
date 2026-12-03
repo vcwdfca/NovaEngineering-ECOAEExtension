@@ -1,6 +1,17 @@
 package github.kasuminova.ecoaeextension.client.gui.widget.ecalculator;
 
+import java.util.List;
+
+import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.util.text.TextFormatting;
+
 import ae2.api.stacks.GenericStack;
+import github.kasuminova.ecoaeextension.client.gui.GuiECalculatorController;
+import github.kasuminova.ecoaeextension.client.gui.widget.SizedRow;
+import github.kasuminova.ecoaeextension.client.gui.widget.ecalculator.event.ECGUIDataUpdateEvent;
+import github.kasuminova.ecoaeextension.common.container.data.ECalculatorData;
+import github.kasuminova.ecoaeextension.common.crafttweaker.util.NovaEngUtils;
 import github.kasuminova.mmce.client.gui.util.MousePos;
 import github.kasuminova.mmce.client.gui.util.RenderPos;
 import github.kasuminova.mmce.client.gui.util.RenderSize;
@@ -11,16 +22,6 @@ import github.kasuminova.mmce.client.gui.widget.container.Row;
 import github.kasuminova.mmce.client.gui.widget.container.ScrollingColumn;
 import github.kasuminova.mmce.client.gui.widget.event.GuiEvent;
 import github.kasuminova.mmce.client.gui.widget.slot.SlotItemVirtualJEI;
-import github.kasuminova.ecoaeextension.client.gui.GuiECalculatorController;
-import github.kasuminova.ecoaeextension.client.gui.widget.SizedRow;
-import github.kasuminova.ecoaeextension.client.gui.widget.ecalculator.event.ECGUIDataUpdateEvent;
-import github.kasuminova.ecoaeextension.common.container.data.ECalculatorData;
-import github.kasuminova.ecoaeextension.common.crafttweaker.util.NovaEngUtils;
-import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.util.text.TextFormatting;
-
-import java.util.List;
 
 public class MonitorPanel extends SizedRow {
 
@@ -31,21 +32,25 @@ public class MonitorPanel extends SizedRow {
     private static final int OFFSET_Y = 1;
 
     private static final TextureProperties BACKGROUND = new TextureProperties(
-            GuiECalculatorController.ELEMENT_1,
-            0, 129,
-            WIDTH, HEIGHT
-    );
+        GuiECalculatorController.ELEMENT_1,
+        0,
+        129,
+        WIDTH,
+        HEIGHT);
 
     public MonitorPanel() {
         setWidthHeight(WIDTH, HEIGHT);
         addWidgets(
-                new DataPanel().setMarginLeft(3).setMarginUp(3),
-                new TaskPanel().setUseScissor(true).setMarginLeft(5).setMarginUp(5)
-        );
+            new DataPanel().setMarginLeft(3)
+                .setMarginUp(3),
+            new TaskPanel().setUseScissor(true)
+                .setMarginLeft(5)
+                .setMarginUp(5));
     }
 
     @Override
-    protected void renderInternal(final WidgetGui gui, final RenderSize renderSize, final RenderPos renderPos, final MousePos mousePos) {
+    protected void renderInternal(final WidgetGui gui, final RenderSize renderSize, final RenderPos renderPos,
+        final MousePos mousePos) {
         BACKGROUND.render(renderPos, gui);
         super.renderInternal(gui, renderSize, renderPos, mousePos);
     }
@@ -71,7 +76,8 @@ public class MonitorPanel extends SizedRow {
         }
 
         @Override
-        public void render(final WidgetGui gui, final RenderSize renderSize, final RenderPos renderPos, final MousePos mousePos) {
+        public void render(final WidgetGui gui, final RenderSize renderSize, final RenderPos renderPos,
+            final MousePos mousePos) {
             GlStateManager.pushMatrix();
             GlStateManager.translate(renderPos.posX() + 2, renderPos.posY() + 2, 0);
             {
@@ -109,7 +115,8 @@ public class MonitorPanel extends SizedRow {
                     }
                     final String totalMemory = TextFormatting.GREEN + "T:" + memStr;
                     fr.drawStringWithShadow(totalMemory, 0, 0, 0xFFFFFF);
-                    final String percentage = TextFormatting.GRAY + NovaEngUtils.formatPercent(this.usedMemory + this.usedExtraStorage, this.totalStorage);
+                    final String percentage = TextFormatting.GRAY
+                        + NovaEngUtils.formatPercent(this.usedMemory + this.usedExtraStorage, this.totalStorage);
                     fr.drawStringWithShadow(percentage, 0, 10, 0xFFFFFF);
                 }
                 GlStateManager.popMatrix();
@@ -122,12 +129,16 @@ public class MonitorPanel extends SizedRow {
                     final String hyperThreads = String.valueOf(this.hyperThreads);
                     final String maxThreads = String.valueOf(this.maxThreads);
                     final String maxHyperThreads = String.valueOf(this.maxHyperThreads);
-                    final String formatted = String.format("%s (%s%s%s) / %s (%s%s%s)",
-                            threads,
-                            TextFormatting.RED, hyperThreads, TextFormatting.RESET,
-                            maxThreads,
-                            TextFormatting.YELLOW, maxHyperThreads, TextFormatting.RESET
-                    );
+                    final String formatted = String.format(
+                        "%s (%s%s%s) / %s (%s%s%s)",
+                        threads,
+                        TextFormatting.RED,
+                        hyperThreads,
+                        TextFormatting.RESET,
+                        maxThreads,
+                        TextFormatting.YELLOW,
+                        maxHyperThreads,
+                        TextFormatting.RESET);
 
                     fr.drawStringWithShadow(formatted, 0, 0, 0xFFFFFF);
                 }
@@ -177,14 +188,27 @@ public class MonitorPanel extends SizedRow {
                 ECalculatorData data = ecGui.getData();
                 long totalStorage = data.totalStorage();
                 long usedExtraStorage = data.usedExtraStorage();
-                long usedTotalMemory = data.ecpuList().stream().mapToLong(ecpuData -> ecpuData.usedMemory() - ecpuData.usedExtraMemory()).sum();
+                long usedTotalMemory = data.ecpuList()
+                    .stream()
+                    .mapToLong(ecpuData -> ecpuData.usedMemory() - ecpuData.usedExtraMemory())
+                    .sum();
                 this.totalStorage = totalStorage;
                 this.usedMemory = usedTotalMemory;
                 this.usedExtraStorage = usedExtraStorage;
-                this.hyperThreads = (int) data.ecpuList().stream().filter(ecpuData -> ecpuData.usedExtraMemory() > 0).count();
-                this.threads = data.ecpuList().size() - hyperThreads;
-                this.maxThreads = data.threadCores().stream().mapToInt(ECalculatorData.ThreadCoreData::maxThreads).sum();
-                this.maxHyperThreads = data.threadCores().stream().mapToInt(ECalculatorData.ThreadCoreData::maxHyperThreads).sum();
+                this.hyperThreads = (int) data.ecpuList()
+                    .stream()
+                    .filter(ecpuData -> ecpuData.usedExtraMemory() > 0)
+                    .count();
+                this.threads = data.ecpuList()
+                    .size() - hyperThreads;
+                this.maxThreads = data.threadCores()
+                    .stream()
+                    .mapToInt(ECalculatorData.ThreadCoreData::maxThreads)
+                    .sum();
+                this.maxHyperThreads = data.threadCores()
+                    .stream()
+                    .mapToInt(ECalculatorData.ThreadCoreData::maxHyperThreads)
+                    .sum();
                 this.cpuUsage = data.cpuUsagePerSecond();
                 this.energyUsage = 0;
                 this.totalParallelism = data.accelerators();
@@ -217,12 +241,12 @@ public class MonitorPanel extends SizedRow {
 
             final TextureProperties scrollTexture = TextureProperties.of(207, 208);
             scrollbar.getScroll()
-                    .setMouseDownTexture(scrollTexture)
-                    .setUnavailableTexture(scrollTexture)
-                    .setHoveredTexture(scrollTexture)
-                    .setTexture(scrollTexture)
-                    .setTextureLocation(GuiECalculatorController.ELEMENT_1)
-                    .setWidthHeight(5, 15);
+                .setMouseDownTexture(scrollTexture)
+                .setUnavailableTexture(scrollTexture)
+                .setHoveredTexture(scrollTexture)
+                .setTexture(scrollTexture)
+                .setTextureLocation(GuiECalculatorController.ELEMENT_1)
+                .setWidthHeight(5, 15);
         }
 
         @Override
@@ -245,7 +269,8 @@ public class MonitorPanel extends SizedRow {
                         element = 0;
                     }
                 }
-                row.getWidgets().forEach(widget -> widget.setMarginDown(3));
+                row.getWidgets()
+                    .forEach(widget -> widget.setMarginDown(3));
                 widgets.add(row.setUseScissor(false));
             }
             return super.onGuiEvent(event);
@@ -260,14 +285,23 @@ public class MonitorPanel extends SizedRow {
             private static final int ITEM_OFFSET_Y = 4;
 
             private static final TextureProperties BACKGROUND = new TextureProperties(
-                    GuiECalculatorController.ELEMENT_1, 1, 208, WIDTH, HEIGHT
-            );
+                GuiECalculatorController.ELEMENT_1,
+                1,
+                208,
+                WIDTH,
+                HEIGHT);
             private static final TextureProperties MEMORY_ICON = new TextureProperties(
-                    GuiECalculatorController.ELEMENT_1, 215, 208, 7, 7
-            );
+                GuiECalculatorController.ELEMENT_1,
+                215,
+                208,
+                7,
+                7);
             private static final TextureProperties PARALLELISM_ICON = new TextureProperties(
-                    GuiECalculatorController.ELEMENT_1, 215, 218, 7, 7
-            );
+                GuiECalculatorController.ELEMENT_1,
+                215,
+                218,
+                7,
+                7);
 
             private final long usedMemory;
             private final int parallelismPreSecond;
@@ -281,11 +315,14 @@ public class MonitorPanel extends SizedRow {
                 this.usedMemory = ecpuData.usedMemory();
                 this.parallelismPreSecond = ecpuData.parallelismPreSecond();
                 this.cpuUsage = ecpuData.cpuUsagePerSecond();
-                addWidget(new SlotItemVirtualJEI(GenericStack.wrapInItemStack(crafting)).setAbsXY(ITEM_OFFSET_X, ITEM_OFFSET_Y));
+                addWidget(
+                    new SlotItemVirtualJEI(GenericStack.wrapInItemStack(crafting))
+                        .setAbsXY(ITEM_OFFSET_X, ITEM_OFFSET_Y));
             }
 
             @Override
-            protected void renderInternal(final WidgetGui gui, final RenderSize renderSize, final RenderPos renderPos, final MousePos mousePos) {
+            protected void renderInternal(final WidgetGui gui, final RenderSize renderSize, final RenderPos renderPos,
+                final MousePos mousePos) {
                 BACKGROUND.render(renderPos, gui);
                 super.renderInternal(gui, renderSize, renderPos, mousePos);
                 final String memory = NovaEngUtils.formatNumber(usedMemory) + "B";

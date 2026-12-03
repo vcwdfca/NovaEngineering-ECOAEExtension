@@ -1,11 +1,12 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop;
 
+import javax.annotation.Nonnull;
+
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.util.IStringSerializable;
 
-import javax.annotation.Nonnull;
-
 public enum EnergyCellStatus implements IStringSerializable {
+
     EMPTY("empty"),
     LOW("low"),
     MID("mid"),

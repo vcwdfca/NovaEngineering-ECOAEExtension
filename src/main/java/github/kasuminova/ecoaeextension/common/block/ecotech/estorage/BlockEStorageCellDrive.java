@@ -1,16 +1,8 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.estorage;
 
-import ae2.api.storage.cells.StorageCell;
-import ae2.util.inv.AppEngCellInventory;
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStatus;
-import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStorageCapacity;
-import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStorageLevel;
-import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStorageType;
-import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
-import github.kasuminova.ecoaeextension.common.core.CreativeTabNovaEng;
-import github.kasuminova.ecoaeextension.common.item.estorage.EStorageCell;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.EStorageCellDrive;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockStateContainer;
@@ -25,8 +17,17 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import ae2.api.storage.cells.StorageCell;
+import ae2.util.inv.AppEngCellInventory;
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStatus;
+import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStorageCapacity;
+import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStorageLevel;
+import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop.DriveStorageType;
+import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
+import github.kasuminova.ecoaeextension.common.core.CreativeTabNovaEng;
+import github.kasuminova.ecoaeextension.common.item.estorage.EStorageCell;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.EStorageCellDrive;
 
 @SuppressWarnings("deprecation")
 public class BlockEStorageCellDrive extends BlockEStoragePart {
@@ -40,13 +41,13 @@ public class BlockEStorageCellDrive extends BlockEStoragePart {
         this.setSoundType(SoundType.METAL);
         this.setHarvestLevel("pickaxe", 2);
         this.setCreativeTab(CreativeTabNovaEng.INSTANCE);
-        this.setDefaultState(this.blockState.getBaseState()
+        this.setDefaultState(
+            this.blockState.getBaseState()
                 .withProperty(FacingProp.HORIZONTALS, EnumFacing.NORTH)
                 .withProperty(DriveStorageType.STORAGE_TYPE, DriveStorageType.EMPTY)
                 .withProperty(DriveStorageLevel.STORAGE_LEVEL, DriveStorageLevel.EMPTY)
                 .withProperty(DriveStorageCapacity.STORAGE_CAPACITY, DriveStorageCapacity.EMPTY)
-                .withProperty(DriveStatus.STATUS, DriveStatus.IDLE)
-        );
+                .withProperty(DriveStatus.STATUS, DriveStatus.IDLE));
         this.setRegistryName(new ResourceLocation(ECOAEExtension.MOD_ID, "estorage_cell_drive"));
         this.setTranslationKey(ECOAEExtension.MOD_ID + '.' + "estorage_cell_drive");
     }
@@ -88,7 +89,8 @@ public class BlockEStorageCellDrive extends BlockEStoragePart {
     @Nonnull
     @Override
     @SuppressWarnings("rawtypes")
-    public IBlockState getActualState(@Nonnull final IBlockState state, @Nonnull final IBlockAccess world, @Nonnull final BlockPos pos) {
+    public IBlockState getActualState(@Nonnull final IBlockState state, @Nonnull final IBlockAccess world,
+        @Nonnull final BlockPos pos) {
         TileEntity te = world.getTileEntity(pos);
         if (!(te instanceof EStorageCellDrive drive)) {
             return state;
@@ -113,9 +115,9 @@ public class BlockEStorageCellDrive extends BlockEStoragePart {
         }
 
         return state.withProperty(DriveStorageLevel.STORAGE_LEVEL, level)
-                .withProperty(DriveStorageType.STORAGE_TYPE, type == DriveStorageType.EMPTY ? DriveStorageType.ITEM : type)
-                .withProperty(DriveStatus.STATUS, drive.isWriting() ? DriveStatus.RUN : DriveStatus.IDLE)
-                .withProperty(DriveStorageCapacity.STORAGE_CAPACITY, EStorageCellDrive.getCapacity(cellInventory));
+            .withProperty(DriveStorageType.STORAGE_TYPE, type == DriveStorageType.EMPTY ? DriveStorageType.ITEM : type)
+            .withProperty(DriveStatus.STATUS, drive.isWriting() ? DriveStatus.RUN : DriveStatus.IDLE)
+            .withProperty(DriveStorageCapacity.STORAGE_CAPACITY, EStorageCellDrive.getCapacity(cellInventory));
     }
 
     @Nonnull
@@ -126,12 +128,18 @@ public class BlockEStorageCellDrive extends BlockEStoragePart {
 
     @Override
     public int getMetaFromState(@Nonnull final IBlockState state) {
-        return state.getValue(FacingProp.HORIZONTALS).getHorizontalIndex();
+        return state.getValue(FacingProp.HORIZONTALS)
+            .getHorizontalIndex();
     }
 
     @Nonnull
-    public IBlockState getStateForPlacement(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
-        return this.getDefaultState().withProperty(FacingProp.HORIZONTALS, placer.getHorizontalFacing().getOpposite());
+    public IBlockState getStateForPlacement(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing facing,
+        float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
+        return this.getDefaultState()
+            .withProperty(
+                FacingProp.HORIZONTALS,
+                placer.getHorizontalFacing()
+                    .getOpposite());
     }
 
     @Nonnull
@@ -144,13 +152,13 @@ public class BlockEStorageCellDrive extends BlockEStoragePart {
     @Nonnull
     @Override
     protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this,
-                FacingProp.HORIZONTALS,
-                DriveStorageType.STORAGE_TYPE,
-                DriveStorageLevel.STORAGE_LEVEL,
-                DriveStorageCapacity.STORAGE_CAPACITY,
-                DriveStatus.STATUS
-        );
+        return new BlockStateContainer(
+            this,
+            FacingProp.HORIZONTALS,
+            DriveStorageType.STORAGE_TYPE,
+            DriveStorageLevel.STORAGE_LEVEL,
+            DriveStorageCapacity.STORAGE_CAPACITY,
+            DriveStatus.STATUS);
     }
 
 }

@@ -1,13 +1,10 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator;
 
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.CommonProxy;
-import github.kasuminova.ecoaeextension.common.core.CreativeTabNovaEng;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorController;
-import hellfirepvp.modularmachinery.ModularMachinery;
-import hellfirepvp.modularmachinery.common.block.BlockController;
-import hellfirepvp.modularmachinery.common.machine.DynamicMachine;
-import hellfirepvp.modularmachinery.common.machine.MachineRegistry;
+import java.util.Map;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -21,13 +18,19 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.CommonProxy;
+import github.kasuminova.ecoaeextension.common.core.CreativeTabNovaEng;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorController;
+import hellfirepvp.modularmachinery.ModularMachinery;
+import hellfirepvp.modularmachinery.common.block.BlockController;
+import hellfirepvp.modularmachinery.common.machine.DynamicMachine;
+import hellfirepvp.modularmachinery.common.machine.MachineRegistry;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
-import java.util.Map;
 
 @SuppressWarnings("deprecation")
 public class BlockECalculatorController extends BlockController {
+
     public static final Map<ResourceLocation, BlockECalculatorController> REGISTRY = new Object2ObjectLinkedOpenHashMap<>();
     public static final BlockECalculatorController L4;
     public static final BlockECalculatorController L6;
@@ -58,8 +61,13 @@ public class BlockECalculatorController extends BlockController {
     }
 
     @Nonnull
-    public IBlockState getActualState(@Nonnull IBlockState state, @Nonnull IBlockAccess worldIn, @Nonnull BlockPos pos) {
-        if (FMLCommonHandler.instance().getEffectiveSide().isClient()) {
+    public IBlockState getActualState(@Nonnull IBlockState state, @Nonnull IBlockAccess worldIn,
+        @Nonnull BlockPos pos) {
+        if (
+            FMLCommonHandler.instance()
+                .getEffectiveSide()
+                .isClient()
+        ) {
             return super.getActualState(state, worldIn, pos);
         }
         return state;
@@ -72,42 +80,50 @@ public class BlockECalculatorController extends BlockController {
 
     @Override
     @Nonnull
-    public IBlockState getStateForPlacement(
-            @Nonnull final World world,
-            @Nonnull final BlockPos pos,
-            @Nonnull final EnumFacing facing,
-            final float hitX,
-            final float hitY,
-            final float hitZ,
-            final int meta,
-            @Nullable final EntityLivingBase placer,
-            @Nonnull final EnumHand hand
-    ) {
+    public IBlockState getStateForPlacement(@Nonnull final World world, @Nonnull final BlockPos pos,
+        @Nonnull final EnumFacing facing, final float hitX, final float hitY, final float hitZ, final int meta,
+        @Nullable final EntityLivingBase placer, @Nonnull final EnumHand hand) {
         IBlockState state = super.getStateForPlacement(world, pos, facing, hitX, hitY, hitZ, meta, placer, hand);
         EnumFacing resolvedFacing = resolvePlacementFacing(placer);
         state = state.withProperty(FACING, resolvedFacing);
-        logPlacementDebug("getStateForPlacement", world, pos, placer, hitX, hitY, hitZ, resolvedFacing, state.getValue(FACING));
+        logPlacementDebug(
+            "getStateForPlacement",
+            world,
+            pos,
+            placer,
+            hitX,
+            hitY,
+            hitZ,
+            resolvedFacing,
+            state.getValue(FACING));
         return state;
     }
 
     @Override
-    public void onBlockPlacedBy(
-            @Nonnull final World worldIn,
-            @Nonnull final BlockPos pos,
-            @Nonnull final IBlockState state,
-            @Nullable final EntityLivingBase placer,
-            @Nonnull final ItemStack stack
-    ) {
+    public void onBlockPlacedBy(@Nonnull final World worldIn, @Nonnull final BlockPos pos,
+        @Nonnull final IBlockState state, @Nullable final EntityLivingBase placer, @Nonnull final ItemStack stack) {
         super.onBlockPlacedBy(worldIn, pos, state, placer, stack);
 
         EnumFacing placementFacing = resolvePlacementFacing(placer);
         IBlockState currentState = worldIn.getBlockState(pos);
-        if (currentState.getPropertyKeys().contains(FACING) && currentState.getValue(FACING) != placementFacing) {
+        if (
+            currentState.getPropertyKeys()
+                .contains(FACING) && currentState.getValue(FACING) != placementFacing
+        ) {
             currentState = currentState.withProperty(FACING, placementFacing);
             worldIn.setBlockState(pos, currentState, 3);
         }
-        logPlacementDebug("onBlockPlacedBy.afterFix", worldIn, pos, placer, 0F, 0F, 0F, placementFacing,
-                currentState.getPropertyKeys().contains(FACING) ? currentState.getValue(FACING) : null);
+        logPlacementDebug(
+            "onBlockPlacedBy.afterFix",
+            worldIn,
+            pos,
+            placer,
+            0F,
+            0F,
+            0F,
+            placementFacing,
+            currentState.getPropertyKeys()
+                .contains(FACING) ? currentState.getValue(FACING) : null);
 
         TileEntity tile = worldIn.getTileEntity(pos);
         if (tile instanceof ECalculatorController ctrl) {
@@ -123,50 +139,51 @@ public class BlockECalculatorController extends BlockController {
         if (placer == null) {
             return EnumFacing.NORTH;
         }
-        return placer.getHorizontalFacing().getOpposite();
+        return placer.getHorizontalFacing()
+            .getOpposite();
     }
 
-    protected void logPlacementDebug(
-            @Nonnull final String stage,
-            @Nonnull final World world,
-            @Nonnull final BlockPos pos,
-            @Nullable final EntityLivingBase placer,
-            final float hitX,
-            final float hitY,
-            final float hitZ,
-            @Nonnull final EnumFacing resolvedFacing,
-            @Nullable final EnumFacing stateFacing
-    ) {
+    protected void logPlacementDebug(@Nonnull final String stage, @Nonnull final World world,
+        @Nonnull final BlockPos pos, @Nullable final EntityLivingBase placer, final float hitX, final float hitY,
+        final float hitZ, @Nonnull final EnumFacing resolvedFacing, @Nullable final EnumFacing stateFacing) {
         ECOAEExtension.log.info(
-                "[ECOAE][FacingLock] stage={} side={} dim={} pos={} placer={} yaw={} pitch={} hit=({},{},{}) resolvedFacing={} stateFacing={}",
-                stage,
-                world.isRemote ? "CLIENT" : "SERVER",
-                world.provider.getDimension(),
-                pos,
-                placer == null ? "null" : placer.getName(),
-                placer == null ? 0F : placer.rotationYaw,
-                placer == null ? 0F : placer.rotationPitch,
-                hitX,
-                hitY,
-                hitZ,
-                resolvedFacing,
-                stateFacing
-        );
+            "[ECOAE][FacingLock] stage={} side={} dim={} pos={} placer={} yaw={} pitch={} hit=({},{},{}) resolvedFacing={} stateFacing={}",
+            stage,
+            world.isRemote ? "CLIENT" : "SERVER",
+            world.provider.getDimension(),
+            pos,
+            placer == null ? "null" : placer.getName(),
+            placer == null ? 0F : placer.rotationYaw,
+            placer == null ? 0F : placer.rotationPitch,
+            hitX,
+            hitY,
+            hitZ,
+            resolvedFacing,
+            stateFacing);
     }
 
     @Override
-    public boolean onBlockActivated(final World worldIn, @Nonnull final BlockPos pos, @Nonnull final IBlockState state, @Nonnull final EntityPlayer playerIn, @Nonnull final EnumHand hand, @Nonnull final EnumFacing facing, final float hitX, final float hitY, final float hitZ) {
+    public boolean onBlockActivated(final World worldIn, @Nonnull final BlockPos pos, @Nonnull final IBlockState state,
+        @Nonnull final EntityPlayer playerIn, @Nonnull final EnumHand hand, @Nonnull final EnumFacing facing,
+        final float hitX, final float hitY, final float hitZ) {
         if (!worldIn.isRemote) {
             TileEntity te = worldIn.getTileEntity(pos);
             if (te instanceof ECalculatorController controller && controller.isStructureFormed()) {
-                playerIn.openGui(ECOAEExtension.MOD_ID, CommonProxy.GuiType.ECALCULATOR_CONTROLLER.ordinal(), worldIn, pos.getX(), pos.getY(), pos.getZ());
+                playerIn.openGui(
+                    ECOAEExtension.MOD_ID,
+                    CommonProxy.GuiType.ECALCULATOR_CONTROLLER.ordinal(),
+                    worldIn,
+                    pos.getX(),
+                    pos.getY(),
+                    pos.getZ());
             }
         }
         return true;
     }
 
     public DynamicMachine getParentMachine() {
-        return MachineRegistry.getRegistry().getMachine(machineRegistryName);
+        return MachineRegistry.getRegistry()
+            .getMachine(machineRegistryName);
     }
 
     @Nullable

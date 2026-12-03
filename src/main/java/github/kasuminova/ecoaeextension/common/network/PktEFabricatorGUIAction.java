@@ -1,5 +1,11 @@
 package github.kasuminova.ecoaeextension.common.network;
 
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.util.math.BlockPos;
+import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
+import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
+import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
+
 import github.kasuminova.ecoaeextension.ECOAEExtension;
 import github.kasuminova.ecoaeextension.common.CommonProxy;
 import github.kasuminova.ecoaeextension.common.container.ContainerEFabricatorController;
@@ -8,18 +14,12 @@ import github.kasuminova.ecoaeextension.common.container.data.EFabricatorPattern
 import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorController;
 import hellfirepvp.modularmachinery.ModularMachinery;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.util.math.BlockPos;
-import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
-import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
-import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
 public class PktEFabricatorGUIAction implements IMessage, IMessageHandler<PktEFabricatorGUIAction, IMessage> {
 
     private Action action = null;
 
-    public PktEFabricatorGUIAction() {
-    }
+    public PktEFabricatorGUIAction() {}
 
     public PktEFabricatorGUIAction(final Action action) {
         this.action = action;
@@ -45,15 +45,19 @@ public class PktEFabricatorGUIAction implements IMessage, IMessageHandler<PktEFa
                 if (player.openContainer instanceof ContainerEFabricatorController efGUI) {
                     final EFabricatorController owner = efGUI.getOwner();
                     final BlockPos pos = owner.getPos();
-                    player.openGui(ECOAEExtension.MOD_ID, CommonProxy.GuiType.EFABRICATOR_PATTERN_SEARCH.ordinal(), owner.getWorld(), pos.getX(), pos.getY(), pos.getZ());
+                    player.openGui(
+                        ECOAEExtension.MOD_ID,
+                        CommonProxy.GuiType.EFABRICATOR_PATTERN_SEARCH.ordinal(),
+                        owner.getWorld(),
+                        pos.getX(),
+                        pos.getY(),
+                        pos.getZ());
                     if (player.openContainer instanceof ContainerEFabricatorPatternSearch efPatternSearch) {
                         ECOAEExtension.NET_CHANNEL.sendTo(
-                                new PktEFabricatorPatternSearchGUIUpdate(
-                                        PktEFabricatorPatternSearchGUIUpdate.UpdateType.FULL,
-                                        EFabricatorPatternData.ofFull(efPatternSearch.getOwner())
-                                ),
-                                player
-                        );
+                            new PktEFabricatorPatternSearchGUIUpdate(
+                                PktEFabricatorPatternSearchGUIUpdate.UpdateType.FULL,
+                                EFabricatorPatternData.ofFull(efPatternSearch.getOwner())),
+                            player);
                     }
                     return;
                 }
@@ -61,7 +65,13 @@ public class PktEFabricatorGUIAction implements IMessage, IMessageHandler<PktEFa
                 if (player.openContainer instanceof ContainerEFabricatorPatternSearch efPatternSearch) {
                     EFabricatorController owner = efPatternSearch.getOwner();
                     BlockPos pos = owner.getPos();
-                    player.openGui(ECOAEExtension.MOD_ID, CommonProxy.GuiType.EFABRICATOR_CONTROLLER.ordinal(), owner.getWorld(), pos.getX(), pos.getY(), pos.getZ());
+                    player.openGui(
+                        ECOAEExtension.MOD_ID,
+                        CommonProxy.GuiType.EFABRICATOR_CONTROLLER.ordinal(),
+                        owner.getWorld(),
+                        pos.getX(),
+                        pos.getY(),
+                        pos.getZ());
                     return;
                 }
                 return;

@@ -1,15 +1,16 @@
 package github.kasuminova.ecoaeextension.client.gui.widget;
 
-import github.kasuminova.mmce.client.gui.util.*;
-import github.kasuminova.mmce.client.gui.widget.base.DynamicWidget;
-import github.kasuminova.mmce.client.gui.widget.base.WidgetGui;
-import net.minecraft.client.gui.GuiScreen;
-
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+
+import net.minecraft.client.gui.GuiScreen;
+
+import github.kasuminova.mmce.client.gui.util.*;
+import github.kasuminova.mmce.client.gui.widget.base.DynamicWidget;
+import github.kasuminova.mmce.client.gui.widget.base.WidgetGui;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 public class ProgressBar extends DynamicWidget {
 
@@ -27,7 +28,8 @@ public class ProgressBar extends DynamicWidget {
     protected Function<ProgressBar, List<String>> tooltipFunction = null;
 
     @Override
-    public void render(final WidgetGui widgetGui, final RenderSize renderSize, final RenderPos renderPos, final MousePos mousePos) {
+    public void render(final WidgetGui widgetGui, final RenderSize renderSize, final RenderPos renderPos,
+        final MousePos mousePos) {
         GuiScreen gui = widgetGui.getGui();
 
         // Background.
@@ -53,20 +55,24 @@ public class ProgressBar extends DynamicWidget {
                 findProgressForegroundTex(percent).ifPresent(tex -> {
                     tex.bind(gui.mc.getTextureManager());
                     gui.drawTexturedModalRect(
-                            renderPos.posX(), renderPos.posY(),
-                            tex.texX(), tex.texY(),
-                            (int) (tex.width() * renderPercent), tex.height()
-                    );
+                        renderPos.posX(),
+                        renderPos.posY(),
+                        tex.texX(),
+                        tex.texY(),
+                        (int) (tex.width() * renderPercent),
+                        tex.height());
                 });
             } else {
                 // Right to left.
                 findProgressForegroundTex(percent).ifPresent(tex -> {
                     tex.bind(gui.mc.getTextureManager());
                     gui.drawTexturedModalRect(
-                            renderPos.posX() + (int) (tex.width() * (1 - renderPercent)), renderPos.posY(),
-                            tex.texX(), tex.texY(),
-                            (int) (tex.width() * renderPercent), tex.height()
-                    );
+                        renderPos.posX() + (int) (tex.width() * (1 - renderPercent)),
+                        renderPos.posY(),
+                        tex.texX(),
+                        tex.texY(),
+                        (int) (tex.width() * renderPercent),
+                        tex.height());
                 });
             }
         } else {
@@ -76,20 +82,24 @@ public class ProgressBar extends DynamicWidget {
                 findProgressForegroundTex(percent).ifPresent(tex -> {
                     tex.bind(gui.mc.getTextureManager());
                     gui.drawTexturedModalRect(
-                            renderPos.posX(), renderPos.posY(),
-                            tex.texX(), tex.texY(),
-                            tex.width(), (int) (tex.height() * renderPercent)
-                    );
+                        renderPos.posX(),
+                        renderPos.posY(),
+                        tex.texX(),
+                        tex.texY(),
+                        tex.width(),
+                        (int) (tex.height() * renderPercent));
                 });
             } else {
                 // Up to down.
                 findProgressForegroundTex(percent).ifPresent(tex -> {
                     tex.bind(gui.mc.getTextureManager());
                     gui.drawTexturedModalRect(
-                            renderPos.posX(), renderPos.posY() + (int) (tex.height() * (1 - renderPercent)),
-                            tex.texX(), tex.texY() + (int) (tex.height() * (1 - renderPercent)),
-                            tex.width(), (int) (tex.height() * renderPercent)
-                    );
+                        renderPos.posX(),
+                        renderPos.posY() + (int) (tex.height() * (1 - renderPercent)),
+                        tex.texX(),
+                        tex.texY() + (int) (tex.height() * (1 - renderPercent)),
+                        tex.width(),
+                        (int) (tex.height() * renderPercent));
                 });
             }
         }

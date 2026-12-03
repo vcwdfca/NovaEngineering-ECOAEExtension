@@ -1,12 +1,13 @@
 package github.kasuminova.ecoaeextension.common.util;
 
-import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
-
-import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+
+import javax.annotation.Nullable;
+
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 
 public class ClassUtils {
 
@@ -15,11 +16,13 @@ public class ClassUtils {
     private static final Map<Class<?>, Set<Class<?>>> CLASS_SUPERCLASSES_CACHE = new ConcurrentHashMap<>();
 
     public static Set<Class<?>> getAllInterfaces(Class<?> clazz) {
-        return CLASS_INTERFACES_CACHE.computeIfAbsent(clazz, (key) -> getAllInterfaces(clazz, new ReferenceOpenHashSet<>()));
+        return CLASS_INTERFACES_CACHE
+            .computeIfAbsent(clazz, (key) -> getAllInterfaces(clazz, new ReferenceOpenHashSet<>()));
     }
 
     public static Set<Class<?>> getAllSuperClasses(Class<?> clazz, @Nullable Class<?> topClass) {
-        return CLASS_SUPERCLASSES_CACHE.computeIfAbsent(clazz, (key) -> getAllSuperClasses(clazz, topClass, new ReferenceOpenHashSet<>()));
+        return CLASS_SUPERCLASSES_CACHE
+            .computeIfAbsent(clazz, (key) -> getAllSuperClasses(clazz, topClass, new ReferenceOpenHashSet<>()));
     }
 
     protected static Set<Class<?>> getAllInterfaces(Class<?> clazz, Set<Class<?>> interfaceSet) {
@@ -31,7 +34,8 @@ public class ClassUtils {
         return interfaceSet;
     }
 
-    protected static Set<Class<?>> getAllSuperClasses(Class<?> clazz, @Nullable Class<?> topClass, Set<Class<?>> superClasses) {
+    protected static Set<Class<?>> getAllSuperClasses(Class<?> clazz, @Nullable Class<?> topClass,
+        Set<Class<?>> superClasses) {
         boolean topClassIsInterface = topClass != null && topClass.isInterface();
 
         Class<?> superClass = clazz.getSuperclass();

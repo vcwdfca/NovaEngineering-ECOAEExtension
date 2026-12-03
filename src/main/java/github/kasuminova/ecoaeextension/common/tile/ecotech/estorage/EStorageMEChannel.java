@@ -1,33 +1,37 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.estorage;
 
+import java.util.EnumSet;
+
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumFacing;
+import net.minecraftforge.common.util.Constants;
+
+import ae2.api.config.AccessRestriction;
+import ae2.api.config.Actionable;
+import ae2.api.config.PowerMultiplier;
 import ae2.api.networking.GridFlags;
 import ae2.api.networking.GridHelper;
 import ae2.api.networking.IGridNode;
 import ae2.api.networking.IGridNodeListener;
 import ae2.api.networking.IInWorldGridNodeHost;
 import ae2.api.networking.IManagedGridNode;
-import ae2.api.config.AccessRestriction;
-import ae2.api.config.Actionable;
-import ae2.api.config.PowerMultiplier;
 import ae2.api.networking.energy.IAEPowerStorage;
 import ae2.api.networking.events.GridPowerStorageStateChanged;
+import ae2.api.networking.security.IActionHost;
 import ae2.api.storage.IStorageMounts;
 import ae2.api.storage.IStorageProvider;
 import ae2.api.storage.cells.StorageCell;
-import ae2.api.networking.security.IActionHost;
 import ae2.api.util.AECableType;
 import github.kasuminova.ecoaeextension.common.block.ecotech.estorage.BlockEStorageMEChannel;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.ManagedMeChannel;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumFacing;
-import net.minecraftforge.common.util.Constants;
 
-import java.util.EnumSet;
+public class EStorageMEChannel extends EStoragePart
+    implements IActionHost, IInWorldGridNodeHost, IStorageProvider, IAEPowerStorage, ManagedMeChannel {
 
-public class EStorageMEChannel extends EStoragePart implements IActionHost, IInWorldGridNodeHost, IStorageProvider, IAEPowerStorage, ManagedMeChannel {
     private static final String NODE_TAG = "channel";
     private static final IGridNodeListener<EStorageMEChannel> NODE_LISTENER = new IGridNodeListener<>() {
+
         @Override
         public void onSaveChanges(EStorageMEChannel channel, IGridNode node) {
             channel.markDirty();
@@ -50,13 +54,13 @@ public class EStorageMEChannel extends EStoragePart implements IActionHost, IInW
 
     private IManagedGridNode newManagedNode() {
         return GridHelper.createManagedNode(this, NODE_LISTENER)
-                .setTagName(NODE_TAG)
-                .setInWorldNode(true)
-                .setExposedOnSides(EnumSet.allOf(EnumFacing.class))
-                .setFlags(GridFlags.REQUIRE_CHANNEL, GridFlags.DENSE_CAPACITY)
-                .setIdlePowerUsage(64)
-                .addService(IStorageProvider.class, this)
-                .addService(IAEPowerStorage.class, this);
+            .setTagName(NODE_TAG)
+            .setInWorldNode(true)
+            .setExposedOnSides(EnumSet.allOf(EnumFacing.class))
+            .setFlags(GridFlags.REQUIRE_CHANNEL, GridFlags.DENSE_CAPACITY)
+            .setIdlePowerUsage(64)
+            .addService(IStorageProvider.class, this)
+            .addService(IAEPowerStorage.class, this);
     }
 
     public void refreshStorageProvider() {
@@ -156,7 +160,10 @@ public class EStorageMEChannel extends EStoragePart implements IActionHost, IInW
         super.readCustomNBT(compound);
         retainedNodeData = new NBTTagCompound();
         if (compound.hasKey(NODE_TAG, Constants.NBT.TAG_COMPOUND)) {
-            retainedNodeData.setTag(NODE_TAG, compound.getCompoundTag(NODE_TAG).copy());
+            retainedNodeData.setTag(
+                NODE_TAG,
+                compound.getCompoundTag(NODE_TAG)
+                    .copy());
         }
     }
 
@@ -166,7 +173,10 @@ public class EStorageMEChannel extends EStoragePart implements IActionHost, IInW
         if (mainNode.isReady()) {
             mainNode.saveToNBT(compound);
         } else if (retainedNodeData != null && retainedNodeData.hasKey(NODE_TAG, Constants.NBT.TAG_COMPOUND)) {
-            compound.setTag(NODE_TAG, retainedNodeData.getCompoundTag(NODE_TAG).copy());
+            compound.setTag(
+                NODE_TAG,
+                retainedNodeData.getCompoundTag(NODE_TAG)
+                    .copy());
         }
     }
 

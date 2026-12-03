@@ -1,16 +1,19 @@
 package github.kasuminova.ecoaeextension.common.item.ecalculator;
 
-import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.BlockECalculatorParallelProc;
+import java.util.List;
+
+import javax.annotation.Nonnull;
+
 import net.minecraft.block.Block;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
+
 import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import java.util.List;
+import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.BlockECalculatorParallelProc;
 
 public class ItemECalculatorParallelProc extends ItemBlock {
 
@@ -19,7 +22,8 @@ public class ItemECalculatorParallelProc extends ItemBlock {
     }
 
     @Override
-    public void addInformation(@Nonnull final ItemStack stack, @Nullable final World worldIn, final List<String> tooltip, @Nonnull final ITooltipFlag flagIn) {
+    public void addInformation(@Nonnull final ItemStack stack, @Nullable final World worldIn,
+        final List<String> tooltip, @Nonnull final ITooltipFlag flagIn) {
         BlockECalculatorParallelProc proc = (BlockECalculatorParallelProc) this.block;
         tooltip.add(I18n.format("novaeng.ecalculator_parallel_proc.info.0"));
         tooltip.add(I18n.format("novaeng.ecalculator_parallel_proc.info.1"));

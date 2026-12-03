@@ -1,5 +1,13 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator;
 
+import java.util.EnumSet;
+import java.util.List;
+
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumFacing;
+import net.minecraftforge.common.util.Constants;
+
 import ae2.api.networking.GridFlags;
 import ae2.api.networking.GridHelper;
 import ae2.api.networking.IGridNode;
@@ -13,17 +21,13 @@ import ae2.api.util.AECableType;
 import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.BlockECalculatorMEChannel;
 import github.kasuminova.ecoaeextension.common.ecalculator.CalculatorCraftingCpu;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.ManagedMeChannel;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumFacing;
-import net.minecraftforge.common.util.Constants;
 
-import java.util.EnumSet;
-import java.util.List;
+public class ECalculatorMEChannel extends ECalculatorPart
+    implements IActionHost, IInWorldGridNodeHost, ICraftingCpuProvider, ManagedMeChannel {
 
-public class ECalculatorMEChannel extends ECalculatorPart implements IActionHost, IInWorldGridNodeHost, ICraftingCpuProvider, ManagedMeChannel {
     private static final String NODE_TAG = "channel";
     private static final IGridNodeListener<ECalculatorMEChannel> NODE_LISTENER = new IGridNodeListener<>() {
+
         @Override
         public void onSaveChanges(ECalculatorMEChannel channel, IGridNode node) {
             channel.markDirty();
@@ -45,17 +49,18 @@ public class ECalculatorMEChannel extends ECalculatorPart implements IActionHost
 
     private IManagedGridNode newManagedNode() {
         return GridHelper.createManagedNode(this, NODE_LISTENER)
-                .setTagName(NODE_TAG)
-                .setInWorldNode(true)
-                .setExposedOnSides(EnumSet.allOf(EnumFacing.class))
-                .setFlags(GridFlags.REQUIRE_CHANNEL, GridFlags.DENSE_CAPACITY)
-                .setIdlePowerUsage(1.0);
+            .setTagName(NODE_TAG)
+            .setInWorldNode(true)
+            .setExposedOnSides(EnumSet.allOf(EnumFacing.class))
+            .setFlags(GridFlags.REQUIRE_CHANNEL, GridFlags.DENSE_CAPACITY)
+            .setIdlePowerUsage(1.0);
     }
 
     protected void postCPUClusterChangeEvent() {
         IGridNode node = mainNode.getNode();
         if (node != null) {
-            node.grid().postEvent(new GridCraftingCpuChange(node));
+            node.grid()
+                .postEvent(new GridCraftingCpuChange(node));
         }
     }
 
@@ -85,7 +90,10 @@ public class ECalculatorMEChannel extends ECalculatorPart implements IActionHost
         super.readCustomNBT(compound);
         retainedNodeData = new NBTTagCompound();
         if (compound.hasKey(NODE_TAG, Constants.NBT.TAG_COMPOUND)) {
-            retainedNodeData.setTag(NODE_TAG, compound.getCompoundTag(NODE_TAG).copy());
+            retainedNodeData.setTag(
+                NODE_TAG,
+                compound.getCompoundTag(NODE_TAG)
+                    .copy());
         }
     }
 
@@ -95,7 +103,10 @@ public class ECalculatorMEChannel extends ECalculatorPart implements IActionHost
         if (mainNode.isReady()) {
             mainNode.saveToNBT(compound);
         } else if (retainedNodeData != null && retainedNodeData.hasKey(NODE_TAG, Constants.NBT.TAG_COMPOUND)) {
-            compound.setTag(NODE_TAG, retainedNodeData.getCompoundTag(NODE_TAG).copy());
+            compound.setTag(
+                NODE_TAG,
+                retainedNodeData.getCompoundTag(NODE_TAG)
+                    .copy());
         }
     }
 

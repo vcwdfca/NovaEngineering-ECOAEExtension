@@ -1,19 +1,22 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop;
 
-import net.minecraft.block.properties.PropertyEnum;
-import ae2.api.stacks.AEKeyType;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.IStringSerializable;
-
 import javax.annotation.Nonnull;
 
+import net.minecraft.block.properties.PropertyEnum;
+import net.minecraft.util.IStringSerializable;
+import net.minecraft.util.ResourceLocation;
+
+import ae2.api.stacks.AEKeyType;
+
 public enum DriveStorageType implements IStringSerializable {
+
     EMPTY("empty"),
     ITEM("item"),
     FLUID("fluid"),
     GAS("gas");
 
-    public static final PropertyEnum<DriveStorageType> STORAGE_TYPE = PropertyEnum.create("storage_type", DriveStorageType.class);
+    public static final PropertyEnum<DriveStorageType> STORAGE_TYPE = PropertyEnum
+        .create("storage_type", DriveStorageType.class);
     private final String name;
     private static final ResourceLocation GAS_ID = new ResourceLocation("mekeng", "gas");
 

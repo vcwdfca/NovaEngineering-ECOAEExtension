@@ -1,21 +1,24 @@
 package github.kasuminova.mmce.client.gui.widget;
 
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.util.ResourceLocation;
+
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.crafttweaker.util.NovaEngUtils;
 import github.kasuminova.mmce.client.gui.util.MousePos;
 import github.kasuminova.mmce.client.gui.util.RenderPos;
 import github.kasuminova.mmce.client.gui.util.RenderSize;
 import github.kasuminova.mmce.client.gui.widget.base.DynamicWidget;
 import github.kasuminova.mmce.client.gui.widget.base.WidgetGui;
 import github.kasuminova.mmce.common.util.DataReference;
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.crafttweaker.util.NovaEngUtils;
-import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.util.ResourceLocation;
 
 @SuppressWarnings("unused")
 public class DragBar extends DynamicWidget {
 
-    public static final ResourceLocation DEFAULT_TEX_RES = new ResourceLocation(ECOAEExtension.MOD_ID, "textures/gui/dragbar.png");
+    public static final ResourceLocation DEFAULT_TEX_RES = new ResourceLocation(
+        ECOAEExtension.MOD_ID,
+        "textures/gui/dragbar.png");
 
     public static final int DEFAULT_BAR_HEIGHT = 7;
 
@@ -69,7 +72,8 @@ public class DragBar extends DynamicWidget {
     protected DataReference<Double> min;
     protected DataReference<Double> max;
 
-    public DragBar(final DataReference<Double> value, final DataReference<Double> min, final DataReference<Double> max) {
+    public DragBar(final DataReference<Double> value, final DataReference<Double> min,
+        final DataReference<Double> max) {
         this.value = value;
         this.min = min;
         this.max = max;
@@ -89,7 +93,8 @@ public class DragBar extends DynamicWidget {
     }
 
     @Override
-    public void preRender(final WidgetGui gui, final RenderSize renderSize, final RenderPos renderPos, final MousePos mousePos) {
+    public void preRender(final WidgetGui gui, final RenderSize renderSize, final RenderPos renderPos,
+        final MousePos mousePos) {
         if (!dragBarButton.isMouseDown()) {
             return;
         }
@@ -112,9 +117,11 @@ public class DragBar extends DynamicWidget {
     }
 
     @Override
-    public void render(final WidgetGui widgetGui, final RenderSize renderSize, final RenderPos renderPos, final MousePos mousePos) {
+    public void render(final WidgetGui widgetGui, final RenderSize renderSize, final RenderPos renderPos,
+        final MousePos mousePos) {
         GuiScreen gui = widgetGui.getGui();
-        gui.mc.getTextureManager().bindTexture(texLocation);
+        gui.mc.getTextureManager()
+            .bindTexture(texLocation);
 
         int width = getWidth() - (paddingHorizontal * 2);
         int height = getHeight();
@@ -131,14 +138,32 @@ public class DragBar extends DynamicWidget {
 
         // LEFT
         if (toFill >= barLeftTexWidth) {
-            gui.drawTexturedModalRect(renderX, renderY, barLeftTexOffsetXFilled, barLeftTexOffsetYFilled, barLeftTexWidth, barHeight);
+            gui.drawTexturedModalRect(
+                renderX,
+                renderY,
+                barLeftTexOffsetXFilled,
+                barLeftTexOffsetYFilled,
+                barLeftTexWidth,
+                barHeight);
 
             offsetX += barLeftTexWidth;
             toFill -= barLeftTexWidth;
         } else {
-            gui.drawTexturedModalRect(renderX, renderY, barLeftTexOffsetX, barLeftTexOffsetY, barLeftTexWidth, barHeight);
+            gui.drawTexturedModalRect(
+                renderX,
+                renderY,
+                barLeftTexOffsetX,
+                barLeftTexOffsetY,
+                barLeftTexWidth,
+                barHeight);
             if (toFill > 0) {
-                gui.drawTexturedModalRect(renderX, renderY, barLeftTexOffsetXFilled, barLeftTexOffsetYFilled, toFill, barHeight);
+                gui.drawTexturedModalRect(
+                    renderX,
+                    renderY,
+                    barLeftTexOffsetXFilled,
+                    barLeftTexOffsetYFilled,
+                    toFill,
+                    barHeight);
             }
 
             offsetX += barLeftTexWidth;
@@ -147,7 +172,13 @@ public class DragBar extends DynamicWidget {
 
         // MID
         while (toFill > 0 && offsetX <= width - barRightTexWidth) {
-            gui.drawTexturedModalRect(renderX + offsetX, renderY, barMidTexOffsetXFilled, barMidTexOffsetYFilled, 1, barHeight);
+            gui.drawTexturedModalRect(
+                renderX + offsetX,
+                renderY,
+                barMidTexOffsetXFilled,
+                barMidTexOffsetYFilled,
+                1,
+                barHeight);
 
             offsetX++;
             toFill--;
@@ -159,18 +190,42 @@ public class DragBar extends DynamicWidget {
 
         // RIGHT
         if (toFill >= barRightTexWidth) {
-            gui.drawTexturedModalRect(renderX + offsetX, renderY, barRightTexOffsetXFilled, barRightTexOffsetYFilled, barRightTexWidth, barHeight);
+            gui.drawTexturedModalRect(
+                renderX + offsetX,
+                renderY,
+                barRightTexOffsetXFilled,
+                barRightTexOffsetYFilled,
+                barRightTexWidth,
+                barHeight);
         } else {
-            gui.drawTexturedModalRect(renderX + offsetX, renderY, barRightTexOffsetX, barRightTexOffsetY, barRightTexWidth, barHeight);
+            gui.drawTexturedModalRect(
+                renderX + offsetX,
+                renderY,
+                barRightTexOffsetX,
+                barRightTexOffsetY,
+                barRightTexWidth,
+                barHeight);
             if (toFill > 0) {
-                gui.drawTexturedModalRect(renderX + offsetX, renderY, barRightTexOffsetXFilled, barRightTexOffsetYFilled, toFill, barHeight);
+                gui.drawTexturedModalRect(
+                    renderX + offsetX,
+                    renderY,
+                    barRightTexOffsetXFilled,
+                    barRightTexOffsetYFilled,
+                    toFill,
+                    barHeight);
             }
         }
 
         int dragBarButtonWidth = dragBarButton.getWidth();
         int dragBarButtonHeight = dragBarButton.getHeight();
-        RenderPos dragBarButtonRenderOffset = new RenderPos(toFillFinal - (dragBarButtonWidth / 2) + paddingHorizontal, (height - dragBarButtonHeight) / 2);
-        dragBarButton.render(widgetGui, renderSize, renderPos.add(dragBarButtonRenderOffset), mousePos.relativeTo(dragBarButtonRenderOffset));
+        RenderPos dragBarButtonRenderOffset = new RenderPos(
+            toFillFinal - (dragBarButtonWidth / 2) + paddingHorizontal,
+            (height - dragBarButtonHeight) / 2);
+        dragBarButton.render(
+            widgetGui,
+            renderSize,
+            renderPos.add(dragBarButtonRenderOffset),
+            mousePos.relativeTo(dragBarButtonRenderOffset));
     }
 
     @Override
@@ -184,7 +239,9 @@ public class DragBar extends DynamicWidget {
 
         int dragBarButtonWidth = dragBarButton.getWidth();
         int dragBarButtonHeight = dragBarButton.getHeight();
-        RenderPos dragBarButtonRenderOffset = new RenderPos(toFill - (dragBarButtonWidth / 2) + paddingHorizontal, (height - dragBarButtonHeight) / 2);
+        RenderPos dragBarButtonRenderOffset = new RenderPos(
+            toFill - (dragBarButtonWidth / 2) + paddingHorizontal,
+            (height - dragBarButtonHeight) / 2);
         MousePos relativeMousePos = mousePos.relativeTo(dragBarButtonRenderOffset);
         if (dragBarButton.isMouseOver(relativeMousePos)) {
             return dragBarButton.onMouseClick(relativeMousePos, renderPos.add(dragBarButtonRenderOffset), mouseButton);
@@ -390,6 +447,7 @@ public class DragBar extends DynamicWidget {
     }
 
     public class DragBarButton extends DynamicWidget {
+
         public static final int DEFAULT_BUTTON_HEIGHT = 9;
 
         public static final int DEFAULT_BUTTON_LEFT_TEX_OFFSET_X = 16;
@@ -516,7 +574,8 @@ public class DragBar extends DynamicWidget {
         }
 
         @Override
-        public void render(final WidgetGui widgetGui, final RenderSize renderSize, final RenderPos renderPos, final MousePos mousePos) {
+        public void render(final WidgetGui widgetGui, final RenderSize renderSize, final RenderPos renderPos,
+            final MousePos mousePos) {
             GuiScreen gui = widgetGui.getGui();
 
             if (mouseOver) {
@@ -531,7 +590,8 @@ public class DragBar extends DynamicWidget {
                 }
             }
 
-            gui.mc.getTextureManager().bindTexture(texLocation);
+            gui.mc.getTextureManager()
+                .bindTexture(texLocation);
 
             int contentWidth = getContentWidth(widgetGui);
 
@@ -543,23 +603,52 @@ public class DragBar extends DynamicWidget {
             // Dark Animation
             GlStateManager.color(1.0F - darkValue, 1.0F - darkValue, 1.0F - darkValue);
             // Render Button
-            gui.drawTexturedModalRect(renderPos.posX() + offsetX, renderPos.posY(), buttonLeftTexOffsetX, buttonLeftTexOffsetY, buttonLeftTexWidth, (int) height);
+            gui.drawTexturedModalRect(
+                renderPos.posX() + offsetX,
+                renderPos.posY(),
+                buttonLeftTexOffsetX,
+                buttonLeftTexOffsetY,
+                buttonLeftTexWidth,
+                (int) height);
             offsetX += buttonLeftTexWidth;
 
             while (offsetX + buttonRightTexWidth < width) {
-                gui.drawTexturedModalRect(renderPos.posX() + offsetX, renderPos.posY(), buttonMidTexOffsetX, buttonMidTexOffsetY, 1, (int) height);
+                gui.drawTexturedModalRect(
+                    renderPos.posX() + offsetX,
+                    renderPos.posY(),
+                    buttonMidTexOffsetX,
+                    buttonMidTexOffsetY,
+                    1,
+                    (int) height);
                 offsetX++;
             }
             if (offsetX < width - buttonRightTexWidth) {
-                gui.drawTexturedModalRect(renderPos.posX() + offsetX - (width - buttonRightTexWidth - offsetX), renderPos.posY(), buttonMidTexOffsetX, buttonMidTexOffsetY, 1, (int) height);
+                gui.drawTexturedModalRect(
+                    renderPos.posX() + offsetX - (width - buttonRightTexWidth - offsetX),
+                    renderPos.posY(),
+                    buttonMidTexOffsetX,
+                    buttonMidTexOffsetY,
+                    1,
+                    (int) height);
                 offsetX += (width - buttonRightTexWidth - offsetX);
             }
-            gui.drawTexturedModalRect(renderPos.posX() + offsetX, renderPos.posY(), buttonRightTexOffsetX, buttonRightTexOffsetY, buttonRightTexWidth, (int) height);
+            gui.drawTexturedModalRect(
+                renderPos.posX() + offsetX,
+                renderPos.posY(),
+                buttonRightTexOffsetX,
+                buttonRightTexOffsetY,
+                buttonRightTexWidth,
+                (int) height);
             GlStateManager.color(1.0F, 1.0F, 1.0F);
 
             // Render Content
             String formattedValue = NovaEngUtils.formatDouble(cachedValue, 2);
-            gui.mc.fontRenderer.drawString(formattedValue, (float) renderPos.posX() + ((width - contentWidth) / 2F), (float) renderPos.posY(), 0xFFFFFF, false);
+            gui.mc.fontRenderer.drawString(
+                formattedValue,
+                (float) renderPos.posX() + ((width - contentWidth) / 2F),
+                (float) renderPos.posY(),
+                0xFFFFFF,
+                false);
         }
 
         @Override

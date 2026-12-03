@@ -1,11 +1,5 @@
 package github.kasuminova.ecoaeextension.common.handler;
 
-import ae2.api.inventories.InternalInventory;
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.container.ContainerECalculatorController;
-import github.kasuminova.ecoaeextension.common.item.ecalculator.ECalculatorCell;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorCellDrive;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorController;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.inventory.EntityEquipmentSlot;
@@ -19,6 +13,13 @@ import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
+
+import ae2.api.inventories.InternalInventory;
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.container.ContainerECalculatorController;
+import github.kasuminova.ecoaeextension.common.item.ecalculator.ECalculatorCell;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorCellDrive;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorController;
 
 @SuppressWarnings("MethodMayBeStatic")
 public class ECalculatorEventHandler {

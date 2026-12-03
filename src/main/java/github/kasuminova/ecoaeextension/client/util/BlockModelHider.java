@@ -1,17 +1,19 @@
 package github.kasuminova.ecoaeextension.client.util;
 
-import com.cleanroommc.multiblocked.persistence.MultiblockWorldSavedData;
-import hellfirepvp.modularmachinery.common.base.Mods;
-import hellfirepvp.modularmachinery.common.machine.DynamicMachine;
-import hellfirepvp.modularmachinery.common.tiles.base.TileMultiblockMachineController;
-import hellfirepvp.modularmachinery.common.util.MiscUtils;
+import java.util.List;
+import java.util.stream.Collectors;
+
 import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.common.Optional;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import java.util.List;
-import java.util.stream.Collectors;
+import com.cleanroommc.multiblocked.persistence.MultiblockWorldSavedData;
+
+import hellfirepvp.modularmachinery.common.base.Mods;
+import hellfirepvp.modularmachinery.common.machine.DynamicMachine;
+import hellfirepvp.modularmachinery.common.tiles.base.TileMultiblockMachineController;
+import hellfirepvp.modularmachinery.common.util.MiscUtils;
 
 public class BlockModelHider {
 
@@ -34,7 +36,9 @@ public class BlockModelHider {
             return;
         }
 
-        MultiblockWorldSavedData.addDisableModel(ctrlPos, posList.stream()
+        MultiblockWorldSavedData.addDisableModel(
+            ctrlPos,
+            posList.stream()
                 .map(pos -> MiscUtils.rotateYCCWNorthUntil(pos, ctrl.getControllerRotation()))
                 .map(pos -> pos.add(ctrlPos))
                 .collect(Collectors.toList()));
@@ -42,7 +46,8 @@ public class BlockModelHider {
 
     @SuppressWarnings("DuplicatedCode")
     @Optional.Method(modid = "component_model_hider")
-    private static void hideOrShowBlocksPlugin(final List<BlockPos> posList, final TileMultiblockMachineController ctrl) {
+    private static void hideOrShowBlocksPlugin(final List<BlockPos> posList,
+        final TileMultiblockMachineController ctrl) {
         DynamicMachine foundMachine = ctrl.getFoundMachine();
         BlockPos ctrlPos = ctrl.getPos();
         if (ctrl.isInvalid() || foundMachine == null) {
@@ -50,7 +55,9 @@ public class BlockModelHider {
             return;
         }
 
-        MultiblockWorldSavedData.addDisableModel(ctrlPos, posList.stream()
+        MultiblockWorldSavedData.addDisableModel(
+            ctrlPos,
+            posList.stream()
                 .map(pos -> MiscUtils.rotateYCCWNorthUntil(pos, ctrl.getControllerRotation()))
                 .map(pos -> pos.add(ctrlPos))
                 .collect(Collectors.toList()));

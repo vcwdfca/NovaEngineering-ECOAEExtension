@@ -1,11 +1,12 @@
 package github.kasuminova.ecoaeextension.common.container;
 
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.inventory.Slot;
+
 import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorController;
 import hellfirepvp.modularmachinery.common.container.ContainerBase;
 import lombok.Getter;
 import lombok.Setter;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.inventory.Slot;
 
 @Setter
 @Getter

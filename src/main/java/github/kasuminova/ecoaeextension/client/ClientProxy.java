@@ -1,14 +1,7 @@
 package github.kasuminova.ecoaeextension.client;
 
+import javax.annotation.Nullable;
 
-import github.kasuminova.ecoaeextension.client.gui.*;
-import github.kasuminova.ecoaeextension.common.CommonProxy;
-import github.kasuminova.ecoaeextension.common.registry.RegistryBlocks;
-import github.kasuminova.ecoaeextension.common.registry.RegistryItems;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorController;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorController;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorPatternBus;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.EStorageController;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
@@ -20,7 +13,14 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 
-import javax.annotation.Nullable;
+import github.kasuminova.ecoaeextension.client.gui.*;
+import github.kasuminova.ecoaeextension.common.CommonProxy;
+import github.kasuminova.ecoaeextension.common.registry.RegistryBlocks;
+import github.kasuminova.ecoaeextension.common.registry.RegistryItems;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorController;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorController;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorPatternBus;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.estorage.EStorageController;
 
 @SuppressWarnings("MethodMayBeStatic")
 @Mod.EventBusSubscriber(Side.CLIENT)
@@ -63,7 +63,8 @@ public class ClientProxy extends CommonProxy {
 
     @Nullable
     @Override
-    public Object getClientGuiElement(final int ID, final EntityPlayer player, final World world, final int x, final int y, final int z) {
+    public Object getClientGuiElement(final int ID, final EntityPlayer player, final World world, final int x,
+        final int y, final int z) {
         GuiType type = GuiType.values()[MathHelper.clamp(ID, 0, GuiType.values().length - 1)];
         Class<? extends TileEntity> required = type.requiredTileEntity;
         TileEntity present = null;

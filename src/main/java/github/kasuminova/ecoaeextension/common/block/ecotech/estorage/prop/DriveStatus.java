@@ -1,11 +1,12 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.estorage.prop;
 
+import javax.annotation.Nonnull;
+
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.util.IStringSerializable;
 
-import javax.annotation.Nonnull;
-
 public enum DriveStatus implements IStringSerializable {
+
     IDLE("idle"),
     RUN("run");
 

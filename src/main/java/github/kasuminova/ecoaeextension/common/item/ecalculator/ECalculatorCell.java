@@ -1,21 +1,24 @@
 package github.kasuminova.ecoaeextension.common.item.ecalculator;
 
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.DriveStorageLevel;
-import github.kasuminova.ecoaeextension.common.core.CreativeTabNovaEng;
-import github.kasuminova.ecoaeextension.common.crafttweaker.util.NovaEngUtils;
-import lombok.Getter;
+import java.util.List;
+
+import javax.annotation.Nonnull;
+
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
+
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.input.Keyboard;
 
-import javax.annotation.Nonnull;
-import java.util.List;
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.DriveStorageLevel;
+import github.kasuminova.ecoaeextension.common.core.CreativeTabNovaEng;
+import github.kasuminova.ecoaeextension.common.crafttweaker.util.NovaEngUtils;
+import lombok.Getter;
 
 public class ECalculatorCell extends Item {
 
@@ -38,7 +41,8 @@ public class ECalculatorCell extends Item {
     }
 
     @Override
-    public void addInformation(@Nonnull final ItemStack stack, @Nullable final World worldIn, final List<String> tooltip, @Nonnull final ITooltipFlag flagIn) {
+    public void addInformation(@Nonnull final ItemStack stack, @Nullable final World worldIn,
+        final List<String> tooltip, @Nonnull final ITooltipFlag flagIn) {
         tooltip.add(I18n.format("novaeng.ecalculator_cell.insert.tip"));
         tooltip.add(I18n.format("novaeng.ecalculator_cell.extract.tip"));
         tooltip.add(I18n.format("novaeng.ecalculator_cell.tip.0"));
@@ -46,9 +50,11 @@ public class ECalculatorCell extends Item {
         tooltip.add(I18n.format("novaeng.ecalculator_cell.tip.2"));
         final ECalculatorCell cell = (ECalculatorCell) stack.getItem();
         final boolean shiftPressed = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT);
-        tooltip.add(I18n.format("novaeng.ecalculator_cell.tip.3",
-                shiftPressed ? NovaEngUtils.formatNumber(cell.totalBytes) : NovaEngUtils.formatDecimal(cell.totalBytes))
-        );
+        tooltip.add(
+            I18n.format(
+                "novaeng.ecalculator_cell.tip.3",
+                shiftPressed ? NovaEngUtils.formatNumber(cell.totalBytes)
+                    : NovaEngUtils.formatDecimal(cell.totalBytes)));
         if (cell == L6) {
             tooltip.add(I18n.format("novaeng.ecalculator_cell.l6.tip"));
         } else if (cell == L9) {
@@ -56,6 +62,5 @@ public class ECalculatorCell extends Item {
         }
         super.addInformation(stack, worldIn, tooltip, flagIn);
     }
-
 
 }

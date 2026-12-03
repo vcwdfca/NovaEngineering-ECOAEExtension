@@ -1,10 +1,8 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.efabricator;
 
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.block.ecotech.efabricator.prop.WorkerStatus;
-import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
-import github.kasuminova.ecoaeextension.common.core.CreativeTabNovaEng;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorWorker;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockStateContainer;
@@ -18,10 +16,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.block.ecotech.efabricator.prop.WorkerStatus;
+import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
+import github.kasuminova.ecoaeextension.common.core.CreativeTabNovaEng;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.efabricator.EFabricatorWorker;
 
-@SuppressWarnings({"deprecation", "NullableProblems"})
+@SuppressWarnings({ "deprecation", "NullableProblems" })
 public class BlockEFabricatorWorker extends BlockEFabricatorPart {
 
     public static final BlockEFabricatorWorker INSTANCE = new BlockEFabricatorWorker();
@@ -33,10 +34,10 @@ public class BlockEFabricatorWorker extends BlockEFabricatorPart {
         this.setSoundType(SoundType.METAL);
         this.setHarvestLevel("pickaxe", 2);
         this.setCreativeTab(CreativeTabNovaEng.INSTANCE);
-        this.setDefaultState(this.blockState.getBaseState()
+        this.setDefaultState(
+            this.blockState.getBaseState()
                 .withProperty(FacingProp.HORIZONTALS, EnumFacing.NORTH)
-                .withProperty(WorkerStatus.STATUS, WorkerStatus.OFF)
-        );
+                .withProperty(WorkerStatus.STATUS, WorkerStatus.OFF));
         this.setRegistryName(new ResourceLocation(ECOAEExtension.MOD_ID, "efabricator_worker"));
         this.setTranslationKey(ECOAEExtension.MOD_ID + '.' + "efabricator_worker");
     }
@@ -74,12 +75,18 @@ public class BlockEFabricatorWorker extends BlockEFabricatorPart {
 
     @Override
     public int getMetaFromState(@Nonnull final IBlockState state) {
-        return state.getValue(FacingProp.HORIZONTALS).getHorizontalIndex();
+        return state.getValue(FacingProp.HORIZONTALS)
+            .getHorizontalIndex();
     }
 
     @Nonnull
-    public IBlockState getStateForPlacement(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
-        return this.getDefaultState().withProperty(FacingProp.HORIZONTALS, placer.getHorizontalFacing().getOpposite());
+    public IBlockState getStateForPlacement(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing facing,
+        float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
+        return this.getDefaultState()
+            .withProperty(
+                FacingProp.HORIZONTALS,
+                placer.getHorizontalFacing()
+                    .getOpposite());
     }
 
     @Nonnull

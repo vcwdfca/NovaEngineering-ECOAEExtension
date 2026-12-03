@@ -1,9 +1,5 @@
 package github.kasuminova.ecoaeextension.common.network;
 
-import github.kasuminova.ecoaeextension.client.gui.GuiECalculatorController;
-import github.kasuminova.ecoaeextension.common.container.data.ECalculatorData;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorController;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraftforge.fml.common.FMLCommonHandler;
@@ -13,12 +9,16 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import github.kasuminova.ecoaeextension.client.gui.GuiECalculatorController;
+import github.kasuminova.ecoaeextension.common.container.data.ECalculatorData;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorController;
+import io.netty.buffer.ByteBuf;
+
 public class PktECalculatorGUIData implements IMessage, IMessageHandler<PktECalculatorGUIData, IMessage> {
 
     private ECalculatorData data = null;
 
-    public PktECalculatorGUIData() {
-    }
+    public PktECalculatorGUIData() {}
 
     public PktECalculatorGUIData(final ECalculatorController controller) {
         this.data = ECalculatorData.from(controller);
@@ -36,8 +36,13 @@ public class PktECalculatorGUIData implements IMessage, IMessageHandler<PktECalc
 
     @Override
     public IMessage onMessage(final PktECalculatorGUIData message, final MessageContext ctx) {
-        if (FMLCommonHandler.instance().getSide().isClient()) {
-            Minecraft.getMinecraft().addScheduledTask(() -> processPacket(message));
+        if (
+            FMLCommonHandler.instance()
+                .getSide()
+                .isClient()
+        ) {
+            Minecraft.getMinecraft()
+                .addScheduledTask(() -> processPacket(message));
         }
         return null;
     }

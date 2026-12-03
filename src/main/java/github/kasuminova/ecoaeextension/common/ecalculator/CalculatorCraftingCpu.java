@@ -1,5 +1,15 @@
 package github.kasuminova.ecoaeextension.common.ecalculator;
 
+import javax.annotation.Nullable;
+
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextComponentString;
+import net.minecraft.util.text.TextFormatting;
+import net.minecraft.world.World;
+
 import ae2.api.networking.IGrid;
 import ae2.api.networking.IGridNode;
 import ae2.api.networking.crafting.CraftingCpuGroup;
@@ -15,18 +25,10 @@ import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalcula
 import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorMEChannel;
 import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorThreadCore;
 import github.kasuminova.mmce.common.util.TimeRecorder;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TextComponentString;
-import net.minecraft.util.text.TextFormatting;
-import net.minecraft.world.World;
-
-import javax.annotation.Nullable;
 
 /** CPU backed by an ECalculator thread instead of a native crafting-unit multiblock. */
 public final class CalculatorCraftingCpu extends CraftingCPUCluster {
+
     private final IActionSource source = IActionSource.ofMachine(this::getNode);
     private final TimeRecorder time = new TimeRecorder();
     private final TimeRecorder dispatched = new TimeRecorder();
@@ -122,7 +124,8 @@ public final class CalculatorCraftingCpu extends CraftingCPUCluster {
             case L11 -> TextFormatting.RED;
         };
         TextComponentString name = new TextComponentString("ECalculator " + level);
-        name.getStyle().setColor(color);
+        name.getStyle()
+            .setColor(color);
         if (!customName.isEmpty()) {
             name.appendSibling(new TextComponentString(" – " + customName));
         }
@@ -151,7 +154,11 @@ public final class CalculatorCraftingCpu extends CraftingCPUCluster {
         if (ordinal < 0) {
             return null;
         }
-        String id = "ecalculator/" + world.provider.getDimension() + "/" + Long.toUnsignedString(controller.getPos().toLong());
+        String id = "ecalculator/" + world.provider.getDimension()
+            + "/"
+            + Long.toUnsignedString(
+                controller.getPos()
+                    .toLong());
         return new CraftingCpuGroup(new ResourceLocation(ECOAEExtension.MOD_ID, id), ordinal);
     }
 
@@ -180,16 +187,17 @@ public final class CalculatorCraftingCpu extends CraftingCPUCluster {
 
     @Override
     public ICraftingSubmitResult submitJob(IGrid grid, ICraftingPlan plan, IActionSource requesterSource,
-                                           ICraftingRequester requester) {
+        ICraftingRequester requester) {
         return submitJob(grid, plan, requesterSource, requester, CraftingJobOptions.DEFAULT);
     }
 
     @Override
     public ICraftingSubmitResult submitJob(IGrid grid, ICraftingPlan plan, IActionSource requesterSource,
-                                           ICraftingRequester requester, CraftingJobOptions options) {
+        ICraftingRequester requester, CraftingJobOptions options) {
         ECalculatorController owner = virtualOwner;
         if (owner != null && !owner.canAllocateCpu(this, plan.bytes())) {
-            return plan.bytes() > owner.getAvailableBytes() ? CraftingSubmitResult.CPU_TOO_SMALL : CraftingSubmitResult.CPU_BUSY;
+            return plan.bytes() > owner.getAvailableBytes() ? CraftingSubmitResult.CPU_TOO_SMALL
+                : CraftingSubmitResult.CPU_BUSY;
         }
         ICraftingSubmitResult result = super.submitJob(grid, plan, requesterSource, requester, options);
         if (owner != null && result.successful()) {

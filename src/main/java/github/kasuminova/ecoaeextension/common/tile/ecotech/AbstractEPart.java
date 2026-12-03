@@ -1,14 +1,15 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech;
 
-import hellfirepvp.modularmachinery.common.tiles.base.TileEntitySynchronized;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import hellfirepvp.modularmachinery.common.tiles.base.TileEntitySynchronized;
 
 public abstract class AbstractEPart<C extends EPartController<?>> extends TileEntitySynchronized implements EPart<C> {
 
@@ -24,11 +25,9 @@ public abstract class AbstractEPart<C extends EPartController<?>> extends TileEn
         return partController;
     }
 
-    public void onAssembled() {
-    }
+    public void onAssembled() {}
 
-    public void onDisassembled() {
-    }
+    public void onDisassembled() {}
 
     @Override
     public void onLoad() {
@@ -55,7 +54,8 @@ public abstract class AbstractEPart<C extends EPartController<?>> extends TileEn
     }
 
     @Override
-    public boolean shouldRefresh(@Nonnull final World world, @Nonnull final BlockPos pos, final IBlockState oldState, final IBlockState newSate) {
+    public boolean shouldRefresh(@Nonnull final World world, @Nonnull final BlockPos pos, final IBlockState oldState,
+        final IBlockState newSate) {
         return oldState.getBlock() != newSate.getBlock();
     }
 
@@ -72,7 +72,11 @@ public abstract class AbstractEPart<C extends EPartController<?>> extends TileEn
     public void updateContainingBlockInfo() {
         super.updateContainingBlockInfo();
         final World world = getWorld();
-        if (FMLCommonHandler.instance().getEffectiveSide().isClient() && world != null) {
+        if (
+            FMLCommonHandler.instance()
+                .getEffectiveSide()
+                .isClient() && world != null
+        ) {
             final BlockPos pos = this.pos;
             final IBlockState state = world.getBlockState(pos);
             final IBlockState actual = state.getActualState(world, pos);

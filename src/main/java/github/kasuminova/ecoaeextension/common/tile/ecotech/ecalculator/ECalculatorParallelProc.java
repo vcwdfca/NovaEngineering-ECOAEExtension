@@ -1,7 +1,8 @@
 package github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator;
 
-import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.BlockECalculatorParallelProc;
 import net.minecraft.block.Block;
+
+import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.BlockECalculatorParallelProc;
 
 public class ECalculatorParallelProc extends ECalculatorPart {
 
@@ -17,7 +18,8 @@ public class ECalculatorParallelProc extends ECalculatorPart {
 
     public Block getBlock() {
         if (this.block == null && this.world != null) {
-            this.block = this.world.getBlockState(this.pos).getBlock();
+            this.block = this.world.getBlockState(this.pos)
+                .getBlock();
         }
 
         return this.block;

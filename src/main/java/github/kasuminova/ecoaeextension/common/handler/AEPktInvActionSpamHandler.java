@@ -1,21 +1,23 @@
 package github.kasuminova.ecoaeextension.common.handler;
 
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
-import github.kasuminova.mmce.common.concurrent.TaskExecutor;
-import lombok.Getter;
-import net.minecraft.entity.player.EntityPlayer;
-
 import java.util.LinkedList;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+
+import net.minecraft.entity.player.EntityPlayer;
+
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
+
+import github.kasuminova.mmce.common.concurrent.TaskExecutor;
+import lombok.Getter;
 
 public class AEPktInvActionSpamHandler {
 
     protected static final int LIMIT_PER_SECOND = 8;
     protected static final Cache<EntityPlayer, PacketCounter> PLAYER_PKT_COUNTER = CacheBuilder.newBuilder()
-            .expireAfterAccess(3, TimeUnit.SECONDS)
-            .build();
+        .expireAfterAccess(3, TimeUnit.SECONDS)
+        .build();
 
     public static boolean receivePacketAndCheckSpam(final EntityPlayer player) {
         try {
@@ -27,6 +29,7 @@ public class AEPktInvActionSpamHandler {
     }
 
     public static class PacketCounter {
+
         protected final LinkedList<Element> data = new LinkedList<>();
         protected int counter = 0;
 

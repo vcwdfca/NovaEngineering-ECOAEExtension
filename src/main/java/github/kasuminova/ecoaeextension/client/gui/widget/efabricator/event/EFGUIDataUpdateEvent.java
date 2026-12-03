@@ -1,7 +1,7 @@
 package github.kasuminova.ecoaeextension.client.gui.widget.efabricator.event;
 
-import github.kasuminova.mmce.client.gui.widget.event.GuiEvent;
 import github.kasuminova.ecoaeextension.client.gui.GuiEFabricatorController;
+import github.kasuminova.mmce.client.gui.widget.event.GuiEvent;
 
 public class EFGUIDataUpdateEvent extends GuiEvent {
 

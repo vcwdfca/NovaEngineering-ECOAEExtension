@@ -1,7 +1,7 @@
 package github.kasuminova.ecoaeextension.client.gui.widget.efabricator.event;
 
-import github.kasuminova.mmce.client.gui.widget.event.GuiEvent;
 import github.kasuminova.ecoaeextension.client.gui.GuiEFabricatorPatternSearch;
+import github.kasuminova.mmce.client.gui.widget.event.GuiEvent;
 
 public class EFPatternSearchGUIUpdateEvent extends GuiEvent {
 

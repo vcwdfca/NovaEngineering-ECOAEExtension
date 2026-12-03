@@ -1,13 +1,7 @@
 package github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator;
 
-import ae2.api.inventories.InternalInventory;
-import github.kasuminova.ecoaeextension.ECOAEExtension;
-import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.DriveLink;
-import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.DriveStatus;
-import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.DriveStorageLevel;
-import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
-import github.kasuminova.ecoaeextension.common.item.ecalculator.ECalculatorCell;
-import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorCellDrive;
+import javax.annotation.Nonnull;
+
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
@@ -20,9 +14,17 @@ import net.minecraft.util.Rotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+
 import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
+import ae2.api.inventories.InternalInventory;
+import github.kasuminova.ecoaeextension.ECOAEExtension;
+import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.DriveLink;
+import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.DriveStatus;
+import github.kasuminova.ecoaeextension.common.block.ecotech.ecalculator.prop.DriveStorageLevel;
+import github.kasuminova.ecoaeextension.common.block.prop.FacingProp;
+import github.kasuminova.ecoaeextension.common.item.ecalculator.ECalculatorCell;
+import github.kasuminova.ecoaeextension.common.tile.ecotech.ecalculator.ECalculatorCellDrive;
 
 @SuppressWarnings("deprecation")
 public class BlockECalculatorCellDrive extends BlockECalculatorPart {
@@ -33,12 +35,12 @@ public class BlockECalculatorCellDrive extends BlockECalculatorPart {
         super(Material.IRON);
         this.setRegistryName(new ResourceLocation(ECOAEExtension.MOD_ID, "ecalculator_cell_drive"));
         this.setTranslationKey(ECOAEExtension.MOD_ID + '.' + "ecalculator_cell_drive");
-        this.setDefaultState(this.blockState.getBaseState()
+        this.setDefaultState(
+            this.blockState.getBaseState()
                 .withProperty(FacingProp.HORIZONTALS, EnumFacing.NORTH)
                 .withProperty(DriveLink.LINK, DriveLink.NONE)
                 .withProperty(DriveStatus.STATUS, DriveStatus.OFF)
-                .withProperty(DriveStorageLevel.STORAGE_LEVEL, DriveStorageLevel.EMPTY)
-        );
+                .withProperty(DriveStorageLevel.STORAGE_LEVEL, DriveStorageLevel.EMPTY));
     }
 
     @Nullable
@@ -49,7 +51,8 @@ public class BlockECalculatorCellDrive extends BlockECalculatorPart {
 
     @Nonnull
     @Override
-    public IBlockState getActualState(@Nonnull final IBlockState state, @Nonnull final IBlockAccess world, @Nonnull final BlockPos pos) {
+    public IBlockState getActualState(@Nonnull final IBlockState state, @Nonnull final IBlockAccess world,
+        @Nonnull final BlockPos pos) {
         TileEntity te = world.getTileEntity(pos);
         if (!(te instanceof ECalculatorCellDrive drive)) {
             return state;
@@ -95,7 +98,10 @@ public class BlockECalculatorCellDrive extends BlockECalculatorPart {
 
     @Override
     public int getLightValue(@Nonnull final IBlockState state) {
-        if (state.getValue(DriveStatus.STATUS) == DriveStatus.ON && state.getValue(DriveStorageLevel.STORAGE_LEVEL) != DriveStorageLevel.EMPTY) {
+        if (
+            state.getValue(DriveStatus.STATUS) == DriveStatus.ON
+                && state.getValue(DriveStorageLevel.STORAGE_LEVEL) != DriveStorageLevel.EMPTY
+        ) {
             return 12;
         }
         return state.getValue(DriveStorageLevel.STORAGE_LEVEL) == DriveStorageLevel.EMPTY ? 4 : 8;
@@ -109,12 +115,18 @@ public class BlockECalculatorCellDrive extends BlockECalculatorPart {
 
     @Override
     public int getMetaFromState(@Nonnull final IBlockState state) {
-        return state.getValue(FacingProp.HORIZONTALS).getHorizontalIndex();
+        return state.getValue(FacingProp.HORIZONTALS)
+            .getHorizontalIndex();
     }
 
     @Nonnull
-    public IBlockState getStateForPlacement(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
-        return this.getDefaultState().withProperty(FacingProp.HORIZONTALS, placer.getHorizontalFacing().getOpposite());
+    public IBlockState getStateForPlacement(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing facing,
+        float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
+        return this.getDefaultState()
+            .withProperty(
+                FacingProp.HORIZONTALS,
+                placer.getHorizontalFacing()
+                    .getOpposite());
     }
 
     @Nonnull
@@ -126,7 +138,12 @@ public class BlockECalculatorCellDrive extends BlockECalculatorPart {
     @Nonnull
     @Override
     protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, FacingProp.HORIZONTALS, DriveLink.LINK, DriveStatus.STATUS, DriveStorageLevel.STORAGE_LEVEL);
+        return new BlockStateContainer(
+            this,
+            FacingProp.HORIZONTALS,
+            DriveLink.LINK,
+            DriveStatus.STATUS,
+            DriveStorageLevel.STORAGE_LEVEL);
     }
 
 }

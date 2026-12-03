@@ -8,8 +8,7 @@ final class JecPinyinMatcher {
 
     private static Method containsMethod = findContainsMethod();
 
-    private JecPinyinMatcher() {
-    }
+    private JecPinyinMatcher() {}
 
     static boolean isAvailable() {
         return containsMethod != null;
@@ -31,7 +30,8 @@ final class JecPinyinMatcher {
 
     private static Method findContainsMethod() {
         try {
-            return Class.forName(MATCH_CLASS).getMethod("contains", String.class, CharSequence.class);
+            return Class.forName(MATCH_CLASS)
+                .getMethod("contains", String.class, CharSequence.class);
         } catch (ReflectiveOperationException | LinkageError e) {
             return null;
         }
